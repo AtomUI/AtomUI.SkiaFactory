@@ -1,0 +1,209 @@
+{
+  "schema_version": 1,
+  "platforms": {
+    "linux-x64": {
+      "target_name": "linux-x64",
+      "toolchain_profile": "linux",
+      "targets": [
+        {
+          "id": "linux-x64",
+          "os": "linux",
+          "arch": "x64",
+          "variant": "native",
+          "minimum": null
+        }
+      ]
+    },
+    "linux-arm64": {
+      "target_name": "linux-arm64",
+      "toolchain_profile": "linux",
+      "targets": [
+        {
+          "id": "linux-arm64",
+          "os": "linux",
+          "arch": "arm64",
+          "variant": "native",
+          "minimum": null
+        }
+      ]
+    },
+    "win-x64": {
+      "target_name": "windows-x64",
+      "toolchain_profile": "windows",
+      "targets": [
+        {
+          "id": "windows-x64",
+          "os": "windows",
+          "arch": "x64",
+          "variant": "native",
+          "minimum": null
+        }
+      ]
+    },
+    "win-arm64": {
+      "target_name": "windows-arm64",
+      "toolchain_profile": "windows",
+      "targets": [
+        {
+          "id": "windows-arm64",
+          "os": "windows",
+          "arch": "arm64",
+          "variant": "native",
+          "minimum": null
+        }
+      ]
+    },
+    "osx-arm64": {
+      "target_name": "macos-arm64",
+      "toolchain_profile": "macos",
+      "targets": [
+        {
+          "id": "macos-arm64",
+          "os": "macos",
+          "arch": "arm64",
+          "variant": "native",
+          "minimum": null
+        }
+      ]
+    },
+    "osx-x64": {
+      "target_name": "macos-x64",
+      "toolchain_profile": "macos",
+      "targets": [
+        {
+          "id": "macos-x64",
+          "os": "macos",
+          "arch": "x64",
+          "variant": "native",
+          "minimum": null
+        }
+      ]
+    },
+    "android-arm64": {
+      "target_name": "android-arm64",
+      "toolchain_profile": "android",
+      "targets": [
+        {
+          "id": "android-arm64",
+          "os": "android",
+          "arch": "arm64",
+          "variant": "native",
+          "minimum": null
+        }
+      ]
+    },
+    "android-x64": {
+      "target_name": "android-x64",
+      "toolchain_profile": "android",
+      "targets": [
+        {
+          "id": "android-x64",
+          "os": "android",
+          "arch": "x64",
+          "variant": "native",
+          "minimum": null
+        }
+      ]
+    },
+    "ios": {
+      "target_name": "ios",
+      "toolchain_profile": "apple_mobile",
+      "targets": [
+        {
+          "id": "ios-arm64",
+          "os": "ios",
+          "arch": "arm64",
+          "variant": "device",
+          "minimum": null
+        },
+        {
+          "id": "ios-simulator-arm64",
+          "os": "ios",
+          "arch": "arm64",
+          "variant": "simulator",
+          "minimum": null
+        },
+        {
+          "id": "ios-simulator-x64",
+          "os": "ios",
+          "arch": "x64",
+          "variant": "simulator",
+          "minimum": null
+        }
+      ]
+    },
+    "tvos": {
+      "target_name": "tvos",
+      "toolchain_profile": "apple_mobile",
+      "targets": [
+        {
+          "id": "tvos-arm64",
+          "os": "tvos",
+          "arch": "arm64",
+          "variant": "device",
+          "minimum": null
+        },
+        {
+          "id": "tvos-simulator-arm64",
+          "os": "tvos",
+          "arch": "arm64",
+          "variant": "simulator",
+          "minimum": null
+        },
+        {
+          "id": "tvos-simulator-x64",
+          "os": "tvos",
+          "arch": "x64",
+          "variant": "simulator",
+          "minimum": null
+        }
+      ]
+    },
+    "maccatalyst": {
+      "target_name": "maccatalyst",
+      "toolchain_profile": "apple_mobile",
+      "targets": [
+        {
+          "id": "maccatalyst-arm64",
+          "os": "maccatalyst",
+          "arch": "arm64",
+          "variant": "catalyst",
+          "minimum": null
+        },
+        {
+          "id": "maccatalyst-x64",
+          "os": "maccatalyst",
+          "arch": "x64",
+          "variant": "catalyst",
+          "minimum": null
+        }
+      ]
+    },
+    "browser-wasm-emscripten-3.1.56": {
+      "target_name": "wasm-emscripten-3.1.56",
+      "toolchain_profile": "browser",
+      "targets": [
+        {
+          "id": "wasm-emscripten-3.1.56",
+          "os": "emscripten",
+          "arch": "wasm32",
+          "variant": "browser",
+          "minimum": null
+        }
+      ]
+    },
+    "browser-wasm-emscripten-6.0.3": {
+      "target_name": "wasm-emscripten-6.0.3",
+      "toolchain_profile": "browser",
+      "targets": [
+        {
+          "id": "wasm-emscripten-6.0.3",
+          "os": "emscripten",
+          "arch": "wasm32",
+          "variant": "browser",
+          "minimum": null
+        }
+      ]
+    }
+  }
+}

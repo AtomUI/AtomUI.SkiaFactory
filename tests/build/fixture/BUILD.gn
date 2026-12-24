@@ -1,0 +1,27 @@
+toolchain("toolchain") {
+  tool("cxx") {
+    command = "\"$cxx\" {{cflags}} @{{output}}.rsp"
+    rspfile = "{{output}}.rsp"
+    rspfile_content = "-c {{source}} -o {{output}}"
+    outputs = [ "{{source_out_dir}}/{{target_output_name}}.{{source_name_part}}.o" ]
+  }
+  tool("alink") {
+    rspfile = "{{output}}.rsp"
+    rspfile_content = "{{inputs}}"
+    rm_py = rebase_path("//gn/rm.py")
+    command = "python3 \"$rm_py\" \"{{output}}\" && \"$ar\" rcs {{output}} @$rspfile"
+    outputs = [ "{{root_out_dir}}/lib{{target_output_name}}.a" ]
+    default_output_extension = ".a"
+  }
+  tool("stamp") {
+    command = "touch {{output}}"
+  }
+}
+static_library("one") {
+  sources = [ "one.cpp" ]
+  cflags = [ "-O0", "-O2" ]
+}
+static_library("two") {
+  sources = [ "two.cpp" ]
+  cflags = [ "-O0", "-O3" ]
+}

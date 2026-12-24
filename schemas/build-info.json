@@ -1,0 +1,410 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "tag": {
+      "type": "string",
+      "minLength": 1
+    },
+    "rid": {
+      "type": "string",
+      "minLength": 1
+    },
+    "target_name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sha": {
+      "pattern": "^[0-9a-f]{40}$",
+      "type": "string"
+    },
+    "factory_commit": {
+      "pattern": "^[0-9a-f]{40}([0-9a-f]{24})?$",
+      "type": "string"
+    },
+    "recipe_sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "patches": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^(?!/)(?!.*(?:^|/)\\.{1,2}(?:/|$))(?!.*[:\\\\\\x00-\\x1f])[^/]+(?:/[^/]+)*$"
+          },
+          "sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "sha256"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "dependencies": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "version": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source": {
+            "type": "string",
+            "minLength": 1
+          },
+          "license": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^(?!/)(?!.*(?:^|/)\\.{1,2}(?:/|$))(?!.*[:\\\\\\x00-\\x1f])[^/]+(?:/[^/]+)*$"
+          }
+        },
+        "required": [
+          "name",
+          "version",
+          "source",
+          "license"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "targets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "$ref": "#/$defs/target"
+          },
+          "abi": {
+            "$ref": "#/$defs/abi"
+          },
+          "features": {
+            "$ref": "#/$defs/features"
+          },
+          "build": {
+            "type": "object",
+            "properties": {
+              "gn": {
+                "type": "object",
+                "additionalProperties": true
+              },
+              "compile": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              },
+              "archive": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "link": {
+                "type": [
+                  "array",
+                  "null"
+                ],
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "overrides": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "object",
+                  "properties": {
+                    "compile": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      }
+                    },
+                    "archive": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "link": {
+                      "type": [
+                        "array",
+                        "null"
+                      ],
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    }
+                  },
+                  "required": [],
+                  "additionalProperties": false
+                },
+                "propertyNames": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "^(?!/)(?!.*(?:^|/)\\.{1,2}(?:/|$))(?!.*[:\\\\\\x00-\\x1f])[^/]+(?:/[^/]+)*$"
+                }
+              },
+              "configuration": {
+                "const": "Release"
+              },
+              "optimization": {
+                "type": "string",
+                "minLength": 1
+              },
+              "instruction_set": {
+                "type": "string",
+                "minLength": 1
+              },
+              "pic": {
+                "type": "boolean"
+              },
+              "lto": {
+                "type": "boolean"
+              },
+              "sanitizers": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "required": [
+              "gn",
+              "compile",
+              "archive",
+              "link",
+              "overrides",
+              "configuration",
+              "optimization",
+              "instruction_set",
+              "pic",
+              "lto",
+              "sanitizers"
+            ],
+            "additionalProperties": false
+          },
+          "usage": {
+            "type": "object",
+            "properties": {
+              "includes": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "^(?!/)(?!.*(?:^|/)\\.{1,2}(?:/|$))(?!.*[:\\\\\\x00-\\x1f])[^/]+(?:/[^/]+)*$"
+                },
+                "minItems": 1
+              },
+              "defines": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "compile": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "libraries": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "^(?!/)(?!.*(?:^|/)\\.{1,2}(?:/|$))(?!.*[:\\\\\\x00-\\x1f])[^/]+(?:/[^/]+)*$"
+                },
+                "minItems": 1
+              },
+              "frameworks": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "link": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "resources": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "^(?!/)(?!.*(?:^|/)\\.{1,2}(?:/|$))(?!.*[:\\\\\\x00-\\x1f])[^/]+(?:/[^/]+)*$"
+                }
+              },
+              "requires": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "required": [
+              "includes",
+              "defines",
+              "compile",
+              "libraries",
+              "frameworks",
+              "link",
+              "resources",
+              "requires"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "target",
+          "abi",
+          "features",
+          "build",
+          "usage"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    },
+    "repository": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "required": [
+    "schema_version",
+    "tag",
+    "rid",
+    "target_name",
+    "sha",
+    "factory_commit",
+    "recipe_sha256",
+    "patches",
+    "dependencies",
+    "targets",
+    "repository"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "target": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "os": {
+          "type": "string",
+          "minLength": 1
+        },
+        "arch": {
+          "type": "string",
+          "minLength": 1
+        },
+        "variant": {
+          "type": "string",
+          "minLength": 1
+        },
+        "triple": {
+          "type": "string",
+          "minLength": 1
+        },
+        "minimum": {
+          "type": "string",
+          "minLength": 1
+        },
+        "toolchain": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minProperties": 1
+        }
+      },
+      "required": [
+        "id",
+        "os",
+        "arch",
+        "variant",
+        "triple",
+        "minimum",
+        "toolchain"
+      ],
+      "additionalProperties": false
+    },
+    "abi": {
+      "type": "object",
+      "properties": {
+        "standard_library": {
+          "type": "string",
+          "minLength": 1
+        },
+        "mode": {
+          "type": "string",
+          "minLength": 1
+        },
+        "crt": {
+          "type": "string",
+          "minLength": 1
+        },
+        "exceptions": {
+          "type": "boolean"
+        },
+        "rtti": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "standard_library",
+        "mode",
+        "exceptions",
+        "rtti"
+      ],
+      "additionalProperties": false
+    },
+    "features": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "boolean"
+      }
+    }
+  },
+  "$id": "https://skiafactory.invalid/schemas/build-info.json"
+}

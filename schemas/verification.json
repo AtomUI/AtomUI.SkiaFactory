@@ -1,0 +1,123 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "results": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/result"
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "schema_version",
+    "results"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "result": {
+      "type": "object",
+      "properties": {
+        "target": {
+          "type": "string",
+          "minLength": 1
+        },
+        "archive_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "check": {
+          "enum": [
+            "structure",
+            "link",
+            "cpu",
+            "gpu",
+            "browser"
+          ]
+        },
+        "status": {
+          "enum": [
+            "passed",
+            "failed",
+            "not_run",
+            "skipped"
+          ]
+        },
+        "backend": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evidence": {
+          "type": "object",
+          "properties": {
+            "executed": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "actual_backend": {
+              "type": "string",
+              "minLength": 1
+            },
+            "submitted": {
+              "type": "boolean"
+            },
+            "readback": {
+              "type": "boolean"
+            },
+            "environment": {
+              "type": "string",
+              "minLength": 1
+            },
+            "command": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1
+            },
+            "exit_status": {
+              "type": "integer"
+            },
+            "device": {
+              "type": "string",
+              "minLength": 1
+            },
+            "build_info_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "target": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "executed",
+            "environment",
+            "command",
+            "exit_status",
+            "build_info_sha256",
+            "target"
+          ],
+          "additionalProperties": false
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "target",
+        "archive_sha256",
+        "check",
+        "status"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$id": "https://skiafactory.invalid/schemas/verification.json"
+}

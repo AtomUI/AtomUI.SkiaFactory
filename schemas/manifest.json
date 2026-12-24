@@ -1,0 +1,116 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "tag": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sha": {
+      "pattern": "^[0-9a-f]{40}$",
+      "type": "string"
+    },
+    "factory_commit": {
+      "pattern": "^[0-9a-f]{40}([0-9a-f]{24})?$",
+      "type": "string"
+    },
+    "recipe_sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "repository": {
+      "type": "string",
+      "minLength": 1
+    },
+    "milestone": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "assets": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^(?!/)(?!.*(?:^|/)\\.{1,2}(?:/|$))(?!.*[:\\\\\\x00-\\x1f])[^/]+(?:/[^/]+)*$"
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "build_info_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "targets": {
+            "type": "array",
+            "items": {
+              "$ref": "https://skiafactory.invalid/schemas/build-info.json#/$defs/target"
+            }
+          },
+          "features": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "https://skiafactory.invalid/schemas/build-info.json#/$defs/features"
+            }
+          },
+          "abi": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "https://skiafactory.invalid/schemas/build-info.json#/$defs/abi"
+            }
+          },
+          "configuration": {
+            "const": "Release"
+          },
+          "verification": {
+            "type": "array",
+            "items": {
+              "$ref": "https://skiafactory.invalid/schemas/verification.json#/$defs/result"
+            }
+          },
+          "xcframework": {
+            "const": true
+          },
+          "emscripten": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "name",
+          "size",
+          "sha256",
+          "build_info_sha256",
+          "targets",
+          "features",
+          "abi",
+          "configuration",
+          "verification"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schema_version",
+    "tag",
+    "sha",
+    "factory_commit",
+    "recipe_sha256",
+    "repository",
+    "milestone",
+    "assets"
+  ],
+  "additionalProperties": false,
+  "$id": "https://skiafactory.invalid/schemas/manifest.json"
+}

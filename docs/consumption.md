@@ -1,0 +1,48 @@
+# 使用 Skia 预编译包
+
+当前发行流程使用本地夹具验证，正式平台包和各目标的原生运行验收仍待完成。下文命令适用于取得正式发行附件后使用。命令中的占位值须替换为你所选发行版的实际信息。
+
+## 选包与校验
+
+1. 从可信的发行页选择固定标签，并取得通过可信渠道发布的 `manifest.json` 的 SHA-256。首次发行标签格式为 `m<里程碑>-<提交前10位>`，同一提交的后续发行使用 `-r2` 等修订后缀。自动化应固定标签和摘要。
+2. 在发行页下载表核对 RID、目标架构、设备或模拟器、最低系统版本、工具链与 ABI。以 `manifest.json` 的 `assets[RID].name` 确定附件名。比如 `osx-arm64` 匹配文件名中的 `macos-arm64`。需要 Intel 库时选择 `osx-x64`，不能只更改归档名称。
+3. 手动下载时，先将归档大小与 `assets[RID].size` 比较，再核对其 SHA-256。在 Linux 可对指定归档运行 `sha256sum "<归档文件>"`，在 macOS 使用 `shasum -a 256 "<归档文件>"`，在 PowerShell 使用 `Get-FileHash -Algorithm SHA256 "<归档文件>"`。同时核对可信清单的摘要，校验值不符时重新获取准确的附件。
+4. 阅读 `features` 确认编入能力，再查看 `verification` 中对应目标、检查项、后端和结论。只有该目标实际通过的检查才能作为运行依据。包内 `build-info.json` 的 `build` 说明产物的编译方式，`usage` 描述消费方的必要参数和依赖。
+
+## 命令行安装和回退
+
+安装工具需要 Python 3.12 和 `schemas/requirements.txt` 中的依赖。在发行构建器源码目录使用 `python -m pip install -r schemas/requirements.txt` 准备独立 Python 环境，再执行以下命令。已有归档的消费者也可用上一节的手动校验方式在项目外解压。
+
+```sh
+python -m tools.download --base-url "<发行下载基础地址>" --tag "<固定标签>" --rid "<RID>" --manifest-sha256 "<可信清单摘要>" --root "<仓库外安装根>"
+```
+
+基础地址以 `/releases/download` 结尾，安装根位于构建器源码之外。成功后工具输出完整包目录，包根包含 `README.md`、`build-info.json` 和 `examples/minimal/`。如果装过旧版，使用旧版的固定标签和可信摘要再次执行同一命令即可切回，已有缓存时可追加 `--offline`。离线缺件时，现用版本继续可读，待能联网后再执行固定版本的安装命令。
+
+摘要不符或附件缺失时，停止使用该次下载，核对标签、RID、基础地址和可信清单。不要把新清单摘要附给旧标签，也不要把其他平台的文件复制到已安装目录。
+
+## 从包根运行样例
+
+| 目标 | 选择条件 | 首次接入 |
+| --- | --- | --- |
+| Windows、Linux、macOS | 使用与清单目标架构、CRT、标准库及最低系统匹配的工具链 | 从包根按 README 构建 CMake 样例 |
+| Android | 使用对应 API 级别以及 `arm64-v8a` 或 `x86_64` 的 NDK 工具链 | 由 README 指定 Android 工具链、ABI 和目标设备。将样例部署至匹配环境执行 |
+| iOS、tvOS、Mac Catalyst | 选择相应系统、真机或模拟器及架构 | 在 Xcode 打开 `examples/minimal/` 内工程，选择目标。XCFramework 自动选片，真机签名按随包 README 配置 |
+| WebAssembly | SDK 10.0.100 版本带使用 Emscripten 3.1.56，SDK 11.0.100 版本带使用 Emscripten 6.0.3 | 核实编译器实际版本后，在样例目录执行 `build.sh`，按 README 用本地服务打开生成页面，检查 WebGL 2 绘制 |
+
+对于桌面平台，可从已解压包根执行以下命令。编译器与目标匹配，终端可以调用 CMake 和相应构建器。以 README 记录的运行输出或图像核对结果。
+
+```sh
+cmake -S "examples/minimal" -B "example build" -DCMAKE_BUILD_TYPE=Release
+cmake --build "example build" --config Release
+ctest --test-dir "example build" -C Release --output-on-failure
+```
+
+将包用于自己的 CMake 工程时，把 `CMAKE_PREFIX_PATH` 指向解压目录，使用导入目标继承头文件路径、宏与链接要求。平台系统库或 SDK 的外部前置条件仍按该包的 `usage` 和 README 准备。
+
+```cmake
+find_package(SkiaFactory CONFIG REQUIRED)
+target_link_libraries(app PRIVATE SkiaFactory::skia)
+```
+
+架构、目标系统或 Emscripten 版本不匹配时，改用下载表所示的正确归档和工具链。切换后使用新构建目录，避免已有 CMake 缓存继续选择旧库。

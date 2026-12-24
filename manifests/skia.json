@@ -1,0 +1,14 @@
+{
+  "archive_sha256": "158f93b857495a0fb1aa2b55755f276f70cf3d4b4deab9b585164f999c11b1b7",
+  "archive_url": "https://codeload.github.com/google/skia/tar.gz/8545bf8ac90e133321053bad6cce3f8c33788984",
+  "commit": "8545bf8ac90e133321053bad6cce3f8c33788984",
+  "dawn_commit": "afdeef949122882257993ac2d154b64095949386",
+  "milestone": 160,
+  "patches": [],
+  "purpose": "development_reference",
+  "recipe": "manifests/toolchains.json",
+  "recipe_file_sha256": "9220e36e226b8878f54e45f8ff4067203ba7a881787900da7daa2ac452b8fcae",
+  "recipe_sha256": "172ed902700744d81b5bce66f6bb39c8a37a832c4e84cecd8c2b9877886f7c8b",
+  "repository": "https://github.com/google/skia.git",
+  "schema_version": 1
+}

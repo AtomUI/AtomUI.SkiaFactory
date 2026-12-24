@@ -6,16 +6,16 @@
 
 | 任务 | 成果 | 阶段 | 责任角色 | 状态 | 执行人 | 候选 | 复核 | 阻塞与解除条件 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| [DEF-01](tasks/DEF-01.md) | 平台矩阵与目录契约 | M0 | 架构维护者 | 待开始 | — | — | — | — |
-| [DEF-02](tasks/DEF-02.md) | 修订解析与来源冻结 | M0 | 依赖维护者 | 待开始 | — | — | — | — |
-| [DEF-03](tasks/DEF-03.md) | 开发包与验证记录格式 | M0 | 契约维护者 | 待开始 | — | — | — | — |
-| [BLD-01](tasks/BLD-01.md) | 下载校验与隔离工作区 | M1 | 依赖维护者 | 待开始 | — | — | — | — |
-| [BLD-02](tasks/BLD-02.md) | 统一目标构建入口 | M1 | 构建维护者 | 待开始 | — | — | — | — |
-| [BLD-03](tasks/BLD-03.md) | 平台归档组装与许可检查 | M1 | 组包维护者 | 待开始 | — | — | — | — |
-| [BLD-04](tasks/BLD-04.md) | 包外消费与像素验证器 | M1 | 验证维护者 | 待开始 | — | — | — | — |
-| [BLD-05](tasks/BLD-05.md) | Apple 多切片组装器 | M1 | Apple 构建维护者 | 待开始 | — | — | — | — |
-| [BLD-06](tasks/BLD-06.md) | 浏览器工具链隔离与探针 | M1 | Web 构建维护者 | 待开始 | — | — | — | — |
-| [PKG-LNX64](tasks/PKG-LNX64.md) | Linux x64 开发包 | M2 | Linux 平台维护者 | 待开始 | — | — | — | — |
+| [DEF-01](tasks/DEF-01.md) | 平台矩阵与目录契约 | M0 | 架构维护者 | 完成 | Codex-Targets | sha256:ae7fcef8c37e33612ecdc40cc83f5f99ae7ac60c735376d5a8c22c09135fb8d8 | Codex-Review | — |
+| [DEF-02](tasks/DEF-02.md) | 修订解析与来源冻结 | M0 | 依赖维护者 | 完成 | Codex-Sources | sha256:efff31eea66cde0d7899f969cf0a6f07fd373fcd7f1febfed32d0c4ecea671a2 | Codex-Review | — |
+| [DEF-03](tasks/DEF-03.md) | 开发包与验证记录格式 | M0 | 契约维护者 | 完成 | Codex-Schemas | sha256:9db75ac6eb81c9d100ea049e7abe660172b9bbdc767efbe216a464f0e4b90b2d | Codex-Review | — |
+| [BLD-01](tasks/BLD-01.md) | 下载校验与隔离工作区 | M1 | 依赖维护者 | 完成 | Codex-Assets | sha256:ceaa2ff0bd65871adaa7a63c0ee050c382a6979e49758b4c7634b4ee47373044 | Codex-Review | — |
+| [BLD-02](tasks/BLD-02.md) | 统一目标构建入口 | M1 | 构建维护者 | 完成 | Codex-Build | sha256:06234417f2b6f8e03d8b9644b8e9fdab147825913c84191968e9e3dd49087c7f | Codex-Review | — |
+| [BLD-03](tasks/BLD-03.md) | 平台归档组装与许可检查 | M1 | 组包维护者 | 完成 | Codex-Package | sha256:c27a1f55752e5766f9330cfae68a40e66c5ce2b56d1a44aed57bc2be8c767169 | Codex-Review | — |
+| [BLD-04](tasks/BLD-04.md) | 包外消费与像素验证器 | M1 | 验证维护者 | 完成 | Codex-Consumer | sha256:d86ff328fe509d8d7b1b6a135585591d3f2edf51b5124da5fd04b5b3888df734 | Codex-Review | — |
+| [BLD-05](tasks/BLD-05.md) | Apple 多切片组装器 | M1 | Apple 构建维护者 | 阻塞 | — | — | — | 当前为 Linux x64，无法执行 Xcode 和 lipo。需匹配的 Mac 构建机及 Apple SDK 核验多切片组装。 |
+| [BLD-06](tasks/BLD-06.md) | 浏览器工具链隔离与探针 | M1 | Web 构建维护者 | 完成 | Codex-Web | sha256:09b2e5a8c73d7a88b74f184bd3f51178085402064668646667747e75d2326071 | Codex-Review | — |
+| [PKG-LNX64](tasks/PKG-LNX64.md) | Linux x64 开发包 | M2 | Linux 平台维护者 | 阻塞 | — | — | — | m160 已做模块探针，glibc 2.34 为候选下限。待确定首版源码、最低系统与功能配方，并在匹配的目标环境验证最终包。 |
 | [PKG-LNA64](tasks/PKG-LNA64.md) | Linux ARM64 开发包 | M2 | Linux 平台维护者 | 待开始 | — | — | — | — |
 | [PKG-WNX64](tasks/PKG-WNX64.md) | Windows x64 开发包 | M2 | Windows 平台维护者 | 待开始 | — | — | — | — |
 | [PKG-WNA64](tasks/PKG-WNA64.md) | Windows ARM64 开发包 | M2 | Windows 平台维护者 | 待开始 | — | — | — | — |
@@ -28,14 +28,14 @@
 | [PKG-CAT](tasks/PKG-CAT.md) | Mac Catalyst 开发包 | M2 | Mac 平台维护者 | 待开始 | — | — | — | — |
 | [PKG-W310](tasks/PKG-W310.md) | 浏览器 3.1.56 开发包 | M2 | 浏览器 平台维护者 | 待开始 | — | — | — | — |
 | [PKG-W603](tasks/PKG-W603.md) | 浏览器 6.0.3 开发包 | M2 | 浏览器 平台维护者 | 待开始 | — | — | — | — |
-| [GET-01](tasks/GET-01.md) | 按可信清单选包和原子安装 | M3 | 消费工具维护者 | 待开始 | — | — | — | — |
-| [REL-01](tasks/REL-01.md) | 清单汇总与整版拒绝规则 | M3 | 发行维护者 | 待开始 | — | — | — | — |
-| [REL-02](tasks/REL-02.md) | 不可变发布、续传与撤回演练 | M3 | 发行维护者 | 待开始 | — | — | — | — |
-| [REL-03](tasks/REL-03.md) | 消费指南与独立下载验收 | M3 | 文档维护者 | 待开始 | — | — | — | — |
-| [VCP-01](tasks/VCP-01.md) | 冻结独立的 vcpkg 配方 | M4 | 依赖维护者 | 待开始 | — | — | — | — |
-| [VCP-02](tasks/VCP-02.md) | 原生缓存生产和库存审计 | M4 | 依赖维护者 | 待开始 | — | — | — | — |
-| [VCP-03](tasks/VCP-03.md) | 版本索引、去重与只读同步 | M4 | 消费工具维护者 | 待开始 | — | — | — | — |
-| [VCP-04](tasks/VCP-04.md) | 缓存发布演练与恢复指南 | M4 | 发行维护者 | 待开始 | — | — | — | — |
+| [GET-01](tasks/GET-01.md) | 按可信清单选包和原子安装 | M3 | 消费工具维护者 | 完成 | Codex-Download | sha256:865a391d77057f0fca7ef329c5c1bc2c79f5c97131237150ecea31825dd7a38c | Codex-Review | — |
+| [REL-01](tasks/REL-01.md) | 清单汇总与整版拒绝规则 | M3 | 发行维护者 | 完成 | Codex-Catalog | sha256:fb1ee7d8739999757a75fb9ea7992e86de8de07501f4d9a406485fb9060f6ad9 | Codex-Review | — |
+| [REL-02](tasks/REL-02.md) | 不可变发布、续传与撤回演练 | M3 | 发行维护者 | 完成 | Codex-Release | sha256:12f425a8ce49f8d6a857545d120e847cae3d51265e90f31b8d6e244324d09921 | Codex-Review | — |
+| [REL-03](tasks/REL-03.md) | 消费指南与独立下载验收 | M3 | 文档维护者 | 完成 | Codex-Guide | sha256:8ac61c311978fd174891c8e4331e88163a655b552f02f6925abfd66898f18505 | Codex-Review | — |
+| [VCP-01](tasks/VCP-01.md) | 冻结独立的 vcpkg 配方 | M4 | 依赖维护者 | 完成 | Codex-Recipe | sha256:18ac9ca1820a4c21d3a7950978a155ce3f41520e2d2185ae70e074142dae5812 | Codex-Review | — |
+| [VCP-02](tasks/VCP-02.md) | 原生缓存生产和库存审计 | M4 | 依赖维护者 | 完成 | Codex-Cache | sha256:791e4e317011f2957bdadf8d05df2f37c58465eea086ea35a0f52978a999aa43 | Codex-Review | — |
+| [VCP-03](tasks/VCP-03.md) | 版本索引、去重与只读同步 | M4 | 消费工具维护者 | 完成 | Codex-Sync | sha256:96ecbf5d65573aa6583d4821912db67870be8daee83e40b3aefdbc4b87f665f8 | Codex-Review | — |
+| [VCP-04](tasks/VCP-04.md) | 缓存发布演练与恢复指南 | M4 | 发行维护者 | 完成 | Codex-CacheGuide | sha256:e325a26e461087d8185056811bf66ae03acf545f5a1d3a84171606b1eec1da81 | Codex-Review | — |
 | [PAT-01](tasks/PAT-01.md) | 导入 Skia 消费方的配方与有序补丁 | M4 | 依赖维护者 | 待开始 | — | — | — | — |
 | [PAT-02](tasks/PAT-02.md) | 接通产品 triplet 和受控构建环境 | M4 | 构建维护者 | 待开始 | — | — | — | — |
 | [PAT-03](tasks/PAT-03.md) | 交接两套缓存元数据并演练回退 | M4 | 缓存维护者 | 待开始 | — | — | — | — |

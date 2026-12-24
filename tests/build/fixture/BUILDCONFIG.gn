@@ -1,0 +1,13 @@
+declare_args() {
+  selected_sdk = ""
+  cc = ""
+  cxx = ""
+  ar = ""
+  is_debug = true
+  is_component_build = true
+  cpu_profile = "native"
+}
+if (is_debug || is_component_build) {
+  assert(false, "expected Release static build")
+}
+set_default_toolchain("//:toolchain")
