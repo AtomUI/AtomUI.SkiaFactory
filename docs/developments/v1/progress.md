@@ -36,11 +36,18 @@
 | [VCP-02](tasks/VCP-02.md) | 原生缓存生产和库存审计 | M4 | 依赖维护者 | 待开始 | — | — | — | — |
 | [VCP-03](tasks/VCP-03.md) | 版本索引、去重与只读同步 | M4 | 消费工具维护者 | 待开始 | — | — | — | — |
 | [VCP-04](tasks/VCP-04.md) | 缓存发布演练与恢复指南 | M4 | 发行维护者 | 待开始 | — | — | — | — |
-| [VC-LNX64](tasks/VC-LNX64.md) | Linux x64 缓存签收 | M4 | Linux 缓存维护者 | 待开始 | — | — | — | — |
-| [VC-TSAN](tasks/VC-TSAN.md) | Linux x64 TSan 缓存签收 | M4 | Linux 缓存维护者 | 待开始 | — | — | — | — |
+| [PAT-01](tasks/PAT-01.md) | 导入 Skia 消费方的配方与有序补丁 | M4 | 依赖维护者 | 待开始 | — | — | — | — |
+| [PAT-02](tasks/PAT-02.md) | 接通产品 triplet 和受控构建环境 | M4 | 构建维护者 | 待开始 | — | — | — | — |
+| [PAT-03](tasks/PAT-03.md) | 交接两套缓存元数据并演练回退 | M4 | 缓存维护者 | 待开始 | — | — | — | — |
+| [PAT-04](tasks/PAT-04.md) | 接入 Skia 消费方的补丁行为验证 | M4 | 验证维护者 | 待开始 | — | — | — | — |
+| [PAT-05](tasks/PAT-05.md) | 核验补丁变更与 Skia 升级依据 | M4 | 依赖维护者 | 待开始 | — | — | — | — |
+| [VC-LNX64](tasks/VC-LNX64.md) | Linux x64 缓存签收 | M4 | Linux 缓存维护者 | 阻塞 | — | — | — | 待 Skia 消费方指定可取回的普通版生产配方提交、批准锁及实际库存，并确认交接接口。取得后在 Linux x64 从空树核验 Debug、Release 与 Vulkan 补丁行为。 |
+| [VC-TSAN](tasks/VC-TSAN.md) | Linux x64 TSan 缓存签收 | M4 | Linux 缓存维护者 | 阻塞 | — | — | — | 待 Skia 消费方指定可取回的 TSan 生产配方提交、对应锁和插桩范围，并确认交接接口。取得后独立核验两个配置、TSan 运行库及 Vulkan 补丁行为。 |
 | [VC-WNX64](tasks/VC-WNX64.md) | Windows x64 缓存签收 | M4 | Windows 缓存维护者 | 待开始 | — | — | — | — |
 | [VC-MCA64](tasks/VC-MCA64.md) | macOS ARM64 缓存签收 | M4 | macOS 缓存维护者 | 待开始 | — | — | — | — |
 | [VC-MCX64](tasks/VC-MCX64.md) | macOS x64 缓存签收 | M4 | macOS 缓存维护者 | 待开始 | — | — | — | — |
 | [REL-04](tasks/REL-04.md) | 组装并验收完整平台发行候选 | M5 | 发行维护者 | 待开始 | — | — | — | — |
+
+[补丁维护](plan.md#21-补丁接入顺序)归入 M4。PAT 跟踪共享工具，VC 跟踪各配置的实际验收。[按补丁和后端查验收点](deliverables.md#21-skia-消费方的产品缓存验收)。
 
 阶段按交付物归组。每行只计一次，平台和目标的实际签收数由 [progress.py](../../../tools/progress.py) 根据任务结果计算。复核栏在签收时填写复核人，发布授权由发布者另行核实。历史失败与复验按实施计划留存。

@@ -24,6 +24,22 @@
 
 [开发包契约](../../architecture.md#4-开发包契约)由 DEF-01、DEF-03 固定命名和字段，BLD-02 采集生效参数，BLD-03 组包，BLD-04 提供移动目录后的接入验证。每个 PKG 任务的首项核对真实归档，其后各目标项按 README 独立接入。REL-01、REL-03、REL-04 分别核对发布表、使用指南和整版候选。各项仍由下表中的唯一任务签收。
 
+### 1.1 补丁方案的适用范围
+
+补丁管理和产品消费要求依据[《Skia 消费方的补丁维护方案》](../../skia-patch-management.md)，对应本仓库提交 `b6c2672be78ffff4a17e2387443d7d682136f910470cb102ca1cbdda11d3fe99`。方案仍待评审，采用它作为规划依据不代表双方已经批准首批配方或产品版本。架构基线与平台集合不变。
+
+| 方案章节 | 分类 | 验收归属和边界 |
+| --- | --- | --- |
+| §1、§2 | 引用主定义与强制约束 | Skia 消费方维护原件。PAT-01 核对端口、来源和用途，保留 017、021 的说明差异。独立 GN、GM/DM 为产品选择的隔离对照，不单独发行或替代产品验证 |
+| §3 | 行为要求 | PAT-04 交付用例选择与判定工具。[配置与后端矩阵](deliverables.md#21-skia-消费方的产品缓存验收)将 015–022 的真实观察逐项归入 VC 卡 |
+| §4.1、§4.2 | 构建要求 | PAT-01 冻结输入，PAT-02 核实实际调用及应用顺序。各 VC 卡的第 4、5 点核对真实来源与配置 |
+| §4.3 | 交付要求 | PAT-03 核对同一批 ZIP 的两套元数据。各 VC 卡第 1、2、6 点覆盖原始库存、空树只读恢复和产品消费。通用包的有序补丁、build-info.json 和包外验证沿用 DEF-02、BLD-01、BLD-03 与各 PKG 卡的首项 |
+| §5.1、§5.2 | 条件性要求 | PAT-05 覆盖复现、变更和升级三条路径。各 VC 卡第 4 点核实当前修订的实际材料。新增补丁授权、上游化、产品锁更新由 Skia 消费方负责 |
+| §5.3 | 恢复要求与发布流程 | PAT-03 验证联合回退，VC 各自第 7 点验证具体组合。通用平台回退归 GET-01、REL-02、REL-03。真实发布、撤回和渠道回读单独授权 |
+| §6 | 接入要求与待确定项 | 配方、triplet、必要环境、元数据差异和五种配置纳入 M4。[外部输入](deliverables.md#3-外部输入与解除条件)列出责任方。Skia 消费方直接接入通用平台包的场景尚未纳入，产品批准独立判定 |
+
+下表中“补丁方案”引用上述固定版本，其余章节号引用架构设计。
+
 ## 2. 需求到任务
 
 | 需求 | 依据章节 | 独立验收范围 | 唯一责任任务 | 验收点 |
@@ -58,11 +74,16 @@
 | R-VCP-02 | §5.3、5.4 | 原生 ZIP、缓存清单和物料清单生成器 | [VCP-02](tasks/VCP-02.md) | VCP-02.1、VCP-02.2 |
 | R-VCP-03 | §5.3、5.4、6.2 | 按变体选择的下载工具与缓存发行清单生成器 | [VCP-03](tasks/VCP-03.md) | VCP-03.1、VCP-03.2、VCP-03.3 |
 | R-VCP-04 | §5.4、6、7 | 缓存发布与回退规程 | [VCP-04](tasks/VCP-04.md) | VCP-04.1、VCP-04.2 |
-| R-VC-LNX64 | §5.2–5.4、7 | 配置 `linux-x64` 的完整只读缓存和独立签收记录 | [VC-LNX64](tasks/VC-LNX64.md) | VC-LNX64.1、VC-LNX64.2、VC-LNX64.3 |
-| R-VC-TSAN | §5.2–5.4、7 | 配置 `linux-x64-tsan` 的完整只读缓存和独立签收记录 | [VC-TSAN](tasks/VC-TSAN.md) | VC-TSAN.1、VC-TSAN.2、VC-TSAN.3 |
-| R-VC-WNX64 | §5.2–5.4、7 | 配置 `windows-x64` 的完整只读缓存和独立签收记录 | [VC-WNX64](tasks/VC-WNX64.md) | VC-WNX64.1、VC-WNX64.2、VC-WNX64.3 |
-| R-VC-MCA64 | §5.2–5.4、7 | 配置 `macos-arm64` 的完整只读缓存和独立签收记录 | [VC-MCA64](tasks/VC-MCA64.md) | VC-MCA64.1、VC-MCA64.2、VC-MCA64.3 |
-| R-VC-MCX64 | §5.2–5.4、7 | 配置 `macos-x64` 的完整只读缓存和独立签收记录 | [VC-MCX64](tasks/VC-MCX64.md) | VC-MCX64.1、VC-MCX64.2、VC-MCX64.3 |
+| R-PAT-01 | 补丁方案 §1、2、4.1、6 | 可追溯到配方提交的 Skia 源码锁和分用途的有序补丁清单 | [PAT-01](tasks/PAT-01.md) | PAT-01.1、PAT-01.2、PAT-01.3、PAT-01.4、PAT-01.5 |
+| R-PAT-02 | 补丁方案 §2、4.1、4.2、6 | 使用原始产品清单的构建入口、输入身份及补丁应用记录 | [PAT-02](tasks/PAT-02.md) | PAT-02.1、PAT-02.2、PAT-02.3、PAT-02.4、PAT-02.5 |
+| R-PAT-03 | 补丁方案 §4.3、5.3、6 | 同一批 ZIP 的清单比对工具、独立的批准目录及联合回退演练 | [PAT-03](tasks/PAT-03.md) | PAT-03.1、PAT-03.2、PAT-03.3、PAT-03.4 |
+| R-PAT-04 | 补丁方案 §1.2、3、4.2、4.3 | 逐补丁的消费检查入口与运行结果核验器 | [PAT-04](tasks/PAT-04.md) | PAT-04.1、PAT-04.2、PAT-04.3、PAT-04.4 |
+| R-PAT-05 | 补丁方案 §1.2、4.1、5.1–5.3 | 配方差异清单、受影响项及升级依据检查入口 | [PAT-05](tasks/PAT-05.md) | PAT-05.1、PAT-05.2、PAT-05.3、PAT-05.4、PAT-05.5 |
+| R-VC-LNX64 | §5.2–5.4、7 及补丁方案 §3–6 | 配置 `linux-x64` 的只读恢复、产品交接与 Vulkan 补丁行为 | [VC-LNX64](tasks/VC-LNX64.md) | VC-LNX64.1、VC-LNX64.2、VC-LNX64.3、VC-LNX64.4、VC-LNX64.5、VC-LNX64.6、VC-LNX64.7、VC-LNX64.8、VC-LNX64.9、VC-LNX64.10、VC-LNX64.11、VC-LNX64.12、VC-LNX64.13、VC-LNX64.14、VC-LNX64.15 |
+| R-VC-TSAN | §5.2–5.4、7 及补丁方案 §3–6 | 配置 `linux-x64-tsan` 的只读恢复、产品交接与 Vulkan 补丁行为 | [VC-TSAN](tasks/VC-TSAN.md) | VC-TSAN.1、VC-TSAN.2、VC-TSAN.3、VC-TSAN.4、VC-TSAN.5、VC-TSAN.6、VC-TSAN.7、VC-TSAN.8、VC-TSAN.9、VC-TSAN.10、VC-TSAN.11、VC-TSAN.12、VC-TSAN.13、VC-TSAN.14、VC-TSAN.15 |
+| R-VC-WNX64 | §5.2–5.4、7 及补丁方案 §3–6 | 配置 `windows-x64` 的只读恢复、产品交接与 Dawn D3D11、Dawn D3D12 补丁行为 | [VC-WNX64](tasks/VC-WNX64.md) | VC-WNX64.1、VC-WNX64.2、VC-WNX64.3、VC-WNX64.4、VC-WNX64.5、VC-WNX64.6、VC-WNX64.7、VC-WNX64.8、VC-WNX64.9、VC-WNX64.10、VC-WNX64.11、VC-WNX64.12、VC-WNX64.13、VC-WNX64.14、VC-WNX64.15、VC-WNX64.16、VC-WNX64.17 |
+| R-VC-MCA64 | §5.2–5.4、7 及补丁方案 §3–6 | 配置 `macos-arm64` 的只读恢复、产品交接与 Metal 补丁行为 | [VC-MCA64](tasks/VC-MCA64.md) | VC-MCA64.1、VC-MCA64.2、VC-MCA64.3、VC-MCA64.4、VC-MCA64.5、VC-MCA64.6、VC-MCA64.7、VC-MCA64.8、VC-MCA64.9、VC-MCA64.10、VC-MCA64.11、VC-MCA64.12 |
+| R-VC-MCX64 | §5.2–5.4、7 及补丁方案 §3–6 | 配置 `macos-x64` 的只读恢复、产品交接与 Metal 补丁行为 | [VC-MCX64](tasks/VC-MCX64.md) | VC-MCX64.1、VC-MCX64.2、VC-MCX64.3、VC-MCX64.4、VC-MCX64.5、VC-MCX64.6、VC-MCX64.7、VC-MCX64.8、VC-MCX64.9、VC-MCX64.10、VC-MCX64.11、VC-MCX64.12 |
 | R-REL-04 | §1、4、6、7 | 13 个实际归档、两份清单及候选签收结论 | [REL-04](tasks/REL-04.md) | REL-04.1、REL-04.2、REL-04.3、REL-04.4 |
 
 ## 3. 判据依据与保留缺口
@@ -70,4 +91,6 @@
 - 复用上游 [m160-8545bf8ac9 的归档表](https://github.com/AvaloniaUI/skia-builder/releases/tag/m160-8545bf8ac9) 和既有 13 个包的内层库与架构核对记录。只沿用 RID、目标名和切片的核对方法。上游哈希、功能、体积、工具链和成功记录均不作为本项目的合格结果。
 - [Apple 多目标框架规则](https://developer.apple.com/documentation/xcode/creating-a-multi-platform-binary-framework-bundle) 用于区分设备和模拟器。[两套浏览器构建配置](https://github.com/AvaloniaUI/skia-builder/blob/m160-8545bf8ac9/README.md#webassembly-and-emscripten-versions) 提示需要分开检查异常指令和运行库符号，实际通过条件按本项目的 §3.3。
 - [vcpkg 文件缓存语义](https://learn.microsoft.com/en-us/vcpkg/reference/binarycaching) 用于设计只读恢复反例。[GitHub 不可变发行规则](https://docs.github.com/en/code-security/concepts/supply-chain-security/immutable-releases) 用于约束已发布标签和附件的处理。
+- 补丁验收复用方案 §1.1 所列的 Skia 消费方仓库提交 `8dfc15d4d67e82e9b4f435c1add83020ba485cbb`、两份 Linux 锁、§3 的调用点和 §5.2 的升级检查器。基线的 22 项产品补丁、9 项 GN 选择和每锁 27 个包用于检验解析与差异识别。生产候选从指定提交和实际安装库存确定，不能以固定数量替代逐项核对。
+- 方案 §3 的判据是功能、顺序、资源边界和恢复行为。021 核对时间戳与回调语义，不设 GPU 耗时门槛。若选定提交的接口、补丁行为或升级检查集合变化，先核实对应项并按定义变更规则处理，不得删点或直接沿用旧结果。
 - 需要在派发前确认具体平台最低版本、启用模块和可声明的后端。缺失的能力声明或工具不能降低必验范围。架构未规定构建耗时、吞吐或包大小阈值，观测数据只用于诊断。
