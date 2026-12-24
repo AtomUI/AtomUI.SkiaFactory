@@ -11,7 +11,8 @@
 </p>
 
 **AtomUI.SkiaFactory** 为原生应用和 Web 应用构建并验证 Skia 静态库。
-每次构建都记录 Skia 源码提交、依赖和工具链。开发者可以按目标查看验证结果，确认哪些图形后端绘制出了预期像素。
+部分 Skia 消费方依赖 Graphite 和 Vulkan 的定制行为。
+[Skia 补丁维护方案](docs/skia-patch-management.md)说明如何追溯这些改动，以及升级 Skia 时如何验证它们。
 
 > [!NOTE]
 > **v1 正在开发中。** [任务台账](docs/developments/v1/progress.md)中的平台开发包和缓存配置均待验收。

@@ -11,8 +11,9 @@
 </p>
 
 **AtomUI.SkiaFactory** builds and verifies Skia static libraries for native apps and the web.
-Each build records the Skia revision, dependencies and toolchain. Per-target checks show
-which rendering backends produced the expected pixels.
+Some Skia consumers rely on custom Graphite and Vulkan behavior.
+The [Skia patch maintenance proposal](docs/skia-patch-management.md) explains how to
+track those changes and verify them when upgrading Skia.
 
 > [!NOTE]
 > **v1 is in development.** Platform packages and cache configurations are still
