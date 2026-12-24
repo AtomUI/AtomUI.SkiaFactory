@@ -96,3 +96,8 @@ vcpkg 配方预检见[配方锁说明](../../../manifests/cache/README.md)，两
 | VCP-02 | `scripts/cache_build.py`、`schemas/cache`、`tests/cache/build`、`scripts/cache_recipe.py`、`scripts/resolve.py`、`manifests/toolchains.json` |
 | VCP-03 | `scripts/cache_catalog.py`、`scripts/cache_recipe.py`、`scripts/contracts.py`、`scripts/resolve.py`、`scripts/targets.py`、`tools/download.py`、`tools/cache_sync.py`、`tests/cache/sync`、`schemas/cache`、`schemas/requirements.txt` |
 | VCP-04 | `scripts/cache_catalog.py`、`scripts/cache_recipe.py`、`scripts/contracts.py`、`scripts/resolve.py`、`scripts/targets.py`、`tools/download.py`、`tools/cache_sync.py`、`schemas/cache`、`schemas/requirements.txt`、`scripts/release.py`、`scripts/cache_build.py`、`manifests/toolchains.json`、`tests/release/cache`、`docs/cache.md` |
+| PAT-01 | `scripts/atomvm_sync.py`、`scripts/atomvm_patches.py`、`scripts/cache_recipe.py`、`scripts/contracts.py`、`scripts/resolve.py`、`scripts/workspace.py`、`scripts/targets.py`、`scripts/build.py`、`scripts/toolchains.py`、`scripts/fetch.py`、`tools/download.py`、`schemas/atomvm`、`schemas/requirements.txt`、`manifests/atomvm/README.md`、`manifests/toolchains.json`、`manifests/platforms.json`、`tests/build/fixture`、`tests/cache/patches` |
+
+PAT-01 的[单向同步和复核步骤](../../../manifests/atomvm/README.md)使用独立的调查快照和隔离 Git 夹具。复核时分别核对工具源码快照、Skia 消费方的配方提交与生成锁的摘要。结果中的候选只标识共享工具源码快照。
+
+PAT-01 签收时，`manifests/atomvm/README.md` 的 SHA-256 为 `241b0ba164dbdddb2293fc72ae8676cc95732f66799788b742d223d316918fd5`。该说明文件随后修订了措辞和示例。复核原候选时，请用签收时的文件核对这一行，其余输入按上表逐项核验。

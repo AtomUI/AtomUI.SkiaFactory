@@ -36,7 +36,7 @@
 | [VCP-02](tasks/VCP-02.md) | 原生缓存生产和库存审计 | M4 | 依赖维护者 | 完成 | Codex-Cache | sha256:791e4e317011f2957bdadf8d05df2f37c58465eea086ea35a0f52978a999aa43 | Codex-Review | — |
 | [VCP-03](tasks/VCP-03.md) | 版本索引、去重与只读同步 | M4 | 消费工具维护者 | 完成 | Codex-Sync | sha256:96ecbf5d65573aa6583d4821912db67870be8daee83e40b3aefdbc4b87f665f8 | Codex-Review | — |
 | [VCP-04](tasks/VCP-04.md) | 缓存发布演练与恢复指南 | M4 | 发行维护者 | 完成 | Codex-CacheGuide | sha256:e325a26e461087d8185056811bf66ae03acf545f5a1d3a84171606b1eec1da81 | Codex-Review | — |
-| [PAT-01](tasks/PAT-01.md) | 按固定提交单向同步 Skia 消费方的配方与补丁 | M4 | 依赖维护者 | 待开始 | — | — | — | — |
+| [PAT-01](tasks/PAT-01.md) | 按固定提交单向同步 Skia 消费方的配方与补丁 | M4 | 依赖维护者 | 完成 | Codex-PAT | sha256:d02a72bec42f8c3ff702795f23762ccd691c75f6a8a11a592208b02d91fbd95f | Codex-PAT-Review | — |
 | [PAT-02](tasks/PAT-02.md) | 接通产品 triplet 和受控构建环境 | M4 | 构建维护者 | 待开始 | — | — | — | — |
 | [PAT-03](tasks/PAT-03.md) | 交接两套缓存元数据并演练回退 | M4 | 缓存维护者 | 待开始 | — | — | — | — |
 | [PAT-04](tasks/PAT-04.md) | 接入 Skia 消费方的补丁行为验证 | M4 | 验证维护者 | 待开始 | — | — | — | — |

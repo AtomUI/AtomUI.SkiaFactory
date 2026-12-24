@@ -1,0 +1,369 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "repository",
+    "commit",
+    "source_sha256",
+    "recipe_sha256",
+    "registry",
+    "skia_source",
+    "files",
+    "patches",
+    "selections",
+    "profiles",
+    "audit_locks"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "integer",
+      "const": 1
+    },
+    "repository": {
+      "const": "https://github.com/AtomUI/AtomVMCPP.git"
+    },
+    "commit": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{40}([a-f0-9]{24})?$"
+    },
+    "source_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "recipe_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "registry": {
+      "type": "object",
+      "required": [
+        "kind",
+        "repository",
+        "reference",
+        "baseline"
+      ],
+      "properties": {
+        "kind": {
+          "const": "git"
+        },
+        "repository": {
+          "const": "https://github.com/microsoft/vcpkg"
+        },
+        "reference": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{40}([a-f0-9]{24})?$"
+        },
+        "baseline": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{40}([a-f0-9]{24})?$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "skia_source": {
+      "type": "object",
+      "required": [
+        "repository",
+        "commit",
+        "milestone",
+        "archive_sha512",
+        "archive_sha256",
+        "dawn_commit",
+        "archive_url"
+      ],
+      "properties": {
+        "repository": {
+          "const": "https://github.com/google/skia"
+        },
+        "commit": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{40}([a-f0-9]{24})?$"
+        },
+        "milestone": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "archive_sha512": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{128}$"
+        },
+        "archive_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "dawn_commit": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{40}([a-f0-9]{24})?$"
+        },
+        "archive_url": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "files": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "size",
+          "sha256"
+        ],
+        "properties": {
+          "size": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "patches": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "array",
+        "uniqueItems": true,
+        "items": {
+          "type": "object",
+          "required": [
+            "order",
+            "path",
+            "sha256"
+          ],
+          "properties": {
+            "order": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "path": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          },
+          "additionalProperties": false
+        }
+      }
+    },
+    "selections": {
+      "type": "object",
+      "required": [
+        "product",
+        "gn",
+        "gm_dm"
+      ],
+      "properties": {
+        "product": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "gn": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "gm_dm": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "profiles": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "host_triplet",
+          "target_triplet",
+          "constraints",
+          "variant",
+          "features",
+          "optional_features"
+        ],
+        "properties": {
+          "host_triplet": {
+            "type": "string",
+            "minLength": 1
+          },
+          "target_triplet": {
+            "type": "string",
+            "minLength": 1
+          },
+          "constraints": {
+            "$ref": "#/$defs/profile"
+          },
+          "variant": {
+            "enum": [
+              "regular",
+              "tsan"
+            ]
+          },
+          "features": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9._-]+$"
+            }
+          },
+          "optional_features": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9._-]+$"
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "audit_locks": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "matches",
+          "abi",
+          "features"
+        ],
+        "properties": {
+          "matches": {
+            "type": "boolean"
+          },
+          "abi": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "features": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "profile": {
+      "type": "object",
+      "required": [
+        "arch"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "os": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9._-]+$"
+        },
+        "arch": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9._-]+$"
+        },
+        "glibc_minimum": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9._-]+$"
+        },
+        "deployment_target": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9._-]+$"
+        },
+        "xcode": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9._-]+$"
+        },
+        "sdk": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9._-]+$"
+        },
+        "toolset": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9._-]+$"
+        },
+        "vs": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9._-]+$"
+        },
+        "distributions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9._-]+$"
+          }
+        },
+        "runtime_levels": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "MIN": {
+              "type": "object",
+              "properties": {
+                "os_version": {
+                  "type": "string",
+                  "pattern": "^[a-zA-Z0-9._-]+$"
+                },
+                "glibc": {
+                  "type": "string",
+                  "pattern": "^[a-zA-Z0-9._-]+$"
+                },
+                "build": {
+                  "type": "string",
+                  "pattern": "^[a-zA-Z0-9._-]+$"
+                }
+              },
+              "additionalProperties": false
+            },
+            "CURRENT": {
+              "type": "object",
+              "properties": {
+                "os_version": {
+                  "type": "string",
+                  "pattern": "^[a-zA-Z0-9._-]+$"
+                },
+                "glibc": {
+                  "type": "string",
+                  "pattern": "^[a-zA-Z0-9._-]+$"
+                },
+                "build": {
+                  "type": "string",
+                  "pattern": "^[a-zA-Z0-9._-]+$"
+                }
+              },
+              "additionalProperties": false
+            }
+          }
+        }
+      }
+    }
+  }
+}
