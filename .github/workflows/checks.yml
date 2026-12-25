@@ -84,3 +84,12 @@ jobs:
           token: ${{ secrets.ACCESS_TOKEN }}
       - name: Check replay and upgrades against the consumer checker
         run: python -B -m unittest discover -s tests/cache/atomvm_changes -v
+      - name: Validate the consumer approval directory and binary-only rollback
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -B -m scripts.actions.product > "$SF_WORK/selected-tool"
+          SKIAFACTORY_VCPKG_ROOT=$(sed -n 's/^SKIAFACTORY_VCPKG_ROOT=//p' "$SF_WORK/selected-tool")
+          test -x "$SKIAFACTORY_VCPKG_ROOT/vcpkg"
+          export SKIAFACTORY_VCPKG_ROOT VCPKG_FORCE_SYSTEM_BINARIES=1
+          python -B -m unittest discover -s tests/cache/atomvm_handoff -v
