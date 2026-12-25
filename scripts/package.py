@@ -134,9 +134,13 @@ def validate_inputs(info, sizes):
             raise ValueError("public macro does not match the actual build")
 
 
-def readme(info, note):
+def validate_run_note(note):
     if not isinstance(note, str) or not note.strip() or re.search(r"(?i)(?:/(?:home|Users|tmp)/|[A-Za-z]:[\\/])", note):
         raise ValueError("missing or unsafe sample run instructions")
+
+
+def readme(info, note):
+    validate_run_note(note)
     lines = ["# " + info["tag"] + " · " + info["target_name"], "",
              "Use the matching platform SDK. See build-info.json for the ABI and declared usage.", "",
              "| Target | Minimum | Runtime requirements |", "| --- | --- | --- |"]

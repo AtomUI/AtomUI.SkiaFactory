@@ -88,3 +88,14 @@ class MatrixTests(unittest.TestCase):
         with patch("subprocess.check_output",return_value=valid+"  Class: ELF64\n  Machine: Advanced Micro Devices X86-64\n"):
             with self.assertRaisesRegex(ValueError,"libicu.a"):
                 check_linux_objects(Path("libicu.a"),"arm64")
+
+    def test_android_guide_and_toolchain(self):
+        from scripts.actions.platform import load_profile,validate_profile
+        for row in matrix.select("android"):
+            profile=load_profile(row)
+            validate_profile(row,profile)
+            self.assertEqual(profile["minimum"],str(profile["target_args"]["ndk_api"]))
+            self.assertIn("ANDROID_STL=c++_shared",profile["run_note"])
+            with self.assertRaisesRegex(ValueError,"unsafe sample"):
+                validate_profile(row,dict(profile,run_note="use /tmp/host/generated"))
+

@@ -60,6 +60,8 @@ def validate_profile(row, profile):
     samples = ROOT / "tests/consumer" / profile.get("shared_profile", Path(row["profile"]).stem)
     build.check_sources(samples, profile["samples"])
     require(profile.get("run_note") or row["key"].startswith("linux-"), "missing sample instructions")
+    if "run_note" in profile:
+        package.validate_run_note(profile["run_note"])
     validate_targets(load_platforms()[row["key"]], [p["target"] for p in slices(profile)])
     for item in slices(profile):
         for key in (
