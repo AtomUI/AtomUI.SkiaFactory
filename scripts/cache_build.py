@@ -123,6 +123,9 @@ def build(recipe_root, tool_root, workspace, identity, *, restore_cache=None, re
     if (_file_sha(executable) != configured["exe_sha256"]
             or tree_digest(local_tools / "scripts") != configured["scripts_sha256"]):
         raise ValueError("vcpkg executable or scripts differ from the selected identity")
+    # The consumer chainload includes the platform toolchain via this variable.
+    # Always use the verified job copy, never the runner's ambient installation.
+    env["VCPKG_ROOT"] = str(local_tools)
     command = [str(executable), "install", f"--vcpkg-root={local_tools}",
                f"--triplet={spec['target_triplet']}", f"--host-triplet={spec['host_triplet']}",
                f"--x-buildtrees-root={workspace / 'buildtrees'}",
