@@ -34,3 +34,15 @@ jobs:
         run: |
           python -m pip install PyYAML==6.0.3
           python -B -m scripts.actions checks
+      - name: Check external triplets and real vcpkg patch application
+        shell: bash
+        run: |
+          set -euo pipefail
+          export SKIAFACTORY_VCPKG_ROOT="$SF_WORK/vcpkg-root"
+          python -B -m scripts.actions.product > "$SF_WORK/selected-tool"
+          SKIAFACTORY_VCPKG_ROOT=$(sed -n 's/^SKIAFACTORY_VCPKG_ROOT=//p' "$SF_WORK/selected-tool")
+          test -x "$SKIAFACTORY_VCPKG_ROOT/vcpkg"
+          export VCPKG_FORCE_SYSTEM_BINARIES=1
+          python -B -m unittest discover -s tests/cache/atomvm_build -v
+          python -B -m unittest discover -s tests/cache/recipe -v
+          python -B -m unittest discover -s tests/cache/build -v
