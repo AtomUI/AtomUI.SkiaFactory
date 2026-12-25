@@ -27,6 +27,9 @@ def load_profile(row):
         common["usage"]["defines"].remove("SK_ENABLE_AVX512_OPTS")
     if row["key"].startswith("android-"):
         common.pop("sysroot")
+        # Skia's skia_public GN config sets the red channel shift only for Linux.
+        common["usage"]["defines"].remove("SK_R32_SHIFT=16")
+        common["usage"]["defines"].append("SK_FONTMGR_ANDROID_NDK_AVAILABLE")
         common["toolchains"]["profile"] = "android"
         common["toolchains"].pop("llvm_version", None)
         common["abi"].update(standard_library="libc++", crt="Bionic")

@@ -293,6 +293,13 @@ def build(profile, source, output, tools, *, jobs=2, compile_timeout=600):
     contents = run(executables["ninja"], "-C", str(output), "-t", "compdb-targets", "-x", *libraries)
     commands = json.loads(contents, object_pairs_hook=unique_fields)
     recorded = capture(commands, roots, libraries)
+    if "usage" in profile:
+        groups = [recorded, *recorded["overrides"].values()]
+        macros = {arg[2:] for group in groups for argv in group["compile"].values()
+                  for arg in argv if arg.startswith(("-D", "/D"))}
+        missing = set(profile["usage"]["defines"]) - macros
+        if missing:
+            raise ValueError(f"{target['id']}: public macros missing in Ninja commands: {sorted(missing)}")
     verified_archive = {"$TOOL_AR", executables["ar"]}
     python = Path(sys.executable).resolve()
     python_spec = tool_policy["tools"]["python"]

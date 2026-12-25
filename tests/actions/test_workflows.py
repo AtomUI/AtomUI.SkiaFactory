@@ -94,6 +94,7 @@ class MatrixTests(unittest.TestCase):
         for row in matrix.select("android"):
             profile=load_profile(row)
             validate_profile(row,profile)
+            self.assertNotIn("SK_R32_SHIFT=16",profile["usage"]["defines"])
             self.assertEqual(profile["minimum"],str(profile["target_args"]["ndk_api"]))
             self.assertIn("ANDROID_STL=c++_shared",profile["run_note"])
             with self.assertRaisesRegex(ValueError,"unsafe sample"):
