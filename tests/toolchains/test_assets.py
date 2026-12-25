@@ -41,7 +41,7 @@ class AssetTests(unittest.TestCase):
         self.assertEqual(len(self.calls), 2)
 
     def test_transient_status_preserves_frozen_identity(self):
-        from unittest.mock import Mock
+        from unittest.mock import Mock, patch
         from urllib.error import HTTPError
 
         asset = self.asset(b"verified")
