@@ -21,8 +21,8 @@
 | [PKG-WNA64](tasks/PKG-WNA64.md) | Windows ARM64 开发包 | M2 | Windows 平台维护者 | 待开始 | — | — | — | — |
 | [PKG-MCA64](tasks/PKG-MCA64.md) | macOS ARM64 开发包 | M2 | macOS 平台维护者 | 待开始 | — | — | — | — |
 | [PKG-MCX64](tasks/PKG-MCX64.md) | macOS x64 开发包 | M2 | macOS 平台维护者 | 待开始 | — | — | — | — |
-| [PKG-ADA64](tasks/PKG-ADA64.md) | Android ARM64 开发包 | M2 | Android 平台维护者 | 进行中 | Codex | — | — | — |
-| [PKG-ADX64](tasks/PKG-ADX64.md) | Android x64 开发包 | M2 | Android 平台维护者 | 进行中 | Codex | — | — | — |
+| [PKG-ADA64](tasks/PKG-ADA64.md) | Android ARM64 开发包 | M2 | Android 平台维护者 | 阻塞 | Codex | 7fb062bcdd23a84f4010385761598c63427c25d57e2c3f07cc382a37e6fcf6a8 | — | 云端已发布 arm64-v8a 归档。签收还需匹配的 Android 运行环境、ABI 反例和物理 Vulkan 设备验证。 |
+| [PKG-ADX64](tasks/PKG-ADX64.md) | Android x64 开发包 | M2 | Android 平台维护者 | 阻塞 | Codex | 89481bcf91c4af08e4fd40f9a7194cd1e5b64caa4ddd7a69f9713313bbc68063 | — | 云端已发布 x86_64 归档。签收还需匹配的 Android 运行环境、ABI 反例和物理 Vulkan 设备验证。 |
 | [PKG-IOS](tasks/PKG-IOS.md) | iOS 开发包 | M2 | iOS 平台维护者 | 待开始 | — | — | — | — |
 | [PKG-TV](tasks/PKG-TV.md) | tvOS 开发包 | M2 | tvOS 平台维护者 | 待开始 | — | — | — | — |
 | [PKG-CAT](tasks/PKG-CAT.md) | Mac Catalyst 开发包 | M2 | Mac 平台维护者 | 待开始 | — | — | — | — |

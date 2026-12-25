@@ -1,0 +1,23 @@
+{
+  "plan": "PKG-ADX64@2",
+  "target": "89481bcf91c4af08e4fd40f9a7194cd1e5b64caa4ddd7a69f9713313bbc68063",
+  "checks": {
+    "PKG-ADX64.1": {
+      "status": "通过",
+      "observed": "托管 Linux 节点按固定 NDK 和 Android API 28 执行 1918 项构建步骤，逐库核对 x86_64 的 ELF 架构、参数、宏、依赖、许可和样例库存。归档重开和 Release 远端摘要一致。"
+    },
+    "PKG-ADX64.2": {
+      "status": "未运行",
+      "reason": "未取得匹配 x86_64 的 Android 包外消费和光栅读回记录。"
+    },
+    "PKG-ADX64.3": {
+      "status": "待核实",
+      "observed": "该批检查了 NDK 身份、API 级别和目标架构，选定单份共享 libc++。",
+      "reason": "尚未取得该配置全部反例的独立执行记录。"
+    },
+    "PKG-ADX64.4": {
+      "status": "未运行",
+      "reason": "实际物理设备的 Vulkan 提交和像素读回缺少证据。"
+    }
+  }
+}

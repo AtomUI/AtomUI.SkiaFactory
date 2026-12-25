@@ -22,7 +22,7 @@ Skia 消费方统一维护 Graphite 和 Vulkan 补丁，SkiaFactory 按固定提
 
 ## 快速开始
 
-**Linux x64 · 消费方 m148**　[下载普通版](https://github.com/AtomUI/AtomUI.SkiaFactory/releases/download/build-cache-linux-x64-51786845689/vcpkg-5b8afe778e-linux-x64-r1.tar.gz) · [下载 TSan 版](https://github.com/AtomUI/AtomUI.SkiaFactory/releases/download/build-cache-linux-x64-tsan-51786929428/vcpkg-5b8afe778e-linux-x64-tsan-r1.tar.gz)　|　[通用 m160 开发包（x64、ARM64）](https://github.com/AtomUI/AtomUI.SkiaFactory/releases/tag/build-platform-linux-51783543431)
+**Linux x64 · 消费方 m148**　[下载普通版](https://github.com/AtomUI/AtomUI.SkiaFactory/releases/download/build-cache-linux-x64-51786845689/vcpkg-5b8afe778e-linux-x64-r1.tar.gz) · [下载 TSan 版](https://github.com/AtomUI/AtomUI.SkiaFactory/releases/download/build-cache-linux-x64-tsan-51786929428/vcpkg-5b8afe778e-linux-x64-tsan-r1.tar.gz)　|　[通用 m160 开发包（x64、ARM64）](https://github.com/AtomUI/AtomUI.SkiaFactory/releases/tag/build-platform-linux-51783543431) · [Android 通用开发包](https://github.com/AtomUI/AtomUI.SkiaFactory/releases/tag/build-platform-android-51792418031)
 
 1. 已有构建可直接打开 [GitHub Releases](https://github.com/AtomUI/AtomUI.SkiaFactory/releases)，在 **Assets** 下按架构和配置下载。
 2. 需要生成新包时，带消费方补丁的 **Skia m148** 产品依赖选择 [vcpkg binary caches](https://github.com/AtomUI/AtomUI.SkiaFactory/actions/workflows/cache.yml)。独立开发包选择 [Platform packages](https://github.com/AtomUI/AtomUI.SkiaFactory/actions/workflows/platform.yml)。

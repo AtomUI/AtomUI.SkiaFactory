@@ -22,7 +22,7 @@ Skia consumers maintain their Graphite and Vulkan patches. SkiaFactory reads the
 
 ## Quick start
 
-**Linux x64 · Skia m148 consumer cache**　[Regular](https://github.com/AtomUI/AtomUI.SkiaFactory/releases/download/build-cache-linux-x64-51786845689/vcpkg-5b8afe778e-linux-x64-r1.tar.gz) · [TSan](https://github.com/AtomUI/AtomUI.SkiaFactory/releases/download/build-cache-linux-x64-tsan-51786929428/vcpkg-5b8afe778e-linux-x64-tsan-r1.tar.gz)　|　[Standalone m160 SDKs for x64 and ARM64](https://github.com/AtomUI/AtomUI.SkiaFactory/releases/tag/build-platform-linux-51783543431)
+**Linux x64 · Skia m148 consumer cache**　[Regular](https://github.com/AtomUI/AtomUI.SkiaFactory/releases/download/build-cache-linux-x64-51786845689/vcpkg-5b8afe778e-linux-x64-r1.tar.gz) · [TSan](https://github.com/AtomUI/AtomUI.SkiaFactory/releases/download/build-cache-linux-x64-tsan-51786929428/vcpkg-5b8afe778e-linux-x64-tsan-r1.tar.gz)　|　[Standalone m160 SDKs for x64 and ARM64](https://github.com/AtomUI/AtomUI.SkiaFactory/releases/tag/build-platform-linux-51783543431) · [Standalone Android SDKs](https://github.com/AtomUI/AtomUI.SkiaFactory/releases/tag/build-platform-android-51792418031)
 
 1. Open [GitHub Releases](https://github.com/AtomUI/AtomUI.SkiaFactory/releases). Under **Assets**, choose the download for your architecture and configuration.
 2. To request a new build, open [vcpkg binary caches](https://github.com/AtomUI/AtomUI.SkiaFactory/actions/workflows/cache.yml) for the patched **Skia m148** product dependencies, or [Platform packages](https://github.com/AtomUI/AtomUI.SkiaFactory/actions/workflows/platform.yml) for a standalone SDK.

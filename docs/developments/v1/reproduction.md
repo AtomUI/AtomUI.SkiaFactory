@@ -124,3 +124,7 @@ REL-03 签收时，`docs/consumption.md` 的 SHA-256 为 `f7e524286c1d9206af9ab7
 [普通版](https://github.com/AtomUI/AtomUI.SkiaFactory/actions/runs/51786845689)和 [TSan 版](https://github.com/AtomUI/AtomUI.SkiaFactory/actions/runs/51786929428)的构建器提交为 `9fdef9a`，消费方配方提交为 `5b8afe7`。恢复发布作业时保留原始提交、原件和摘要。候选 ID 使用包内 `release-manifest.json` 的 SHA-256，外层下载包的 SHA-256 见[下载指南](../../cache.md)。消费方的测试与可视化工具附加特性未启用。产品采用仍须核对实际的受信库存和设备观察。
 
 云端供给受限时分别看 [Windows 宿主版本](https://github.com/AtomUI/AtomUI.SkiaFactory/actions/runs/51782635773)、[Intel Mac 编译器](https://github.com/AtomUI/AtomUI.SkiaFactory/actions/runs/51783102317)和[Apple Silicon 调度记录](https://github.com/AtomUI/AtomUI.SkiaFactory/actions/runs/51787088655)。禁止用不同架构、工具或更换配方的结果替代。
+
+### Android 平台包的云端原件
+
+[同一次 Actions 运行](https://github.com/AtomUI/AtomUI.SkiaFactory/actions/runs/51792418031)在两个独立构建目录使用 NDK 27.3.13750724、Android API 28 和共享 libc++，将 arm64-v8a 与 x86_64 归档附至[下载 Release](https://github.com/AtomUI/AtomUI.SkiaFactory/releases/tag/build-platform-android-51792418031)。两个附件对应工厂提交 `1019b3e`。该运行提供编译、组包与回读结论，设备验收按各任务原定义单独记录。
