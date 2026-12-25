@@ -151,7 +151,7 @@ def plan(kind, target, mode, rev, reuse=""):
     for row in rows:
         missing = issues(row, kind)
         runner = f"skia-build-{row['host']}"
-        if row["key"] in ("linux-x64", "linux-x64-tsan"):
+        if row["key"] in ("linux-x64", "linux-x64-tsan", "android-arm64", "android-x64"):
             runner = "ubuntu-24.04"
         elif row["key"] == "linux-arm64":
             runner = "ubuntu-24.04-arm"

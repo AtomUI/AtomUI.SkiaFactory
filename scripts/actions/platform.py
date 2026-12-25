@@ -18,12 +18,21 @@ def load_profile(row):
     profile = read(ROOT / row["profile"])
     if "shared_profile" not in profile:
         return profile
-    require(profile["shared_profile"] == "linux-x64" and row["key"] == "linux-arm64",
+    require(profile["shared_profile"] == "linux-x64" and row["key"] in {"linux-arm64","android-arm64","android-x64"},
             "invalid shared platform recipe")
     common = read(ROOT / "profiles/linux-x64.json")
     common["settings"]["instruction_set"] = profile.pop("instruction_set")
     common["usage"]["requires"][0] = profile.pop("requirement")
-    common["usage"]["defines"].remove("SK_ENABLE_AVX512_OPTS")
+    if profile["target_args"]["target_cpu"] == "arm64":
+        common["usage"]["defines"].remove("SK_ENABLE_AVX512_OPTS")
+    if row["key"].startswith("android-"):
+        common.pop("sysroot")
+        common["toolchains"]["profile"] = "android"
+        common["toolchains"].pop("llvm_version", None)
+        common["abi"].update(standard_library="libc++", crt="Bionic")
+        common["usage"].update(compile=["-std=c++20"], link=["-landroid","-llog","-ldl","-lm"],
+                               requires=[common["usage"]["requires"][0], "NDK "+profile["sdk"], "libc++_shared.so"])
+        common["samples"] = {k:v for k,v in common["samples"].items() if k in ("drawing.hpp","main.cpp")}
     return {**common, **profile}
 
 
@@ -112,9 +121,20 @@ def resources(root):
     return jobs
 
 
+def sdk_path(item):
+    if item["target"].startswith("android-"):
+        from .android_inputs import ndk, TRIPLES
+        version, folder = ndk()
+        arch = item["target_args"]["target_cpu"]
+        require(version == item["sdk"] and item["minimum"] == str(item["target_args"]["ndk_api"])
+                and item["triple"] == TRIPLES[arch] + item["minimum"], "unexpected NDK or API")
+        return folder
+    return Path(os.environ["SF_SDK_ROOT"]) / item["target"]
+
+
 def prepare_sdk(item, root, cache):
     if "sysroot" not in item:
-        sdk = Path(os.environ["SF_SDK_ROOT"]) / item["target"]
+        sdk = sdk_path(item)
         combination = {
             **item["sdk_inventory"],
             "target": item["target"],
@@ -176,8 +196,8 @@ def tools_for(item, root, cache):
     for key in ("cc", "cxx", "ar"):
         entry = item["sdk_tools"][key]
         base = Path(item["sdk_combinations"][0]["path"])
-        path = (base / entry["path"]).resolve(strict=True)
-        require(path.is_relative_to(base) and digest(path) == entry["sha256"], f"incorrect SDK {key}")
+        path = base / entry["path"]
+        require(path.resolve(strict=True).is_relative_to(base) and digest(path) == entry["sha256"], f"incorrect SDK {key}")
         table[key] = dict(entry, path=str(path))
     return table
 
@@ -208,7 +228,7 @@ def compile_slices(row, profile, batch, root):
             wasm.plan(profile_sdk, sdk, folder / "preflight")
             require(tools["cc"]["version"] == profile_sdk.version, "wrong Emscripten compiler")
         record = build.build(item, source, folder / "build", tools, jobs=jobs, compile_timeout=18000)
-        if record["target"]["os"] == "linux":
+        if record["target"]["os"] in ("linux", "android"):
             for library in item["libraries"]:
                 check_linux_objects(folder / "build" / library, record["target"]["arch"])
         record["target"].update(
@@ -353,7 +373,7 @@ def make_spec(profile, batch, root, source, records):
             key = line.partition(" = ")[0]
             if key in {"ar", "cc", "cxx"}:
                 line = f'{key} = "$TOOL_{key.upper()}"'
-            sdk = folder / "sysroot" if "sysroot" in item else Path(os.environ["SF_SDK_ROOT"]) / target
+            sdk = folder / "sysroot" if "sysroot" in item else sdk_path(item)
             lines.append(build.scrub(line, {"$SDK": sdk.resolve(), "$SOURCE": source, "$BUILD": folder / "build"}))
         args.write_text("\n".join(lines) + "\n", encoding="utf-8")
         add(package.output_directory(info, entry) + "/args.gn", args)

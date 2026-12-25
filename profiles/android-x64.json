@@ -1,0 +1,55 @@
+{
+  "rid": "android-x64",
+  "host": "linux-x64",
+  "target": "android-x64",
+  "shared_profile": "linux-x64",
+  "compiler_family": "ndk_clang",
+  "sdk": "27.3.13750724",
+  "gn_sdk_arg": "ndk",
+  "minimum": "28",
+  "triple": "x86_64-linux-android28",
+  "instruction_set": "x86_64",
+  "requirement": "Android API 28 or newer, x86_64",
+  "target_args": {
+    "target_os": "android",
+    "target_cpu": "x64",
+    "ndk_api": 28,
+    "extra_cflags": [
+      "-fPIC"
+    ]
+  },
+  "sdk_inventory": {
+    "files": {
+      "source.properties": "fb5eec1ca5dac09442109cf79e9ce49faecd8b312dbc997e88903a394e14994a",
+      "build/cmake/android.toolchain.cmake": "22c1f80acd4a272be56b108b97320197046f407412757d3651c098327ea59a60",
+      "toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/x86_64-linux-android/libc++_shared.so": "3d8817f3a50515665b9152c620dedfd8509f84b68307f5f7ef20a75d9ae08f69",
+      "toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/x86_64-linux-android/28/libc.so": "2f5b6ab8a08d465b7b84533a04d290998b200c0547c880bb72caac5c516043b9",
+      "toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/x86_64-linux-android/28/libvulkan.so": "b56acb0e36750aa24e298fa15c5983877effebbaf0094678ee55d787009bbd87",
+      "toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/android/api-level.h": "54fdb30d96bdce02f112c69000430707914b8cf2ac73fd1a71b543344e66cabe",
+      "toolchains/llvm/prebuilt/linux-x86_64/bin/x86_64-linux-android28-clang": "fe5db826a077c03fd48a11d9cdc7c8c01a3f536d2bc1cd5553bff1c7b14b43c9",
+      "toolchains/llvm/prebuilt/linux-x86_64/bin/x86_64-linux-android28-clang++": "2f8b05a7d840054d9101138edcb82bd942ef9d14299cb007477b1f2221fb8420",
+      "toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-ar": "5da11f6c153c593426711dbc98ef6ea489b8e7d71bc12e4acfc36a2abc513ea1",
+      "toolchains/llvm/prebuilt/linux-x86_64/bin/clang": "96de308b9cf83b53a7cc44283e716828d901dbfc16b2d83d0993ab125da0f89a",
+      "toolchains/llvm/prebuilt/linux-x86_64/bin/clang++": "96de308b9cf83b53a7cc44283e716828d901dbfc16b2d83d0993ab125da0f89a"
+    },
+    "files_sha256": "03095882b0cf5af63219f886a74ae09473af6179fc41c3876210f018a98377b9"
+  },
+  "sdk_tools": {
+    "cc": {
+      "path": "toolchains/llvm/prebuilt/linux-x86_64/bin/x86_64-linux-android28-clang",
+      "version": "18.0.4",
+      "sha256": "fe5db826a077c03fd48a11d9cdc7c8c01a3f536d2bc1cd5553bff1c7b14b43c9"
+    },
+    "cxx": {
+      "path": "toolchains/llvm/prebuilt/linux-x86_64/bin/x86_64-linux-android28-clang++",
+      "version": "18.0.4",
+      "sha256": "2f8b05a7d840054d9101138edcb82bd942ef9d14299cb007477b1f2221fb8420"
+    },
+    "ar": {
+      "path": "toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-ar",
+      "version": "18.0.4",
+      "sha256": "5da11f6c153c593426711dbc98ef6ea489b8e7d71bc12e4acfc36a2abc513ea1"
+    }
+  },
+  "run_note": "Use NDK 27.3.13750724 and CMake from the extracted package root.\n\n```sh\ncmake -S examples/minimal -B build -G Ninja -DCMAKE_TOOLCHAIN_FILE=\"$ANDROID_NDK_HOME/build/cmake/android.toolchain.cmake\" -DANDROID_ABI=x86_64 -DANDROID_PLATFORM=android-28 -DANDROID_STL=c++_shared -DCMAKE_BUILD_TYPE=Release\ncmake --build build\nadb push build/consumer /data/local/tmp/consumer\nadb push \"$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/x86_64-linux-android/libc++_shared.so\" /data/local/tmp/\nadb shell 'cd /data/local/tmp && chmod +x consumer && LD_LIBRARY_PATH=. ./consumer'\n```\n\nUse a matching x86_64 environment. Package one copy of libc++_shared.so per ABI. The CPU example checks blue and green pixels. Vulkan requires a compatible physical device."
+}
