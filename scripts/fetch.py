@@ -2,12 +2,12 @@
 
 import hashlib
 import os
-from pathlib import Path
 import re
+import tarfile
 import tempfile
+from pathlib import Path
 from urllib.parse import urlsplit
 from urllib.request import urlopen
-
 
 REPOSITORY = Path(__file__).resolve().parents[1]
 
@@ -18,12 +18,35 @@ def verify(path, asset):
     if "bytes" in asset and path.stat().st_size != asset["bytes"]:
         raise ValueError(f"asset size mismatch: {path}")
     with path.open("rb") as stream:
-        if hashlib.file_digest(stream, "sha256").hexdigest() != asset["sha256"]:
-            raise ValueError(f"asset digest mismatch: {path}")
+        actual = hashlib.file_digest(stream, "sha256").hexdigest()
+        if actual != asset["sha256"]:
+            raise ValueError(f"asset digest mismatch: expected {asset['sha256']}, got {actual}")
+
+
+def canonical_gitiles_tar(source, output):
+    """Gitiles stamps entries at download time. Pin the uncompressed tar with zero mtimes."""
+    with tarfile.open(fileobj=source, mode="r|gz") as archive, tarfile.open(
+        fileobj=output, mode="w|", format=tarfile.PAX_FORMAT
+    ) as result:
+        for item in archive:
+            if not (item.isfile() or item.isdir() or item.issym()):
+                raise ValueError(f"unsupported Gitiles entry: {item.name}")
+            item.mtime = 0
+            item.pax_headers.pop("mtime", None)
+            result.addfile(item, archive.extractfile(item) if item.isfile() else None)
 
 
 def obtain(asset, cache, *, offline=False, opener=None):
     """Publish only verified bytes, leaving prior entries untouched on failure."""
+    format_name = asset.get("archive_format", "raw")
+    if format_name == "gitiles-tar":
+        revision = asset.get("revision", "")
+        if (not re.fullmatch("[0-9a-f]{40}", revision)
+                or not re.fullmatch(r"https://[a-z0-9-]+\.googlesource\.com/.+/\+archive/" +
+                                    revision + r"\.tar\.gz", asset["url"])):
+            raise ValueError("expected a Gitiles URL with the locked revision")
+    elif format_name != "raw":
+        raise ValueError("unknown asset archive format")
     fingerprint = asset["sha256"]
     if not re.fullmatch("[0-9a-f]{64}", fingerprint):
         raise ValueError("invalid asset SHA-256")
@@ -47,12 +70,15 @@ def obtain(asset, cache, *, offline=False, opener=None):
         with opener(asset["url"]) as source, candidate.open("xb") as output:
             if hasattr(source, "geturl") and urlsplit(source.geturl()).scheme != "https":
                 raise ValueError("asset redirected away from HTTPS")
-            size = 0
-            while chunk := source.read(1024 * 1024):
-                size += len(chunk)
-                if "bytes" in asset and size > asset["bytes"]:
-                    raise ValueError("asset exceeds declared size")
-                output.write(chunk)
+            if format_name == "gitiles-tar":
+                canonical_gitiles_tar(source, output)
+            else:
+                size = 0
+                while chunk := source.read(1024 * 1024):
+                    size += len(chunk)
+                    if "bytes" in asset and size > asset["bytes"]:
+                        raise ValueError("asset exceeds declared size")
+                    output.write(chunk)
         verify(candidate, asset)
         candidate.chmod(0o444)
         try:

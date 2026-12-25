@@ -89,7 +89,8 @@
     "dng_sdk": {
       "revision": "dbe0a676450d9b8c71bf00688bb306409b779e90",
       "url": "https://android.googlesource.com/platform/external/dng_sdk/+archive/dbe0a676450d9b8c71bf00688bb306409b779e90.tar.gz",
-      "sha256": "db0ba1317d9b5a6c38a9fe9ffd1c80239644285c535fc9a19f22df545e2ef9c7",
+      "archive_format": "gitiles-tar",
+      "sha256": "8ced33109278bb14c02483f8c179f35d4e762ba3085db6e9bb9c9ab5fe0ea10a",
       "licenses": [
         "LICENSE",
         "LICENSE.source_code",
@@ -101,7 +102,8 @@
     "expat": {
       "revision": "6154446fccefbf3ca644894f598969113b0c7bcd",
       "url": "https://chromium.googlesource.com/external/github.com/libexpat/libexpat/+archive/6154446fccefbf3ca644894f598969113b0c7bcd.tar.gz",
-      "sha256": "ff912602e69cb2fc965acc567d0cf74cd3095c1cc8cab68a6988ba6647b217e2",
+      "archive_format": "gitiles-tar",
+      "sha256": "24c1cbecc18f7be120b5b523b4051d9ce31b733d50b77ad89746e0f52802bb6e",
       "licenses": [
         "COPYING",
         "expat/COPYING"
@@ -110,7 +112,8 @@
     "freetype": {
       "revision": "d68990db70d9066096c2a6af805af631a6af9ab2",
       "url": "https://chromium.googlesource.com/chromium/src/third_party/freetype2/+archive/d68990db70d9066096c2a6af805af631a6af9ab2.tar.gz",
-      "sha256": "4bf857a58395f2500d71c3b3c4c2cc1d4fcb276a163ec29ad070baafa87c3a5c",
+      "archive_format": "gitiles-tar",
+      "sha256": "6d035854f68f05d18748aeaaf2206c5545ab4d8396f0371691ac5319eae1caa8",
       "licenses": [
         "LICENSE.TXT",
         "docs/FTL.TXT",
@@ -120,7 +123,8 @@
     "harfbuzz": {
       "revision": "9cb1fee51069b206effb4736e443b038d230789d",
       "url": "https://chromium.googlesource.com/external/github.com/harfbuzz/harfbuzz/+archive/9cb1fee51069b206effb4736e443b038d230789d.tar.gz",
-      "sha256": "bfd3134bdde8c506df614de2d27f1882f3588d4047ad195d0d85b1d5ef22cf7d",
+      "archive_format": "gitiles-tar",
+      "sha256": "ed1f6c63c76a1919adf2217a9c50483c5a63845a5fe2088ae379d1134202937d",
       "licenses": [
         "COPYING",
         "src/ms-use/COPYING",
@@ -132,7 +136,8 @@
     "icu": {
       "revision": "d578f2e8b7bd5938e21cfb6bf15c079e0aa5b738",
       "url": "https://chromium.googlesource.com/chromium/deps/icu/+archive/d578f2e8b7bd5938e21cfb6bf15c079e0aa5b738.tar.gz",
-      "sha256": "18e1db2074c0654a61d56f857b6312bdf8277a7bde1bab6c370274514ea92494",
+      "archive_format": "gitiles-tar",
+      "sha256": "93c1ef5444293fb5320b60e574fa43641ede51256e9a7a30500efd2695d5ee39",
       "licenses": [
         "LICENSE",
         "license.html",
@@ -142,7 +147,8 @@
     "libjpeg-turbo": {
       "revision": "e14cbfaa85529d47f9f55b0f104a579c1061f9ad",
       "url": "https://chromium.googlesource.com/chromium/deps/libjpeg_turbo/+archive/e14cbfaa85529d47f9f55b0f104a579c1061f9ad.tar.gz",
-      "sha256": "995818d61e9b5d21484acd9c0c72338a6f4a93ffaee78fa3f234ba13a593287c",
+      "archive_format": "gitiles-tar",
+      "sha256": "8765fa87e13075b9ad4fd341952746c82ada0489977c736d6de424d1911bdf08",
       "licenses": [
         "LICENSE.md",
         "README.ijg"
@@ -151,7 +157,8 @@
     "libpng": {
       "revision": "d5515b5b8be3901aac04e5bd8bd5c89f287bcd33",
       "url": "https://skia.googlesource.com/third_party/libpng/+archive/d5515b5b8be3901aac04e5bd8bd5c89f287bcd33.tar.gz",
-      "sha256": "5e429b7bcf7d68a875826c101f7fb0f7d0eb42d24477070f49ef34dc2eb00d05",
+      "archive_format": "gitiles-tar",
+      "sha256": "dc985bc4c028607d2a235584d13ec4ef1e4609f70d476524fc5ee57440035aa4",
       "licenses": [
         "LICENSE",
         "ci/LICENSE_MIT.txt",
@@ -164,7 +171,8 @@
     "libwebp": {
       "revision": "845d5476a866141ba35ac133f856fa62f0b7445f",
       "url": "https://chromium.googlesource.com/webm/libwebp/+archive/845d5476a866141ba35ac133f856fa62f0b7445f.tar.gz",
-      "sha256": "3da19e5d6350dc3743b2174828af979a34c4047bb8c68ace4aa332746274613e",
+      "archive_format": "gitiles-tar",
+      "sha256": "c4304d7f30562dabb43a5bebcfe8912e757f941abe5fa8703025c6691923a988",
       "licenses": [
         "COPYING",
         "PATENTS"
@@ -173,7 +181,8 @@
     "piex": {
       "revision": "bb217acdca1cc0c16b704669dd6f91a1b509c406",
       "url": "https://android.googlesource.com/platform/external/piex/+archive/bb217acdca1cc0c16b704669dd6f91a1b509c406.tar.gz",
-      "sha256": "fd332c9ad8aef6322c24e873c82dab4b0ee77e646ecd0f5efa9e16869cb52a31",
+      "archive_format": "gitiles-tar",
+      "sha256": "a047159033fd39779212f1d201bb7828eea19b1f675a042932d11af3a82e54aa",
       "licenses": [
         "LICENSE",
         "NOTICE"
@@ -182,7 +191,8 @@
     "vulkanmemoryallocator": {
       "revision": "eb744ea7a2b17040121b4bbb4d6f9e8a77e3cae7",
       "url": "https://chromium.googlesource.com/external/github.com/GPUOpen-LibrariesAndSDKs/VulkanMemoryAllocator/+archive/eb744ea7a2b17040121b4bbb4d6f9e8a77e3cae7.tar.gz",
-      "sha256": "c139bc1b1ed9c4446cf883039c7b8e71155299f43fbf283c3f17ddba73ad77c1",
+      "archive_format": "gitiles-tar",
+      "sha256": "6509edb12ea14a7f5891071397a251be4818fef41b3ad09a872f2352ce4a5f27",
       "licenses": [
         "LICENSE.txt"
       ]
@@ -190,7 +200,8 @@
     "wuffs": {
       "revision": "e3f919ccfe3ef542cfc983a82146070258fb57f8",
       "url": "https://skia.googlesource.com/external/github.com/google/wuffs-mirror-release-c/+archive/e3f919ccfe3ef542cfc983a82146070258fb57f8.tar.gz",
-      "sha256": "529f1786c5dc90324ae4d5580e8b6af008bb06b5b0491438194d78c278756d8b",
+      "archive_format": "gitiles-tar",
+      "sha256": "6e2aa955ba3b878ffe0878a06e062d102cac8a30292f0cbda1a8b94d9374b822",
       "licenses": [
         "LICENSE"
       ]
@@ -198,7 +209,8 @@
     "zlib": {
       "revision": "646b7f569718921d7d4b5b8e22572ff6c76f2596",
       "url": "https://chromium.googlesource.com/chromium/src/third_party/zlib/+archive/646b7f569718921d7d4b5b8e22572ff6c76f2596.tar.gz",
-      "sha256": "d9a2450539820f6d35c88dd891f220252274c3f4d11e1c9f61182eaad2d3c0d4",
+      "archive_format": "gitiles-tar",
+      "sha256": "f8f3f3832e304fa3ddd96ff3859f4fe8a47610e112a1d47a47d1cd36c74d4dcf",
       "licenses": [
         "LICENSE"
       ]
