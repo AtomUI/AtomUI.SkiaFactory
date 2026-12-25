@@ -177,7 +177,7 @@ class Product:
                     if line.startswith(("error:", "CMake Error", "Building ", "See logs for more information at:",
                                         "  Command failed:", "  Error code:", "  Failed to download")):
                         print(line[:300], flush=True)
-                if not re.search(r"^Building skia:", output, re.MULTILINE):
+                if not re.search(r"^Building skia(\[.*\])?:", output, re.MULTILINE):
                     raise ValueError(f"vcpkg install {triplet} exited {result.returncode} before Skia")
             observed = []
             if patches and restore is None:

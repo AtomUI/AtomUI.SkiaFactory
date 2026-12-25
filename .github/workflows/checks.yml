@@ -93,3 +93,27 @@ jobs:
           test -x "$SKIAFACTORY_VCPKG_ROOT/vcpkg"
           export SKIAFACTORY_VCPKG_ROOT VCPKG_FORCE_SYSTEM_BINARIES=1
           python -B -m unittest discover -s tests/cache/atomvm_handoff -v
+
+  loader:
+    name: Pinned Wayland Vulkan loader
+    if: >-
+      github.event_name == 'workflow_dispatch' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment: skia-build
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - uses: ./.github/actions/consumer
+        with:
+          token: ${{ secrets.ACCESS_TOKEN }}
+      - name: Prepare system libraries
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libwayland-dev libwayland-bin wayland-protocols libxkbcommon-dev libsystemd-dev libfontconfig1-dev libfreetype-dev libdrm-dev libvulkan-dev ninja-build pkg-config
+      - name: Compile only the loader and its dependencies
+        env:
+          PYTHONPATH: ${{ github.workspace }}
+        run: python -B tests/cache/atomvm_build/loader_probe.py
