@@ -140,6 +140,10 @@ class Product:
         doc = read(self.identity)
         require(restore is None or self.previous, "restore requires original build record")
         result = {"ATOMVM_DEPENDENCY_IDENTITY": str(self.identity)}
+        for name, sha in read(self.recipe).get("host_tools", {}).items():
+            require(name in ("CMAKE_MAKE_PROGRAM", "PKG_CONFIG") and name in env
+                    and digest(Path(env[name])) == sha, f"wrong host tool: {name}")
+            result[name] = env[name]
         if doc["profile_id"].startswith("linux-"):
             result["ATOMVM_HOST_SYSTEM_REPORT"] = str(self.host_report)
             if "libc++" in doc["tools"]:
@@ -173,6 +177,14 @@ class Product:
                                         stderr=subprocess.STDOUT, timeout=18000)
             output = log_path.read_text(encoding="utf-8", errors="replace")
             if result.returncode:
+                failed = re.findall(r"^error: building ([a-z0-9-]+)(?:\[.*?\])?:",output,re.MULTILINE)
+                if failed and failed[-1] == "vulkan-loader":
+                    # The public registry loader has no consumer patch sources.
+                    logs = (work/"buildtrees/vulkan-loader").glob("*.log")
+                    for file in sorted(logs):
+                        details = file.read_text(encoding="utf-8", errors="replace")
+                        if re.search(r"(?i)error:|fatal error|not found|failed:|missing:|cmake error",details):
+                            print(file.name, details[-2800:], flush=True)
                 for line in output.splitlines():
                     if line.startswith(("error:", "CMake Error", "Building ", "See logs for more information at:",
                                         "  Command failed:", "  Error code:", "  Failed to download")):

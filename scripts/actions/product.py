@@ -33,6 +33,7 @@ def prepare_pkgconf(root, env):
     if not alias.exists():
         alias.symlink_to(exe.name)
     env["PATH"] = str(alias.parent) + os.pathsep + env["PATH"]
+    env["PKG_CONFIG"] = str(alias)
     require(subprocess.check_output([alias, "--version"], text=True, env=env).strip() == spec["version"],
             "unapproved pkgconf")
     flags = subprocess.check_output([alias, "--maximum-traverse-depth=1", "--cflags-only-I", "freetype2"],
@@ -146,6 +147,7 @@ def prepare(row, root, result):
     require([p["path"] for p in patches] == lock["selections"]["product"], "wrong patch order")
     recipe_file = root / "recipe.json"
     write(recipe_file, dict(schema_version=1, recipe_commit=lock["commit"], profile_id=profile_id,
+          host_tools={key:digest(Path(env[key])) for key in ("CMAKE_MAKE_PROGRAM","PKG_CONFIG") if key in env},
           host_triplet=profile["host_triplet"], target_triplet=profile["target_triplet"],
           compiler_sha256=digest(Path(env["CXX"])), tool_scripts_sha256=cache_recipe.tree_digest(tools/"scripts"),
           environment=observed, system_dependencies={name:"system" for name in observed["system_dependencies"]},

@@ -18,6 +18,6 @@ runs:
         git init -q "$dir"
         git -C "$dir" remote add origin https://github.com/AtomUI/AtomVMCPP.git
         git -C "$dir" -c credential.helper= -c 'credential.helper=!gh auth git-credential' fetch --quiet --no-tags --depth=1 origin "$sha"
-        git -C "$dir" checkout -q --detach "$sha"
+        git -C "$dir" -c core.autocrlf=false checkout -q --detach "$sha"
         echo "SF_MIRROR=$dir" >> "$GITHUB_ENV"
         echo "SF_PATCH_CACHE=$SF_WORK/patch-cache" >> "$GITHUB_ENV"

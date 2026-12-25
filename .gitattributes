@@ -1,0 +1,9 @@
+# Recipe and sample digests must match the same repository bytes on every runner.
+*.json text eol=lf
+*.cmake text eol=lf
+CMakeLists.txt text eol=lf
+*.cpp text eol=lf
+*.hpp text eol=lf
+*.h text eol=lf
+*.sh text eol=lf
+*.py text eol=lf

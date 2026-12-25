@@ -340,6 +340,11 @@ def sync(args, factory=ROOT):
     except (OSError, ValueError) as error:
         key = sha(canonical(lock)) if lock else "pending"
         detail = type(error).__name__ if isinstance(error, OSError) else str(error)
+        if isinstance(error, OSError):
+            import traceback
+            frames = [f for f in traceback.extract_tb(error.__traceback__) if f.filename == __file__]
+            if frames:
+                detail += f" in {frames[-1].name} at line {frames[-1].lineno} (errno {error.errno})"
         raise ValueError(f"commit {source['commit']} lock {key}: {detail}") from error
 
 
