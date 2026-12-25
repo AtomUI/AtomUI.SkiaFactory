@@ -211,14 +211,14 @@ skia-package-win-x64-<run_id>-<attempt>/
 | --- | --- | --- |
 | 检查、计划、索引、候选与渠道操作 | `ubuntu-latest` | 从工具链清单读取 Python 系列，按 [依赖表](../schemas/requirements.txt) 安装 JSON Schema 校验器 |
 | Linux x64 平台包、普通与 TSan 缓存 | `ubuntu-24.04` | 从公开来源按摘要取回 Skia、GN、依赖与 sysroot。受审配方和随包样例必须进入同一工厂提交 |
-| macOS 与 Windows 产品缓存 | `macos-26`、`macos-15-intel`、`windows-2025-vs2026` | 逐配置核对宿主、编译器、Xcode 或 Visual Studio 与 SDK 的受审版本。镜像标签仅负责调度 |
+| macOS 与 Windows 产品缓存 | `macos-26`、`macos-26-intel`、`windows-2025-vs2026` | 逐配置核对宿主、编译器、Xcode 或 Visual Studio 与 SDK 的受审版本。镜像标签仅负责调度 |
 | 其他平台包 | `skia-build-linux`、`skia-build-windows`、`skia-build-macos` | 选择与配方宿主一致的节点。`SF_SDK_ROOT/<目标 ID>` 存放对应 SDK，`SF_ASSET_CACHE` 可指向仓库外按 SHA-256 保存的资源缓存 |
 | 补丁同步 | `self-hosted`、`skia-patches` | `SF_PATCH_CACHE` 指向独立快照存储。`SF_MIRROR`、`SF_REGISTRY_MIRROR`、`SF_SKIA_ARCHIVE` 可指定只读输入。检查候选时挂载生成候选所用的快照 |
 | 独立验证 | `skia-verify-platform-<目标 ID>` 或 `skia-verify-cache-<配置>` | 例如 `skia-verify-platform-windows-arm64`、`skia-verify-platform-ios-simulator-x64`。绑定相应设备和 SDK，设备独占时只运行一个作业 |
 | 构建下载 | 默认分支上的 `downloads` 作业 | 自动使用当前仓库的 `GITHUB_TOKEN` 上传附件。无需另行触发或提供管理凭据 |
 | 经签收的正式发行 | `skia-release` 环境 | 默认分支保护、审核人、不可变发行和只读环境密钥 `SKIA_POLICY_READER`。它仅用于[查询不可变发行策略](https://docs.github.com/en/rest/repos/repos#check-if-immutable-releases-are-enabled-for-a-repository)，授予目标仓库 Administration 只读权限。实际上传使用该作业的 `GITHUB_TOKEN` |
 
-自管节点提供 Git、Bash、`python`、符合清单的 Python 3.12、`jsonschema`、GitHub CLI 和对应 SDK。构建节点还需 `psutil==7.2.2`。`SF_JOBS` 限制 Ninja 并行数，默认 2。`SF_JOB_MIB` 按实测的单任务峰值设置，默认 1536 MiB。调度保留 4096 MiB 可用内存，构建目录至少预留 8192 MiB 空间。工作目录在 `RUNNER_TEMP` 下按作业新建。只将可信分支和标签授权给 `skia-build` 和 `skia-verify` 环境。`skia-preflight` 只在托管节点报告缺项，不配置凭据。
+自管节点提供 Git、Bash、`python`、符合清单的 Python 3.12、`jsonschema`、GitHub CLI 和对应 SDK。构建节点还需 `psutil==7.2.2`。`SF_JOBS` 限制 Ninja 并行数，默认 2。`SF_JOB_MIB` 按实测的单任务峰值设置，默认 1536 MiB。小内存 Apple Silicon 节点限制为一个编译任务并预留 1280 MiB，其余节点预留 4096 MiB，构建目录至少预留 8192 MiB 空间。工作目录在 `RUNNER_TEMP` 下按作业新建。只将可信分支和标签授权给 `skia-build` 和 `skia-verify` 环境。`skia-preflight` 只在托管节点报告缺项，不配置凭据。
 
 **平台输入。** `profiles/<target_name>.json` 声明 RID、源码身份、依赖归档和许可证、GN 工具身份、公共参数、目标参数、库列表、公开头、样例摘要、ABI、功能及接入要求。样例从 `tests/consumer/<target_name>/` 读取。Linux 的 `sysroot.packages` 按归档摘要解包。其他 SDK 的 `sdk_inventory` 指定 `files` 和 `files_sha256`，`sdk_tools` 为非 LLVM 编译器及归档器提供相对路径、版本与摘要。多切片包在 `slices` 中逐目标填写差异项，使用同一源树的公共头和同一套依赖库。具体约束见[平台构建](../scripts/actions/platform.py)和[Apple 组装](../scripts/package_apple.py)。
 

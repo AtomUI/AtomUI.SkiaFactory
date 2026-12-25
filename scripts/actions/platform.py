@@ -73,11 +73,17 @@ def validate_profile(row, profile):
 def resources(root):
     import psutil
 
-    free = psutil.virtual_memory().available // 2**20
+    memory = psutil.virtual_memory()
+    free = memory.available // 2**20
     disk = shutil.disk_usage(root).free // 2**20
     peak = int(os.environ.get("SF_JOB_MIB", "1536"))
     require(peak > 0, "invalid compiler memory budget")
-    jobs = min((free - 4096) // peak, os.cpu_count() or 1, int(os.environ.get("SF_JOBS", "2")))
+    # The 7 GiB hosted Apple Silicon machines cannot use the 4 GiB reserve
+    # intended for 16 GiB workers. Keep at least 1.25 GiB free and serialize.
+    small_mac = toolchains.host_key() == "macos-arm64" and memory.total <= 8 * 2**30
+    reserve = 1280 if small_mac else 4096
+    jobs = min((free - reserve) // peak, 1 if small_mac else os.cpu_count() or 1,
+               int(os.environ.get("SF_JOBS", "2")))
     require(jobs >= 1 and disk >= 8192, f"insufficient resources: {free} MiB RAM, {disk} MiB disk")
     print(f"Available {free} MiB RAM, {disk} MiB disk, {jobs} compiler slots", flush=True)
     return jobs

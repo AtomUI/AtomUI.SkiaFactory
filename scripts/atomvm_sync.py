@@ -226,8 +226,17 @@ def retry_snapshot(record, cache, factory=ROOT):
 def _publish(stage, dest):
     for entry in stage.rglob("*"):
         entry.chmod(0o555 if entry.is_dir() else 0o444)
-    stage.chmod(0o555)
+    # Darwin requires write permission on the moved directory itself. Its
+    # contents are already sealed. Keep the writer lock until the root is sealed.
+    if sys.platform != "darwin":
+        stage.chmod(0o555)
     stage.rename(dest)
+    if sys.platform == "darwin":
+        try:
+            dest.chmod(0o555)
+        except OSError:
+            dest.rename(stage)
+            raise
 
 
 def _prepare(args, source, lock):

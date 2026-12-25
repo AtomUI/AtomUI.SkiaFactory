@@ -148,9 +148,10 @@ def build(recipe_root, tool_root, workspace, identity, *, restore_cache=None, re
     command.append(f"--binarysource={sources};files,{cache},{mode}")
     for name in ("home", "temp"):
         (workspace / name).mkdir()
+    slots = 1 if product and spec["host"] == "macos-arm64" else 2
     env.update(HOME=str(workspace / "home"), USERPROFILE=str(workspace / "home"),
                TMPDIR=str(workspace / "temp"), TEMP=str(workspace / "temp"),
-               TMP=str(workspace / "temp"), VCPKG_MAX_CONCURRENCY="2",
+               TMP=str(workspace / "temp"), VCPKG_MAX_CONCURRENCY=str(slots),
                VCPKG_DISABLE_METRICS="1")
     if product:
         return product.install(command, env, recipe_root, workspace, identity, restore_cache)

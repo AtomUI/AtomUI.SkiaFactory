@@ -38,7 +38,7 @@
 2. **按产物并行。** PAT-01 的清单交付并签收后，[PAT-02](tasks/PAT-02.md) 接入 triplet 和构建环境，[PAT-04](tasks/PAT-04.md) 对接逐项行为检查，[PAT-05](tasks/PAT-05.md) 核验配方差异和升级依据。三者分别消费同一份输入。由 [PAT-03](tasks/PAT-03.md) 接收 PAT-02 的构建库存并与消费方核对两套清单，演练回退。
 3. **逐配置验证。** 优先在 [Linux x64](tasks/VC-LNX64.md) 和 [Linux TSan](tasks/VC-TSAN.md) 验证相同输入摘要下的不同 ABI。两者独立签收。Windows 和两种 macOS 架构只等待各自需要的共享工具、产品输入和设备。详见[逐后端验收矩阵](deliverables.md#21-skia-消费方的产品缓存验收)。
 
-补丁归属与同步方向已确定。首次生产配方提交和批准元数据交接尚待确认。PAT-01 可用只读基线和隔离夹具复核工具，生产锁须等来源确认后生成。通用开发包继续按各自配方签收，REL-04 不依赖 PAT 或 VC。Skia 消费方若要直接链接平台包，需另行评审。
+补丁归属与同步方向已确定。产品配方已按 m148 [来源声明](../../../manifests/atomvm/source.json)与[补丁锁](../../../manifests/atomvm/patches.lock.json)固定。GitHub Actions 读取该提交的原始端口。下载包与[批准元数据交接](../../atomvm-cache-handoff.md)分别记录。通用开发包继续按各自配方签收，REL-04 不依赖 PAT 或 VC。Skia 消费方若要直接链接平台包，需另行评审。
 
 ## 3. 提前验证的风险
 

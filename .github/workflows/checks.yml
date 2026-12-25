@@ -12,10 +12,24 @@ jobs:
   contracts:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    outputs:
+      apple: ${{ steps.paths.outputs.apple }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 2
+      - id: paths
+        name: Detect Apple packaging changes
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = push ] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null && \
+             git diff --quiet "$BEFORE" HEAD -- .github/workflows/checks.yml scripts/package_apple.py scripts/actions/platform.py scripts/targets.py manifests/platforms.json tests/packaging/apple; then
+            echo "apple=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "apple=true" >> "$GITHUB_OUTPUT"
+          fi
       - uses: ./.github/actions/setup
       - name: Lint Actions definitions
         shell: bash
@@ -50,6 +64,8 @@ jobs:
 
   apple:
     name: Apple device and simulator archives
+    needs: contracts
+    if: needs.contracts.outputs.apple == 'true'
     runs-on: macos-15
     timeout-minutes: 15
     steps:

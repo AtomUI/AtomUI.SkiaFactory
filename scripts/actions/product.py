@@ -58,6 +58,10 @@ def vcpkg_root(root, policy, bundle):
 def provision(root, consumer, profile_id):
     policy = read(ROOT / "manifests/toolchains.json")
     manifest = read(consumer / "tools/dev_env/manifest.json")
+    profile = manifest["profiles"][profile_id]
+    if profile["os"] == "windows":
+        require(os.environ.get("VSCMD_VER") == profile["vs"],
+                f"required Visual Studio {profile['vs']}, got {os.environ.get('VSCMD_VER')}")
     source = manifest["sources"]["vcpkg_bundle"]
     version = policy["tools"]["vcpkg"]["exact"]
     require(source["version"] == version, "consumer vcpkg version mismatch")
@@ -74,7 +78,6 @@ def provision(root, consumer, profile_id):
            "CMAKE_CXX_COMPILER": str(llvm_bin / "clang++"), "CMAKE_MAKE_PROGRAM": str(paths["ninja"]),
            "CXXFLAGS": "-stdlib=libc++", "LDFLAGS": "-stdlib=libc++ -fuse-ld=lld",
            "VCPKG_DISABLE_METRICS": "1", "VCPKG_ROOT": str(tools), "HOME": str(root)}
-    profile = manifest["profiles"][profile_id]
     if profile["os"] == "linux":
         runtime, = (llvm_bin.parent / "lib").glob("*/libc++.so.1")
         env["LD_LIBRARY_PATH"] = str(runtime.parent)

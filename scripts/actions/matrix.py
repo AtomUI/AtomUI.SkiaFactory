@@ -154,7 +154,7 @@ def plan(kind, target, mode, rev, reuse=""):
         if row["key"] in ("linux-x64", "linux-x64-tsan"):
             runner = "ubuntu-24.04"
         elif kind == "cache":
-            runner = {"macos-arm64":"macos-26", "macos-x64":"macos-15-intel",
+            runner = {"macos-arm64":"macos-26", "macos-x64":"macos-26-intel",
                       "windows-x64":"windows-2025-vs2026"}[row["key"]]
         summary(
             f"| {row['task']} | {row['key']} | {', '.join(row['targets'])} | {runner} "
