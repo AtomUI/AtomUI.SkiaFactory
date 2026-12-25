@@ -1,6 +1,10 @@
 # vcpkg 缓存发行、恢复与回退
 
-本文说明如何将一个已验证配置的原生 vcpkg ZIP 交给消费方。
+## 从 GitHub Release 下载
+
+打开 [vcpkg binary caches](https://github.com/AtomUI/AtomUI.SkiaFactory/actions/workflows/cache.yml)，选择默认分支、`package` 和所需的 `profile`。GitHub Actions 使用[固定配方](../manifests/atomvm/source.json)构建完整依赖，逐配置生成可下载的 `.tar.gz`。所选配置全部打包成功后，工作流自动创建 [Release](https://github.com/AtomUI/AtomUI.SkiaFactory/releases)，每个配置在 Assets 中对应一个下载包。发布说明列出 SHA-256。
+
+下载包内按 ABI 前两位分目录保存原始 ZIP，并带有 `release-manifest.json`、`cache-manifest.json` 和 `dependency-sbom.json`。归档文件名按消费方配方修订、配置和发行修订区分。普通版与 TSan 不可互换。消费方批准使用时按[双清单交接](atomvm-cache-handoff.md)验证实际安装库存。下文的分件同步和批准索引适用于已独立签收的版本。
 开发包与缓存分别交付。单个缓存配置通过验收后即可准备自己的发行，
 无需等待其他平台或获取平台开发包。
 

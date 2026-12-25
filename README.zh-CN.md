@@ -22,15 +22,11 @@ Skia 消费方统一维护 Graphite 和 Vulkan 补丁，SkiaFactory 按固定提
 
 ## 快速开始
 
-在[交付矩阵](docs/developments/v1/deliverables.md)中选择目标，用 **Python 3.10 或更高版本**在仓库根目录查询开发包的验收要求。下面以 Apple 芯片的 Mac 为例，命令只读，可离线运行。
+1. 已有构建可直接打开 [GitHub Releases](https://github.com/AtomUI/AtomUI.SkiaFactory/releases)，在 **Assets** 下按架构和配置下载。
+2. 需要生成新包时，带消费方补丁的 **Skia m148** 产品依赖选择 [vcpkg binary caches](https://github.com/AtomUI/AtomUI.SkiaFactory/actions/workflows/cache.yml)。独立开发包选择 [Platform packages](https://github.com/AtomUI/AtomUI.SkiaFactory/actions/workflows/platform.yml)。
+3. 点击 **Run workflow**，保持默认分支和 `mode=package`，选择范围并运行。GitHub Actions 完成编译、打包、创建 Release 和上传附件，运行摘要会给出下载链接。
 
-```sh
-python3 -B tools/progress.py --task PKG-MCA64
-```
-
-第一项验收点列出了归档名称。运行时标识（RID）`osx-arm64` 在文件名中对应 `macos-arm64`。
-按[命名规则](docs/architecture.md#41-版本与文件布局)，示例标签 `m160-8545bf8ac9` 对应的文件名是
-`skia-m160-8545bf8ac9-macos-arm64.tar.gz`。下载正式版本时，从该版本的 `manifest.json` 读取 `assets[RID].name`。
+以 Linux x64 为例，产品缓存选 `profile=linux-x64`，独立开发包选 `target=linux-x64`。两者的构建输入和 CMake 接口不同，详见[工作流指南](docs/github-actions.md)。
 
 ## 平台矩阵
 

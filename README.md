@@ -22,18 +22,11 @@ Skia consumers maintain their Graphite and Vulkan patches. SkiaFactory reads the
 
 ## Quick start
 
-Choose a target in the [delivery matrix](docs/developments/v1/deliverables.md) and look up
-its package requirements from the repository root. This read-only example for Apple silicon
-runs offline with **Python 3.10+**.
+1. Open [GitHub Releases](https://github.com/AtomUI/AtomUI.SkiaFactory/releases). Under **Assets**, choose the download for your architecture and configuration.
+2. To request a new build, open [vcpkg binary caches](https://github.com/AtomUI/AtomUI.SkiaFactory/actions/workflows/cache.yml) for the patched **Skia m148** product dependencies, or [Platform packages](https://github.com/AtomUI/AtomUI.SkiaFactory/actions/workflows/platform.yml) for a standalone SDK.
+3. Choose **Run workflow**, keep the default branch and `mode=package`, then select the scope. GitHub Actions compiles the selection and posts a release with the packages attached. The run summary links directly to the downloads.
 
-```sh
-python3 -B tools/progress.py --task PKG-MCA64
-```
-
-The first check shows the expected archive name. The runtime identifier (RID) `osx-arm64`
-maps to `macos-arm64` in the filename. For example, the [naming convention](docs/architecture.md#41-版本与文件布局)
-gives `skia-m160-8545bf8ac9-macos-arm64.tar.gz` for the sample tag `m160-8545bf8ac9`.
-For a published version, read `assets[RID].name` from its `manifest.json`.
+For Linux x64 choose `profile=linux-x64` for the product cache, or `target=linux-x64` for a standalone SDK. The two packages have different build inputs and CMake interfaces. See the [workflow guide](docs/github-actions.md) for details.
 
 ## Platforms
 
