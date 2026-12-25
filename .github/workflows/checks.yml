@@ -46,3 +46,22 @@ jobs:
           python -B -m unittest discover -s tests/cache/atomvm_build -v
           python -B -m unittest discover -s tests/cache/recipe -v
           python -B -m unittest discover -s tests/cache/build -v
+
+  apple:
+    name: Apple device and simulator archives
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - name: Build and inspect XCFramework slices
+        run: |
+          if [ -d /Applications/Xcode_26.6.app ]; then
+            export DEVELOPER_DIR=/Applications/Xcode_26.6.app/Contents/Developer
+          fi
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
+          xcrun --sdk iphonesimulator --show-sdk-version
+          python -B -m unittest discover -s tests/packaging/apple -v

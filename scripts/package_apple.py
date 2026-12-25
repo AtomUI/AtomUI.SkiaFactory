@@ -5,7 +5,8 @@ import re
 import subprocess
 from pathlib import Path
 
-from .common import require
+from scripts.actions.common import digest, require
+from scripts.targets import load_platforms, validate_targets
 
 
 def check_plist(doc, expected):
@@ -18,12 +19,32 @@ def check_plist(doc, expected):
     require(found == expected, f"XCFramework slice mismatch: expected {expected}, got {found}")
 
 
-def frameworks(root, items, records, prefix, add):
+def compare_headers(items, headers):
+    template = None
+    for item in items:
+        target = item["target"]
+        current = {name: digest(path) for name, path in headers[target].items()}
+        require(current, f"missing public headers for {target}")
+        if template is None:
+            template = current
+        for name in template.keys() | current.keys():
+            require(current.get(name) == template.get(name), f"public header mismatch: {target} {name}")
+
+
+def frameworks(root, items, records, prefix, add, *, headers=None):
+    catalog = load_platforms()[items[0]["rid"]]
+    validate_targets(catalog, [item["target"] for item in items])
+    validate_targets(catalog, records)
+    if headers is not None:
+        compare_headers(items, headers)
     groups = {}
     libraries = items[0]["libraries"]
     for item in items:
         require(item["libraries"] == libraries, f"library mismatch for {item['target']}")
         target = records[item["target"]]["target"]
+        expected = next(t for t in catalog["targets"] if t["id"] == item["target"])
+        require(all(target[k] == expected[k] for k in ("id","variant","os","arch")),
+                f"invalid Apple target {item['target']}")
         variant = target["variant"]
         key = ("ios", "maccatalyst") if variant == "catalyst" else (target["os"], variant)
         arch = "x86_64" if target["arch"] == "x64" else "arm64"
@@ -36,6 +57,7 @@ def frameworks(root, items, records, prefix, add):
             inputs = []
             for arch, folder in paths.items():
                 lib = folder / name
+                require(lib.is_file() and not lib.is_symlink(), f"missing {name}: {variant}/{arch}")
                 require(
                     subprocess.check_output(["xcrun", "lipo", "-archs", lib], text=True).strip() == arch,
                     f"{name}: wrong architecture for {variant}/{arch}",

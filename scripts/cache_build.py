@@ -109,7 +109,7 @@ def build(recipe_root, tool_root, workspace, identity, *, restore_cache=None, re
     executable_name = "vcpkg.exe" if os.name == "nt" else "vcpkg"
     executable = local_tools / executable_name
     shutil.copy2(tool_root / executable_name, executable)
-    for item in (".vcpkg-root", "vcpkg-bundle.json"):
+    for item in (".vcpkg-root", "vcpkg-bundle.json", "LICENSE.txt", "NOTICE.txt"):
         if (tool_root / item).is_file():
             shutil.copy2(tool_root / item, local_tools / item)
     if not (local_tools / ".vcpkg-root").exists():

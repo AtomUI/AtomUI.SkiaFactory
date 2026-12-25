@@ -9,8 +9,8 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-from scripts import build, release
-from scripts.actions import apple, artifacts, candidate, channel, matrix, verification
+from scripts import build, release, package_apple as apple
+from scripts.actions import artifacts, candidate, channel, matrix, verification
 from scripts.actions.common import digest, parse_ref, read, write
 
 REF = "12/23/" + "a" * 64

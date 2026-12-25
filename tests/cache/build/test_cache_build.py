@@ -63,7 +63,9 @@ class CacheTests(unittest.TestCase):
                                          "scripts_sha256": tree_digest(cls.tool / "scripts"),
                                      }}}
         cls.identity["input_digest"] = _identity(cls.identity["identity"])
-        cls.environment = {"PATH": os.defpath, "VCPKG_FORCE_SYSTEM_BINARIES": "1"}
+        # The hosted image installs CMake and Ninja outside the default POSIX path.
+        bins = [str(Path(shutil.which(name)).parent) for name in ("cmake", "ninja")]
+        cls.environment = {"PATH": os.pathsep.join([*bins, os.defpath]), "VCPKG_FORCE_SYSTEM_BINARIES": "1"}
         cls.installed = cache_build.build(cls.recipe, cls.tool, cls.workspace, cls.identity,
                                           environment=cls.environment)
 

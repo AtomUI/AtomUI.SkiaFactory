@@ -296,7 +296,7 @@ def make_spec(profile, batch, root, source, records):
     prefix = "out/Release-" + info["target_name"]
     items = slices(profile)
     if len(items) > 1:
-        from .apple import frameworks
+        from scripts.package_apple import frameworks
 
         libraries = frameworks(root, items, records, prefix, add)
     else:

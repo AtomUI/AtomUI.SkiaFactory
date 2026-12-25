@@ -219,7 +219,7 @@ skia-package-win-x64-<run_id>-<attempt>/
 
 自管节点提供 Git、Bash、`python`、符合清单的 Python 3.12、`jsonschema`、GitHub CLI 和对应 SDK。构建节点还需 `psutil==7.2.2`。`SF_JOBS` 限制 Ninja 并行数，默认 2。`SF_JOB_MIB` 按实测的单任务峰值设置，默认 1536 MiB。调度保留 4096 MiB 可用内存，构建目录至少预留 8192 MiB 空间。工作目录在 `RUNNER_TEMP` 下按作业新建。只将可信分支和标签授权给 `skia-build` 和 `skia-verify` 环境。`skia-preflight` 只在托管节点报告缺项，不配置凭据。
 
-**平台输入。** `profiles/<target_name>.json` 声明 RID、源码身份、依赖归档和许可证、GN 工具身份、公共参数、目标参数、库列表、公开头、样例摘要、ABI、功能及接入要求。样例从 `tests/consumer/<target_name>/` 读取。Linux 的 `sysroot.packages` 按归档摘要解包。其他 SDK 的 `sdk_inventory` 指定 `files` 和 `files_sha256`，`sdk_tools` 为非 LLVM 编译器及归档器提供相对路径、版本与摘要。多切片包在 `slices` 中逐目标填写差异项，使用同一源树的公共头和同一套依赖库。具体约束见[平台构建](../scripts/actions/platform.py)和[Apple 组装](../scripts/actions/apple.py)。
+**平台输入。** `profiles/<target_name>.json` 声明 RID、源码身份、依赖归档和许可证、GN 工具身份、公共参数、目标参数、库列表、公开头、样例摘要、ABI、功能及接入要求。样例从 `tests/consumer/<target_name>/` 读取。Linux 的 `sysroot.packages` 按归档摘要解包。其他 SDK 的 `sdk_inventory` 指定 `files` 和 `files_sha256`，`sdk_tools` 为非 LLVM 编译器及归档器提供相对路径、版本与摘要。多切片包在 `slices` 中逐目标填写差异项，使用同一源树的公共头和同一套依赖库。具体约束见[平台构建](../scripts/actions/platform.py)和[Apple 组装](../scripts/package_apple.py)。
 
 **缓存输入。** `profiles/cache/<配置>.json` 记录 `profile`、`variant`、`lock_sha256` 和 `recipe`。`recipe` 固定产品里程碑，节点将消费方检查器核验的工具、系统库和编译选项写入仓库外的派生锁。提交、triplet、特性及补丁顺序从消费方锁读取。云端通过 `ACCESS_TOKEN` 只读取固定消费方提交，构建进程仅接收核验过的输入和本次报告。`SF_OFFLINE=1` 只允许从本地取得已有的锁定补丁快照。二进制恢复始终禁止缺包时源码编译。
 
