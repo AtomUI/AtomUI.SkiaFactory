@@ -211,7 +211,8 @@ skia-package-win-x64-<run_id>-<attempt>/
 | --- | --- | --- |
 | 检查、计划、索引、候选与渠道操作 | `ubuntu-latest` | 从工具链清单读取 Python 系列，按 [依赖表](../schemas/requirements.txt) 安装 JSON Schema 校验器 |
 | Linux x64 平台包、普通与 TSan 缓存 | `ubuntu-24.04` | 从公开来源按摘要取回 Skia、GN、依赖与 sysroot。受审配方和随包样例必须进入同一工厂提交 |
-| 其他平台包与其他缓存配置 | `skia-build-linux`、`skia-build-windows`、`skia-build-macos` | 选择与配方宿主一致的节点。`SF_SDK_ROOT/<目标 ID>` 存放对应 SDK，`SF_ASSET_CACHE` 可指向仓库外按 SHA-256 保存的资源缓存 |
+| macOS 与 Windows 产品缓存 | `macos-26`、`macos-15-intel`、`windows-2025-vs2026` | 逐配置核对宿主、编译器、Xcode 或 Visual Studio 与 SDK 的受审版本。镜像标签仅负责调度 |
+| 其他平台包 | `skia-build-linux`、`skia-build-windows`、`skia-build-macos` | 选择与配方宿主一致的节点。`SF_SDK_ROOT/<目标 ID>` 存放对应 SDK，`SF_ASSET_CACHE` 可指向仓库外按 SHA-256 保存的资源缓存 |
 | 补丁同步 | `self-hosted`、`skia-patches` | `SF_PATCH_CACHE` 指向独立快照存储。`SF_MIRROR`、`SF_REGISTRY_MIRROR`、`SF_SKIA_ARCHIVE` 可指定只读输入。检查候选时挂载生成候选所用的快照 |
 | 独立验证 | `skia-verify-platform-<目标 ID>` 或 `skia-verify-cache-<配置>` | 例如 `skia-verify-platform-windows-arm64`、`skia-verify-platform-ios-simulator-x64`。绑定相应设备和 SDK，设备独占时只运行一个作业 |
 | 构建下载 | 默认分支上的 `downloads` 作业 | 自动使用当前仓库的 `GITHUB_TOKEN` 上传附件。无需另行触发或提供管理凭据 |

@@ -1,0 +1,9 @@
+{
+  "profile": "windows-x64",
+  "profile_id": "windows-x64-msvc",
+  "variant": "regular",
+  "lock_sha256": "ab9be6b740d584e59d1e0d05b62192a72ae63e36b5d5a676d7327436052c64f2",
+  "recipe": {
+    "milestone": 148
+  }
+}

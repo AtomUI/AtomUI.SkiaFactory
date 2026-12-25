@@ -1,6 +1,7 @@
 """Prepare only the tools and identity required for a locked consumer build in Actions."""
 
 import os
+import shlex
 from pathlib import Path
 import shutil
 import subprocess
@@ -72,9 +73,34 @@ def provision(root, consumer, profile_id):
            "CMAKE_CXX_COMPILER": str(llvm_bin / "clang++"), "CMAKE_MAKE_PROGRAM": str(paths["ninja"]),
            "CXXFLAGS": "-stdlib=libc++", "LDFLAGS": "-stdlib=libc++ -fuse-ld=lld",
            "VCPKG_DISABLE_METRICS": "1", "VCPKG_ROOT": str(tools), "HOME": str(root)}
-    runtime, = (llvm_bin.parent / "lib").glob("*/libc++.so.1")
-    env["LD_LIBRARY_PATH"] = str(runtime.parent)
-    prepare_pkgconf(root, env)
+    profile = manifest["profiles"][profile_id]
+    if profile["os"] == "linux":
+        runtime, = (llvm_bin.parent / "lib").glob("*/libc++.so.1")
+        env["LD_LIBRARY_PATH"] = str(runtime.parent)
+        prepare_pkgconf(root, env)
+    elif profile["os"] == "macos":
+        expected = profile["xcode"]
+        developer = Path(f"/Applications/Xcode_{expected}.app/Contents/Developer")
+        require(developer.is_dir(), f"required Xcode {expected} is absent on this runner")
+        env["DEVELOPER_DIR"] = str(developer)
+        def xcrun(*args):
+            return subprocess.check_output(["xcrun", "--sdk", "macosx", *args], env=env,text=True).strip()
+        require(xcrun("--show-sdk-version") == profile["sdk"], "macOS SDK differs from consumer lock")
+        sdk = Path(xcrun("--show-sdk-path"))
+        env.update(SDKROOT=str(sdk), MACOSX_DEPLOYMENT_TARGET=profile["deployment_target"],
+                   CXXFLAGS="--no-default-config -nostdinc++ -isystem "+shlex.quote(str(sdk/"usr/include/c++/v1")),
+                   LDFLAGS="-fuse-ld="+shlex.quote(xcrun("--find","ld")))
+    elif profile["os"] == "windows":
+        from scripts.cache_build import _ENV_FIELDS
+        keys = {k.upper() for k in _ENV_FIELDS} | {"VSCMD_VER","WINDOWSSDKVERBINPATH"}
+        env.update({k:v for k,v in os.environ.items() if k.upper() in keys and k.upper()!="PATH"})
+        env.pop("CMAKE_CXX_COMPILER")
+        env.pop("LDFLAGS")
+        env.pop("CXXFLAGS")
+        env.update(CC=str(paths["llvm"]), CXX=str(paths["llvm"]), ATOMVM_CLANG_CL_ROOT=str(llvm_bin.parent))
+        require(env.get("VSCMD_VER")==profile["vs"], f"required Visual Studio {profile['vs']}, got {env.get('VSCMD_VER')}")
+    else:
+        raise ValueError("unsupported product host")
     return env, tools, paths["cmake"]
 
 
@@ -95,12 +121,13 @@ def prepare(row, root, result):
     profile_id = settings["profile_id"]
     profile = lock["profiles"][row["key"]]
     require(profile["variant"] == row["variant"], "variant mismatch")
+    require(row["key"].removesuffix("-tsan") == toolchains.host_key(), "product host architecture mismatch")
     env, tools, cmake = provision(root, consumer, profile_id)
     env.update(VCPKG_HOST_TRIPLET=profile["host_triplet"], VCPKG_TARGET_TRIPLET=profile["target_triplet"])
     identity, report = root / "consumer.json", root / "host.json"
     announce("Checking consumer tool, registry, triplets, compiler, ABI and host versions")
     command = [sys.executable, "-B", "-m", "tools.dependencies.dependencies", "check-inputs",
-               "--root", consumer, "--tool", tools / "vcpkg", "--scripts-root", tools, "--cmake", cmake,
+               "--root", consumer, "--tool", tools / ("vcpkg.exe" if os.name == "nt" else "vcpkg"), "--scripts-root", tools, "--cmake", cmake,
                "--profile", profile_id, "--overlay-triplets", consumer / TRIPLETS,
                "--output", identity, "--host-report", report]
     proc = subprocess.run(command, cwd=consumer, env=env, text=True, capture_output=True, timeout=240)
@@ -110,20 +137,23 @@ def prepare(row, root, result):
                  if "ATOMVM_" in line or "Error:" in line]
         raise ValueError(f"consumer check failed ({proc.returncode}): " + " ".join(lines[:2]))
     doc = read(identity)
-    host = atomvm_build.host_identity(read(report))
+    host = atomvm_build.host_identity(read(report)) if profile_id.startswith("linux-") else None
     require(host == doc["host_system"], "host system projection differs")
-    observed = dict(sdk=profile_id, toolset=doc["cmake_tool"]["version"], crt=host["glibc"],
-                    stdlib="libc++", system_dependencies=host["packages"])
+    observed = dict(sdk=profile_id, toolset=doc["cmake_tool"]["version"], crt=host["glibc"] if host else ("MSVC" if os.name=="nt" else "Darwin"),
+                    stdlib="msvc-stl" if os.name=="nt" else "libc++",
+                    system_dependencies=host["packages"] if host else {})
     patches = [dict(path=p["path"], sha256=p["sha256"]) for p in lock["patches"]["skia"]]
     require([p["path"] for p in patches] == lock["selections"]["product"], "wrong patch order")
     recipe_file = root / "recipe.json"
     write(recipe_file, dict(schema_version=1, recipe_commit=lock["commit"], profile_id=profile_id,
           host_triplet=profile["host_triplet"], target_triplet=profile["target_triplet"],
           compiler_sha256=digest(Path(env["CXX"])), tool_scripts_sha256=cache_recipe.tree_digest(tools/"scripts"),
-          environment=observed, system_dependencies={name:"system" for name in host["packages"]},
+          environment=observed, system_dependencies={name:"system" for name in observed["system_dependencies"]},
           variants={row["variant"]:profile["features"]}, skia_source=dict(lock["skia_source"], patches=patches),
-          lock_sha256=result["lock_sha256"], report_sha256=digest(report), identity_sha256=digest(identity)))
-    product = atomvm_build.Product(recipe_file, identity, host_report=report, archive=snapshot / "skia.tar.gz")
+          lock_sha256=result["lock_sha256"], report_sha256=digest(report) if host else None, identity_sha256=digest(identity)))
+    product = atomvm_build.Product(recipe_file, identity, host_report=report if host else None,
+             clang_cl_root=Path(env["ATOMVM_CLANG_CL_ROOT"]) if "ATOMVM_CLANG_CL_ROOT" in env else None,
+             archive=snapshot / "skia.tar.gz")
     recipe = snapshot / "recipe"
     frozen = cache_recipe.freeze(recipe, tools, row["variant"], observed, compiler=env["CXX"],
                                  host=toolchains.host_key(), skia_archive=product.archive, product=product)
