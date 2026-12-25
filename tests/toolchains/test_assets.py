@@ -46,7 +46,7 @@ class AssetTests(unittest.TestCase):
 
         asset = self.asset(b"verified")
         transient = HTTPError(asset["url"], 503, "unavailable", {}, io.BytesIO())
-        opener = Mock(side_effect=[transient, io.BytesIO(b"changed"), io.BytesIO(b"verified")])
+        opener = Mock(side_effect=[transient, io.BytesIO(b"tampered"), io.BytesIO(b"verified")])
         with patch("scripts.fetch.time.sleep") as delay, self.assertRaisesRegex(ValueError, "digest mismatch"):
             obtain(asset, self.root, opener=opener)
         self.assertEqual([args.args[0] for args in opener.call_args_list], [asset["url"]] * 2)
