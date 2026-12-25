@@ -3,6 +3,7 @@
 import json
 import os
 import subprocess
+import time
 
 from scripts import release
 
@@ -89,7 +90,14 @@ class GitHub:
             "--notes",
             self.marker,
         )
-        draft = self.lookup(candidate.repository, candidate.tag)
+        # The list endpoint can lag a successful creation. Retry only the
+        # read, never the creation, and retain all identity and tag checks.
+        for delay in (0, 1, 2, 4, 8, 16):
+            if delay:
+                time.sleep(delay)
+            draft = self.lookup(candidate.repository, candidate.tag)
+            if draft is not None:
+                break
         require(draft and draft.status == "draft" and not draft.assets, "unexpected new draft")
         return draft
 

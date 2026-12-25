@@ -9,7 +9,10 @@ on:
         description: Select a source preparation job
         type: choice
         default: none
-        options: [none, vulkan-loader, linux-arm64]
+        options: [none, vulkan-loader, linux-arm64, linux-release]
+      index_ref:
+        description: Linux batch index for a release readback
+        type: string
 
 permissions:
   contents: read
@@ -71,7 +74,7 @@ jobs:
   apple:
     name: Apple device and simulator archives
     needs: contracts
-    if: needs.contracts.outputs.apple == 'true'
+    if: needs.contracts.outputs.apple == 'true' && (inputs.prepare == '' || inputs.prepare == 'none')
     runs-on: macos-15
     timeout-minutes: 15
     steps:
@@ -151,3 +154,31 @@ jobs:
           persist-credentials: false
       - uses: ./.github/actions/setup
       - run: python -B -m scripts.actions.linux_inputs
+
+  linux-release:
+    name: Read Linux Release on ${{ matrix.runner }}
+    if: >-
+      inputs.prepare == 'linux-release' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ${{ matrix.runner }}
+    permissions:
+      contents: read
+      actions: read
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    timeout-minutes: 20
+    env:
+      PYTHONPATH: ${{ github.workspace }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - name: Retrieve digest-bound Release attachment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INDEX_REF: ${{ inputs.index_ref }}
+        run: python -B tests/consumer/linux-arm64/check_download.py fetch
+      - name: Relocate, inspect objects and run the packaged CPU consumer
+        run: python -B tests/consumer/linux-arm64/check_download.py consume

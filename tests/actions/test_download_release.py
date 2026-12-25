@@ -61,3 +61,17 @@ class ReleaseSelectionTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError,"default-branch"):
                     downloads.publish([self.archive],"platform-linux-x64")
                 send.assert_not_called()
+
+    def test_draft_visibility_delay_never_repeats_creation(self):
+        from scripts.release import Asset, Candidate, Release
+
+        candidate = Candidate("example/project", "build-linux-3",self.sha,(Asset.from_file(self.archive),))
+        transport = downloads.channel.GitHub(candidate,"draft")
+        visible = Release(*candidate.identity)
+        with patch.object(downloads.channel,"gh") as gh, \
+             patch.object(downloads.channel.time,"sleep") as sleep, \
+             patch.object(transport,"lookup",side_effect=[None,None,visible]) as lookup:
+            self.assertEqual(transport.create_draft(candidate,transport.permit),visible)
+            self.assertEqual(lookup.call_count,3)
+            self.assertEqual(sleep.call_count,2)
+            gh.assert_called_once()
