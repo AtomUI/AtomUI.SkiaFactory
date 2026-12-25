@@ -55,7 +55,9 @@ python3 -B tools/progress.py --task PKG-MCA64
 打开 **Actions → Platform packages → Run workflow**，默认构建全部 13 个归档。
 选择 `windows` 可以构建 Windows 两种架构，选择 `win-arm64` 只构建 Windows ARM64。
 Apple 多切片包始终保留完整切片。选择 `plan` 可在下载 Skia 前检查输入。
-成功包可从运行页的 **Artifacts** 下载，正式发布单独审批。
+从默认分支运行后，GitHub Actions 在云端完成所选目标的编译和组包，自动创建 [GitHub Release](https://github.com/AtomUI/AtomUI.SkiaFactory/releases)，把下载包附在 **Assets** 下。无需在开发机上构建或测试。
+
+产品缓存以消费方锁定的 Skia m148 及其补丁为基线。通用平台包使用独立配方。只有完整选定范围构建成功才创建 Release。
 
 ```sh
 gh workflow run platform.yml -f mode=plan

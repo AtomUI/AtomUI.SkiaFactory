@@ -59,7 +59,9 @@ results on your target. On Windows, D3D11 and D3D12 have separate results.
 Open **Actions → Platform packages → Run workflow**. The default builds all 13 archives.
 Choose a family such as `windows` or a single RID such as `win-arm64` to narrow the run.
 Apple bundles always include all their slices. Use `plan` to check inputs without fetching Skia.
-Download successful packages from **Artifacts**. Publishing requires a separate approval.
+Run from the default branch. GitHub Actions compiles the selected targets, packages them and creates a [GitHub Release](https://github.com/AtomUI/AtomUI.SkiaFactory/releases) with the downloads under **Assets**. No local build or test is required.
+
+Product caches use the consumer’s pinned Skia m148 and patches. Generic platform packages have a separate recipe. The entire selection must succeed before the workflow creates a release.
 
 ```sh
 gh workflow run platform.yml -f mode=plan
