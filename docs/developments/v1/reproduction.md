@@ -112,7 +112,7 @@ REL-03 签收时，`docs/consumption.md` 的 SHA-256 为 `f7e524286c1d9206af9ab7
 ## GitHub Actions 复验入口
 
 - [Apple 组装](https://github.com/AtomUI/AtomUI.SkiaFactory/actions/runs/51781049505/job/160080351278)使用工厂提交 `5510b57` 的 macOS 节点、Xcode、lipo 和实际 Mach-O 夹具。该结论只覆盖公共组装器。
-- [产品输入、变体、补丁重试与行为检查](https://github.com/AtomUI/AtomUI.SkiaFactory/actions/runs/51781288084/job/160081111345)和[消费方清单及升级检查](https://github.com/AtomUI/AtomUI.SkiaFactory/actions/runs/51781288084/job/160081110883)使用工厂提交 `b39095d`。私有来源锁定消费方提交 `5b8afe778e37f4c3c5bc6b62d321414fe9a1cd33`。各卡只引用对应作业的实际结果。
+- [产品输入、变体、补丁重试与行为检查](https://github.com/AtomUI/AtomUI.SkiaFactory/actions/runs/51786845527/job/160098842313)和[消费方清单及升级检查](https://github.com/AtomUI/AtomUI.SkiaFactory/actions/runs/51786845527/job/160098842745)使用与 m148 下载版本一致的工厂提交 `9fdef9a`。私有来源锁定消费方提交 `5b8afe778e37f4c3c5bc6b62d321414fe9a1cd33`。各卡只引用对应作业的实际结果。
 - 重放时在 GitHub Actions 选择对应提交的检查运行。比较 [PAT-03 交接](../../atomvm-cache-handoff.md)和 [PAT-05 变更判定](../../atomvm-upgrade.md)的场景。测试专用端口、模拟设备观察和模拟升级记录只验证共享工具。真实平台签收和下载 Release 的状态分别追踪。
 
 ### Linux 平台包的云端原件

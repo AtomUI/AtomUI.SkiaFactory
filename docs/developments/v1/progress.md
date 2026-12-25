@@ -37,10 +37,10 @@
 | [VCP-03](tasks/VCP-03.md) | 版本索引、去重与只读同步 | M4 | 消费工具维护者 | 完成 | Codex-Sync | sha256:96ecbf5d65573aa6583d4821912db67870be8daee83e40b3aefdbc4b87f665f8 | Codex-Review | — |
 | [VCP-04](tasks/VCP-04.md) | 缓存发布演练与恢复指南 | M4 | 发行维护者 | 完成 | Codex-CacheGuide | sha256:e325a26e461087d8185056811bf66ae03acf545f5a1d3a84171606b1eec1da81 | Codex-Review | — |
 | [PAT-01](tasks/PAT-01.md) | 按固定提交单向同步 Skia 消费方的配方与补丁 | M4 | 依赖维护者 | 完成 | Codex-PAT | sha256:d02a72bec42f8c3ff702795f23762ccd691c75f6a8a11a592208b02d91fbd95f | Codex-PAT-Review | — |
-| [PAT-02](tasks/PAT-02.md) | 接通产品 triplet 和受控构建环境 | M4 | 构建维护者 | 待复核 | Codex | sha256:6689bd7d317a6d6478dcd651a628f664f8514967538879d58a11ceb93566fa53 | — | — |
-| [PAT-03](tasks/PAT-03.md) | 交接两套缓存元数据并演练回退 | M4 | 缓存维护者 | 待复核 | Codex | sha256:6b145afbbe994b61221b2a8632d1245c321f7080a8f3adf3b00a46d8dd42c6c2 | — | — |
-| [PAT-04](tasks/PAT-04.md) | 接入 Skia 消费方的补丁行为验证 | M4 | 验证维护者 | 待复核 | Codex | sha256:05a64ae00deb24d3c84852eec7823b6bbfa49b72f9170c9b84942af5d97f5e71 | — | — |
-| [PAT-05](tasks/PAT-05.md) | 核验补丁变更与 Skia 升级依据 | M4 | 依赖维护者 | 待复核 | Codex | sha256:d6005c6d42e6feb3e3296cf8b1f11c22c4ed419d8dccfb59afafc1c2071d02d1 | — | — |
+| [PAT-02](tasks/PAT-02.md) | 接通产品 triplet 和受控构建环境 | M4 | 构建维护者 | 待复核 | Codex | sha256:f9526de23e227f5a9a3962b8ec2f310b7b541abd4715ec2853485aec3db04f9d | — | — |
+| [PAT-03](tasks/PAT-03.md) | 交接两套缓存元数据并演练回退 | M4 | 缓存维护者 | 待复核 | Codex | sha256:d3339665c3e333126d0d61839da0c9d7b41d08e0670d6a1422de3b9b1e72646b | — | — |
+| [PAT-04](tasks/PAT-04.md) | 接入 Skia 消费方的补丁行为验证 | M4 | 验证维护者 | 待复核 | Codex | sha256:4e8a5545c882fb99951b769ba3e93863fe7fe1e961b545d12619dbc7bd6306f9 | — | — |
+| [PAT-05](tasks/PAT-05.md) | 核验补丁变更与 Skia 升级依据 | M4 | 依赖维护者 | 待复核 | Codex | sha256:85be88b05809b542b605c436749ac41f8ade4f758d9dc6f9a2bca1f77d6d87a4 | — | — |
 | [VC-LNX64](tasks/VC-LNX64.md) | Linux x64 缓存签收 | M4 | Linux 缓存维护者 | 阻塞 | Codex | 12a941de0ce72dc7879fb9769b0f12adda03ac5d460b9e8055f2d70ac763bd18 | — | m148 普通版下载包已发布。产品签收需独立批准库存、空树恢复及对应 Vulkan 实机观察，前置共享任务待复核。 |
 | [VC-TSAN](tasks/VC-TSAN.md) | Linux x64 TSan 缓存签收 | M4 | Linux 缓存维护者 | 阻塞 | Codex | ef72edae38fad0168db604cb4c28c35fc3a741fa616e79ff632e3fd3e7834872 | — | m148 TSan 版下载包已发布。产品签收需独立批准库存、空树恢复及对应 Vulkan 实机观察，前置共享任务待复核。 |
 | [VC-WNX64](tasks/VC-WNX64.md) | Windows x64 缓存签收 | M4 | Windows 缓存维护者 | 阻塞 | Codex | — | — | 消费方锁定 Visual Studio 18.9.3、MSVC 14.51.36231，云端提供 18.13.0、14.52.37025。需匹配的 Windows 节点和 SDK，再按锁构建。 |

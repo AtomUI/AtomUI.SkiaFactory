@@ -1,6 +1,6 @@
 {
   "plan": "PAT-03@1",
-  "target": "sha256:6b145afbbe994b61221b2a8632d1245c321f7080a8f3adf3b00a46d8dd42c6c2",
+  "target": "sha256:d3339665c3e333126d0d61839da0c9d7b41d08e0670d6a1422de3b9b1e72646b",
   "checks": {
     "PAT-03.1": {
       "status": "通过",
