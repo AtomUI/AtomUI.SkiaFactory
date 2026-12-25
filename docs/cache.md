@@ -2,6 +2,15 @@
 
 ## 从 GitHub Release 下载
 
+### m148 Linux x64 下载
+
+| 变体 | 下载 | 文件字节数 | 下载包 SHA-256 |
+| --- | --- | ---: | --- |
+| 普通版 | [原始包](https://github.com/AtomUI/AtomUI.SkiaFactory/releases/download/build-cache-linux-x64-51786845689/vcpkg-5b8afe778e-linux-x64-r1.tar.gz) | 261423810 | `02c2ddb12f2c04db1354240a5aa40926fe6689a496d304844b0d0f0d37f16fb6` |
+| TSan | [原始包](https://github.com/AtomUI/AtomUI.SkiaFactory/releases/download/build-cache-linux-x64-tsan-51786929428/vcpkg-5b8afe778e-linux-x64-tsan-r1.tar.gz) | 277362760 | `6c4e0d0bbddcb07c83d2634eb8208899bd3a3f7395aa77355700fbd36d2dfa8b` |
+
+[普通版构建](https://github.com/AtomUI/AtomUI.SkiaFactory/actions/runs/51786845689)与 [TSan 构建](https://github.com/AtomUI/AtomUI.SkiaFactory/actions/runs/51786929428)使用同一工厂提交 `9fdef9a` 和消费方提交 `5b8afe7`。两份包分别包含 24 个原生 vcpkg ZIP，Skia 端口按顺序应用 22 项补丁。没有选择测试和可视化工具的附加根特性。下载包的摘要、内部发行清单摘要和各原生 ZIP 的 ABI 用途不同。产品批准使用另行记录。
+
 打开 [vcpkg binary caches](https://github.com/AtomUI/AtomUI.SkiaFactory/actions/workflows/cache.yml)，选择默认分支、`package` 和所需的 `profile`。GitHub Actions 使用[固定配方](../manifests/atomvm/source.json)构建完整依赖，逐配置生成可下载的 `.tar.gz`。所选配置全部打包成功后，工作流自动创建 [Release](https://github.com/AtomUI/AtomUI.SkiaFactory/releases)，每个配置在 Assets 中对应一个下载包。发布说明列出 SHA-256。
 
 下载包内按 ABI 前两位分目录保存原始 ZIP，并带有 `release-manifest.json`、`cache-manifest.json` 和 `dependency-sbom.json`。归档文件名按消费方配方修订、配置和发行修订区分。普通版与 TSan 不可互换。消费方批准使用时按[双清单交接](atomvm-cache-handoff.md)验证实际安装库存。下文的分件同步和批准索引适用于已独立签收的版本。

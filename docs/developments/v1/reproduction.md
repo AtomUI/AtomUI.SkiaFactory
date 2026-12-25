@@ -118,3 +118,9 @@ REL-03 签收时，`docs/consumption.md` 的 SHA-256 为 `f7e524286c1d9206af9ab7
 ### Linux 平台包的云端原件
 
 [下载 Release](https://github.com/AtomUI/AtomUI.SkiaFactory/releases/tag/build-platform-linux-51783543431)包含两个通用平台归档。[打包运行](https://github.com/AtomUI/AtomUI.SkiaFactory/actions/runs/51783543431)先上传原件，发布步骤在草稿可见后以相同摘要续传。[原生回读作业](https://github.com/AtomUI/AtomUI.SkiaFactory/actions/runs/51785596003)分别从真实渠道取得 x64 和 ARM64 包，检查架构、移动目录、实际链接并运行 CPU 绘制。开发包使用 m160，消费方 m148 走独立缓存入口。下载可用性、设备实测和产品批准分别记录。
+
+### 消费方 m148 下载版本
+
+[普通版](https://github.com/AtomUI/AtomUI.SkiaFactory/actions/runs/51786845689)和 [TSan 版](https://github.com/AtomUI/AtomUI.SkiaFactory/actions/runs/51786929428)的构建器提交为 `9fdef9a`，消费方配方提交为 `5b8afe7`。恢复发布作业时保留原始提交、原件和摘要。候选 ID 使用包内 `release-manifest.json` 的 SHA-256，外层下载包的 SHA-256 见[下载指南](../../cache.md)。消费方的测试与可视化工具附加特性未启用。产品采用仍须核对实际的受信库存和设备观察。
+
+云端供给受限时分别看 [Windows 宿主版本](https://github.com/AtomUI/AtomUI.SkiaFactory/actions/runs/51782635773)、[Intel Mac 编译器](https://github.com/AtomUI/AtomUI.SkiaFactory/actions/runs/51783102317)和[Apple Silicon 调度记录](https://github.com/AtomUI/AtomUI.SkiaFactory/actions/runs/51787088655)。禁止用不同架构、工具或更换配方的结果替代。

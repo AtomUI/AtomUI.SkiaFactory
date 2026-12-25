@@ -1,0 +1,19 @@
+{
+  "plan": "VC-TSAN@1",
+  "target": "ef72edae38fad0168db604cb4c28c35fc3a741fa616e79ff632e3fd3e7834872",
+  "checks": {
+    "VC-TSAN.1": {
+      "status": "通过",
+      "observed": "云端TSan 版构建对 24 个原生 vcpkg 包逐项核对安装库存、完整 ABI、ZIP 与清单。发布节点重新取得本批工件，附件与封装摘要一致。"
+    },
+    "VC-TSAN.4": {
+      "status": "待核实",
+      "observed": "消费方固定提交的 Skia m148 端口按顺序应用 22 项补丁，云端记录完整。",
+      "reason": "仍需将本次产品范围的实际库存与消费方批准依据逐项复核。"
+    },
+    "VC-TSAN.6": {
+      "status": "未运行",
+      "reason": "本批交付下载包。尚无该候选的独立双配置消费和批准目录验收。"
+    }
+  }
+}
