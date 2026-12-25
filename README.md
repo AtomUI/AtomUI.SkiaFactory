@@ -13,7 +13,7 @@
 **AtomUI.SkiaFactory** builds and verifies Skia binaries for native apps and the web.
 Skia consumers maintain their Graphite and Vulkan patches. SkiaFactory reads them from a pinned commit.
 
-[System architecture](docs/architecture.md) · [Module design](docs/module-design.md) · [Patch maintenance](docs/skia-patch-management.md)
+[System architecture](docs/architecture.md) · [Module design](docs/module-design.md) · [GitHub Actions](docs/github-actions.md) · [Patch maintenance](docs/skia-patch-management.md)
 
 | Goal | Choose | Contents |
 | --- | --- | --- |
@@ -53,6 +53,20 @@ Each RID selects one `.tar.gz` archive. The iOS, tvOS and Mac Catalyst archives 
 All native targets include CPU rasterization. In the release manifest,
 `features` lists what was compiled in. Check `verification` for drawing and pixel readback
 results on your target. On Windows, D3D11 and D3D12 have separate results.
+
+## Build with GitHub Actions
+
+Open **Actions → Platform packages → Run workflow**. The default builds all 13 archives.
+Choose a family such as `windows` or a single RID such as `win-arm64` to narrow the run.
+Apple bundles always include all their slices. Use `plan` to check inputs without fetching Skia.
+Download successful packages from **Artifacts**. Publishing requires a separate approval.
+
+```sh
+gh workflow run platform.yml -f mode=plan
+gh workflow run platform.yml -f target=win-arm64 -f mode=package
+```
+
+See the [workflow guide](docs/github-actions.md) for runner requirements, device verification and rebuilding a missing package with the original lock.
 
 ## Using a platform package
 

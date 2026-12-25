@@ -1,0 +1,56 @@
+name: Consumer patch lock
+on:
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: 同步方式
+        type: choice
+        options: [locked, update, check]
+        default: locked
+      commit:
+        description: 消费方完整提交（仅 update）
+        type: string
+      candidate:
+        description: 候选引用 run_id/artifact_id/sha256（仅 check）
+        type: string
+      offline:
+        description: 只核验本地锁定快照（仅 locked）
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  sync:
+    environment: skia-build
+    runs-on: [self-hosted, skia-patches]
+    timeout-minutes: 60
+    concurrency: skia-patches
+    env:
+      OPERATION: ${{ inputs.operation }}
+      CANDIDATE: ${{ inputs.candidate }}
+      REVISION: ${{ inputs.commit }}
+      OFFLINE: ${{ inputs.offline }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - if: inputs.operation == 'check' && inputs.candidate != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python -B -m scripts.actions fetch-patches
+      - run: python -B -m scripts.actions patches
+      - if: inputs.operation == 'update'
+        id: upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: skia-patches-consumer-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ env.SF_WORK }}/patches
+          if-no-files-found: error
+      - if: inputs.operation == 'update'
+        env:
+          ARTIFACT_ID: ${{ steps.upload.outputs.artifact-id }}
+        run: python -B -m scripts.actions record patches

@@ -1,0 +1,37 @@
+name: vcpkg binary caches
+run-name: cache · ${{ inputs.profile }} · ${{ inputs.mode }} · r${{ inputs.revision }}
+on:
+  workflow_dispatch:
+    inputs:
+      profile:
+        description: 缓存配置
+        type: choice
+        default: all
+        options: [all, linux-x64, linux-x64-tsan, windows-x64, macos-arm64, macos-x64]
+      mode:
+        description: 只检查计划、打包或打包后验证
+        type: choice
+        default: package
+        options: [package, plan, verify]
+      revision:
+        description: 发行修订号（正整数）
+        type: string
+        default: '1'
+        required: true
+      reuse_lock:
+        description: 原批次 run_id/artifact_id/sha256（补包时填写）
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  package:
+    uses: ./.github/workflows/platform.yml
+    with:
+      kind: cache
+      target: ${{ inputs.profile }}
+      mode: ${{ inputs.mode }}
+      revision: ${{ inputs.revision }}
+      reuse_lock: ${{ inputs.reuse_lock }}

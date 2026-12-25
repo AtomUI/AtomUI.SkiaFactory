@@ -1,0 +1,65 @@
+import unittest
+from pathlib import Path
+
+import yaml
+
+from scripts.actions import matrix
+from scripts.targets import load_platforms
+
+
+class MatrixTests(unittest.TestCase):
+    def test_permissions_and_pinning(self):
+        import re
+
+        for path in Path(".github").rglob("*.yml"):
+            text = path.read_text()
+            for action in re.findall(r"uses: (\S+)", text):
+                if not action.startswith("./"):
+                    self.assertRegex(action, r"@[0-9a-f]{40}$")
+            if path.name != "publish.yml":
+                self.assertNotIn("contents: write", text)
+            self.assertNotIn("pull_request_target", text)
+            self.assertNotIn("run: ${{", text)
+        publish = yaml.load(Path(".github/workflows/publish.yml").read_text(), Loader=yaml.BaseLoader)
+        self.assertEqual(publish["jobs"]["release"]["environment"], "skia-release")
+        self.assertEqual(publish["jobs"]["release"]["needs"], "preflight")
+
+    def test_dropdown(self):
+        workflows = Path(".github/workflows")
+        names = {"platform", "checks", "cache", "patches", "verify", "candidate", "publish", "audit"}
+        self.assertEqual({p.stem for p in workflows.glob("*.yml")}, names)
+        for name, key, choices in (
+            ("platform", "target", ["all", *matrix.GROUPS, *load_platforms()]),
+            ("cache", "profile", ["all", *matrix.CACHES]),
+        ):
+            doc = yaml.load((workflows / f"{name}.yml").read_text(), Loader=yaml.BaseLoader)
+            inputs = doc["on"]["workflow_dispatch"]["inputs"]
+            self.assertEqual(inputs[key]["options"], choices)
+            self.assertEqual(inputs[key]["default"], "all")
+            self.assertEqual(inputs["mode"]["default"], "package")
+            package = doc["jobs"]["package"]
+            if name == "platform":
+                self.assertEqual(package["strategy"]["fail-fast"], "false")
+            else:
+                self.assertEqual(package["uses"], "./.github/workflows/platform.yml")
+                self.assertEqual(package["with"]["kind"], "cache")
+                self.assertEqual(package["with"]["target"], "${{ inputs.profile }}")
+
+    def test_selection(self):
+        catalog = load_platforms()
+        rows = matrix.select()
+        self.assertEqual(rows, matrix.select("all"))
+        self.assertEqual([row["key"] for row in rows], list(catalog))
+        self.assertEqual(len({t for r in rows for t in r["targets"]}), 18)
+        for row in rows:
+            key = row["key"]
+            self.assertEqual(matrix.select(key), [row])
+            self.assertEqual(row["targets"], [t["id"] for t in catalog[key]["targets"]])
+        for group, prefix in zip(matrix.GROUPS, ("linux-", "win-", "osx-", "android-", "browser-")):
+            self.assertEqual([r["key"] for r in matrix.select(group)], [k for k in catalog if k.startswith(prefix)])
+        for key in ("", "*", "ALL", "windows-x64", "ios-arm64", "all ", "mac"):
+            with self.assertRaises(ValueError):
+                matrix.select(key)
+        for value in ("0", "-2", "01", "2.0", " 1", "foo"):
+            with self.assertRaises(ValueError):
+                matrix.revision(value)

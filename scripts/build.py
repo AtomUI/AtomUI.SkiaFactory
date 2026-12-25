@@ -4,12 +4,12 @@ import argparse
 import hashlib
 import json
 import os
-from pathlib import Path, PurePosixPath
 import re
 import shlex
 import shutil
 import subprocess
 import sys
+from pathlib import Path, PurePosixPath
 
 from scripts.resolve import digest, unique_fields
 from scripts.targets import load_platforms
@@ -57,10 +57,10 @@ def split_command(command):
 def scrub(argument, roots):
     for label, root in sorted(roots.items(), key=lambda item: len(str(item[1])), reverse=True):
         for spelling in (str(root), root.as_posix()):
-            argument = re.sub(re.escape(spelling) + r"(?=$|[/\\\"])", lambda _: label, argument)
+            argument = re.sub(re.escape(spelling) + r"(?=$|[/\\\"])", lambda _, token=label: token, argument)
     if re.search(r"(?i)(?:secret|token|password|api[_-]?key)\s*=", argument):
         raise ValueError("command contains a sensitive parameter")
-    if re.search('(?:^|[=:"\']|-I|-L|/I)(?:[A-Za-z]:[/\\\\]|/(?:home|Users|tmp|private|opt|usr|var|mnt)/)', argument, re.I):
+    if re.search('(?:^|[=:"\']|-I|-L|/I)(?:[A-Za-z]:[/\\\\]|/(?:home|Users|tmp|private|opt|usr|var|mnt)/)', argument, re.IGNORECASE):
         raise ValueError("command refers to an unregistered absolute path")
     return argument
 
@@ -173,6 +173,7 @@ def target_settings(profile, target):
         "android": ("android", "linux", "ndk_clang"),
         "ios": ("ios", "macos", "apple_clang"),
         "tvos": ("tvos", "macos", "apple_clang"),
+        "maccatalyst": ("ios", "macos", "apple_clang"),
         "emscripten": ("wasm", "linux", "emcc"),
     }
     if target["os"] not in modes:
@@ -188,10 +189,16 @@ def target_settings(profile, target):
     settings = {"target_os": gn_os, "target_cpu": gn_cpu}
     if gn_os in {"ios", "tvos"}:
         settings["ios_use_simulator"] = target["variant"] == "simulator"
+    if target["os"] == "maccatalyst":
+        arch = "x86_64" if target["arch"] == "x64" else "arm64"
+        triple = profile.get("triple", "")
+        if (not re.fullmatch(rf"{arch}-apple-ios[0-9]+(?:\.[0-9]+)*-macabi", triple)
+                or "--target=" + triple not in profile["target_args"].get("extra_cflags", [])):
+            raise ValueError("Catalyst requires an explicit matching macabi compiler target")
     return settings
 
 
-def build(profile, source, output, tools):
+def build(profile, source, output, tools, *, jobs=2, compile_timeout=600):
     source, output = Path(source).resolve(), Path(output).resolve()
     if output.is_relative_to(REPOSITORY) or output.is_relative_to(source):
         raise ValueError("output must be outside the repository and source tree")
@@ -241,19 +248,25 @@ def build(profile, source, output, tools):
         arguments[name] = executables[name]
     if sdk:
         sdk_arg = profile.get("gn_sdk_arg")
-        if not sdk_arg or not re.fullmatch(r"[a-zA-Z_][a-zA-Z0-9_]*", sdk_arg):
+        if not sdk_arg and "--sysroot=$SDK" in arguments.get("extra_cflags", []):
+            for name in ("extra_cflags", "extra_cflags_cc", "extra_ldflags"):
+                if name in arguments:
+                    arguments[name] = [flag.replace("$SDK", str(sdk_path)) for flag in arguments[name]]
+        elif not sdk_arg or not re.fullmatch(r"[a-zA-Z_][a-zA-Z0-9_]*", sdk_arg):
             raise ValueError("SDK selection requires an explicit GN SDK argument")
-        if sdk_arg in arguments and arguments[sdk_arg] != str(sdk_path):
+        elif sdk_arg in arguments and arguments[sdk_arg] != str(sdk_path):
             raise ValueError("GN SDK path conflicts with the verified SDK")
-        arguments[sdk_arg] = str(sdk_path)
+        else:
+            arguments[sdk_arg] = str(sdk_path)
     for key, expected in platform_settings.items():
         if arguments.get(key, expected) != expected:
             raise ValueError(f"GN {key} does not match the requested target")
     arguments.update(is_debug=False, is_component_build=False, **platform_settings)
-    if target["os"] in {"android", "ios", "tvos", "maccatalyst", "emscripten"}:
-        if not sdk or any(not Path(executables[name]).resolve().is_relative_to(roots["$SDK"])
-                          for name in ("cc", "cxx")):
-            raise ValueError("this target requires its selected SDK compiler")
+    requires_sdk_compiler = target["os"] in {"android", "ios", "tvos", "maccatalyst", "emscripten"}
+    if requires_sdk_compiler and (
+        not sdk or any(not Path(executables[name]).resolve().is_relative_to(roots["$SDK"]) for name in ("cc", "cxx"))
+    ):
+        raise ValueError("this target requires its selected SDK compiler")
     libraries = profile["libraries"]
     if not libraries or len(set(libraries)) != len(libraries):
         raise ValueError("static library targets must be specified once")
@@ -305,7 +318,10 @@ def build(profile, source, output, tools):
             archive = archive[boundary + 1:]
         if not archive or archive[0] not in verified_archive:
             raise ValueError("archive command did not use a verified archiver")
-    run(executables["ninja"], "-C", str(output), "-j2", *libraries)
+    if type(jobs) is not int or jobs < 1 or compile_timeout <= 0:
+        raise ValueError("invalid build resource limits")
+    subprocess.run([executables["ninja"], "-C", str(output), f"-j{jobs}", *libraries],
+                   cwd=source, env=env, check=True, timeout=compile_timeout, stdout=sys.stderr)
     for library in libraries:
         result = (output / library).resolve()
         if not result.is_relative_to(output) or result.stat().st_size == 0:

@@ -1,0 +1,52 @@
+name: Assemble reviewed candidate
+on:
+  workflow_dispatch:
+    inputs:
+      kind:
+        description: 平台整版或单个缓存配置
+        type: choice
+        options: [platform, cache]
+      indexes:
+        description: 批次索引引用，用逗号分隔（可跨运行补包）
+        type: string
+        required: true
+      proofs:
+        description: 各目标验证记录引用，用逗号分隔
+        type: string
+        required: true
+      profile:
+        description: 缓存配置（平台整版留空）
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  assemble:
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      KIND: ${{ inputs.kind }}
+      INDEXES: ${{ inputs.indexes }}
+      PROOFS: ${{ inputs.proofs }}
+      PROFILE: ${{ inputs.profile }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: python -B -m scripts.actions candidate
+      - id: upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: skia-candidate-${{ inputs.kind }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ env.SF_WORK }}/candidate
+          compression-level: 0
+          if-no-files-found: error
+      - env:
+          ARTIFACT_ID: ${{ steps.upload.outputs.artifact-id }}
+        run: python -B -m scripts.actions record candidate

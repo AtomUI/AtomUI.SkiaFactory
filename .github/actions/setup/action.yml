@@ -1,0 +1,31 @@
+name: Factory Python
+description: Read the pinned Python series and allocate a fresh external job directory
+runs:
+  using: composite
+  steps:
+    - id: version
+      shell: bash
+      run: |
+        python -c 'import json; print("series="+json.load(open("manifests/toolchains.json"))["tools"]["python"]["series"])' >> "$GITHUB_OUTPUT"
+    - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      if: runner.environment == 'github-hosted'
+      with:
+        python-version: ${{ steps.version.outputs.series }}
+    - shell: bash
+      env:
+        SERIES: ${{ steps.version.outputs.series }}
+      run: |
+        python - <<'PY'
+        import os, sys, tempfile
+        if "%d.%d" % sys.version_info[:2] != os.environ["SERIES"]:
+            sys.exit("runner Python differs from manifests/toolchains.json")
+        with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as env:
+            print("SF_WORK=" + tempfile.mkdtemp(dir=os.environ["RUNNER_TEMP"], prefix="skia-"), file=env)
+            print("PYTHONUTF8=1", file=env)
+        PY
+    - if: runner.environment == 'github-hosted'
+      shell: bash
+      run: python -m pip install --disable-pip-version-check -r schemas/requirements.txt
+    - shell: bash
+      run: |
+        python -c 'from importlib.metadata import version; import sys; sys.exit(0 if "jsonschema=="+version("jsonschema") == open("schemas/requirements.txt").read().strip() else "jsonschema version mismatch")'

@@ -1,0 +1,191 @@
+name: Platform packages
+run-name: platform · ${{ inputs.target }} · ${{ inputs.mode }} · r${{ inputs.revision }}
+on:
+  # The cache entry point shares scheduling, lock handling and partial indexes.
+  workflow_call:
+    inputs:
+      kind:
+        type: string
+        required: true
+      target:
+        type: string
+        required: true
+      mode:
+        type: string
+        required: true
+      revision:
+        type: string
+        required: true
+      reuse_lock:
+        type: string
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "打包范围（全部平台、平台组或单个 RID）"
+        type: choice
+        default: all
+        options:
+          - all
+          - linux
+          - windows
+          - macos
+          - android
+          - wasm
+          - linux-x64
+          - linux-arm64
+          - win-x64
+          - win-arm64
+          - osx-arm64
+          - osx-x64
+          - android-arm64
+          - android-x64
+          - ios
+          - tvos
+          - maccatalyst
+          - browser-wasm-emscripten-3.1.56
+          - browser-wasm-emscripten-6.0.3
+      mode:
+        description: 只检查计划、打包或打包后验证
+        type: choice
+        default: package
+        options: [package, plan, verify]
+      revision:
+        description: 发行修订号（正整数）
+        type: string
+        default: '1'
+        required: true
+      reuse_lock:
+        description: 原批次 run_id/artifact_id/sha256（补包时填写）
+        type: string
+
+permissions:
+  contents: read
+
+env:
+  KIND: ${{ inputs.kind || 'platform' }}
+  SELECTION: ${{ inputs.target }}
+  REVISION: ${{ inputs.revision }}
+  MODE: ${{ inputs.mode }}
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      matrix: ${{ steps.select.outputs.matrix }}
+      lock: ${{ steps.record.outputs.ref }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - id: select
+        env:
+          REUSE_LOCK: ${{ inputs.reuse_lock }}
+          GH_TOKEN: ${{ github.token }}
+        run: python -B -m scripts.actions plan
+      - id: upload
+        if: inputs.mode != 'plan'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: skia-lock-${{ env.KIND }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ env.SF_WORK }}/lock
+          if-no-files-found: error
+      - id: record
+        if: inputs.mode != 'plan'
+        env:
+          ARTIFACT_ID: ${{ steps.upload.outputs.artifact-id }}
+        run: python -B -m scripts.actions record lock
+
+  package:
+    if: inputs.mode != 'plan'
+    needs: plan
+    name: Package · ${{ matrix.key }}
+    runs-on: ${{ matrix.runner }}
+    environment: ${{ matrix.ready && 'skia-build' || 'skia-preflight' }}
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    env:
+      KEY: ${{ matrix.key }}
+      LOCK_REF: ${{ needs.plan.outputs.lock }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - if: runner.environment == 'github-hosted' && matrix.ready
+        run: python -m pip install --disable-pip-version-check psutil==7.2.2
+      - run: python -B -m scripts.actions package
+      - id: upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: skia-package-${{ matrix.key }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ env.SF_WORK }}/package
+          compression-level: 0
+          if-no-files-found: error
+      - env:
+          ARTIFACT_ID: ${{ steps.upload.outputs.artifact-id }}
+          ARTIFACT_DIGEST: ${{ steps.upload.outputs.artifact-digest }}
+        run: python -B -m scripts.actions record package
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: skia-link-${{ env.KIND }}-${{ matrix.key }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ env.SF_WORK }}/links
+          if-no-files-found: error
+
+  index:
+    needs: [plan, package]
+    if: >-
+      !cancelled() && needs.plan.result == 'success' && inputs.mode != 'plan'
+    runs-on: ubuntu-latest
+    outputs:
+      ref: ${{ steps.record.outputs.ref }}
+      count: ${{ steps.collect.outputs.count }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: skia-link-${{ env.KIND }}-*-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ env.SF_WORK }}/links
+          merge-multiple: true
+      - id: collect
+        env:
+          LOCK_REF: ${{ needs.plan.outputs.lock }}
+        run: python -B -m scripts.actions index
+      - id: upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: skia-index-${{ env.KIND }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ env.SF_WORK }}/index
+          if-no-files-found: error
+      - id: record
+        env:
+          ARTIFACT_ID: ${{ steps.upload.outputs.artifact-id }}
+        run: python -B -m scripts.actions record index
+      - name: Check index completeness
+        env:
+          EXPECTED: ${{ needs.plan.outputs.matrix }}
+          ACTUAL: ${{ steps.collect.outputs.count }}
+        run: |
+          test "$(jq '.include | length' <<< "$EXPECTED")" = "$ACTUAL"
+
+  verify:
+    needs: index
+    if: >-
+      !cancelled() && inputs.mode == 'verify' && needs.index.outputs.ref != '' && needs.index.outputs.count != '0'
+    permissions:
+      contents: read
+      actions: read
+    uses: ./.github/workflows/verify.yml
+    with:
+      kind: ${{ inputs.kind || 'platform' }}
+      index: ${{ needs.index.outputs.ref }}
+      scope: all

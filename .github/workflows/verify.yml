@@ -1,0 +1,85 @@
+name: Verify packages
+on:
+  workflow_dispatch:
+    inputs:
+      kind:
+        description: 候选类型
+        type: choice
+        options: [platform, cache]
+      index:
+        description: 批次索引 run_id/artifact_id/sha256
+        required: true
+        type: string
+      scope:
+        description: all、索引中的 RID、目标 ID 或缓存配置
+        type: string
+        default: all
+  workflow_call:
+    inputs:
+      kind:
+        required: true
+        type: string
+      index:
+        required: true
+        type: string
+      scope:
+        type: string
+        default: all
+
+permissions:
+  contents: read
+  actions: read
+
+env:
+  KIND: ${{ inputs.kind }}
+  INDEX_REF: ${{ inputs.index }}
+  SCOPE: ${{ inputs.scope }}
+
+jobs:
+  select:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.select.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - id: select
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python -B -m scripts.actions targets
+
+  verify:
+    needs: select
+    environment: skia-verify
+    name: Verify · ${{ matrix.target }}
+    runs-on: ${{ matrix.runner }}
+    concurrency: skia-device-${{ inputs.kind }}-${{ matrix.target }}
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.select.outputs.matrix) }}
+    env:
+      KEY: ${{ matrix.key }}
+      TARGET: ${{ matrix.target }}
+      PACKAGE_REF: ${{ matrix.ref }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - name: Fetch the original bytes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python -B -m scripts.actions fetch-package
+      - run: python -B -m scripts.actions verify
+      - id: upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: skia-verification-${{ matrix.target }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ env.SF_WORK }}/verification
+          if-no-files-found: error
+      - env:
+          ARTIFACT_ID: ${{ steps.upload.outputs.artifact-id }}
+        run: python -B -m scripts.actions record verification

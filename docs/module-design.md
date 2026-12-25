@@ -1,6 +1,6 @@
 # AtomUI.SkiaFactory 关键模块设计
 
-[总体架构](architecture.md) · [补丁维护](skia-patch-management.md) · [开发包接入](consumption.md) · [缓存恢复](cache.md)
+[总体架构](architecture.md) · [GitHub Actions 工作流](github-actions.md) · [补丁维护](skia-patch-management.md) · [开发包接入](consumption.md) · [缓存恢复](cache.md)
 
 本文定义构建输入如何交给各模块、哪些文件可以复用，以及验证失败时保留哪个版本。平台集合、归档命名和发布条件由[总体架构](architecture.md)统一规定。
 

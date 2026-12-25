@@ -13,7 +13,7 @@
 **AtomUI.SkiaFactory** 为原生应用和 Web 应用构建并验证 Skia 二进制依赖。
 Skia 消费方统一维护 Graphite 和 Vulkan 补丁，SkiaFactory 按固定提交单向同步。
 
-[总体架构设计](docs/architecture.md) · [关键模块设计](docs/module-design.md) · [补丁维护方案](docs/skia-patch-management.md)
+[总体架构设计](docs/architecture.md) · [关键模块设计](docs/module-design.md) · [GitHub Actions](docs/github-actions.md) · [补丁维护方案](docs/skia-patch-management.md)
 
 | 项目需求 | 选择 | 包含内容 |
 | --- | --- | --- |
@@ -49,6 +49,20 @@ python3 -B tools/progress.py --task PKG-MCA64
 
 所有原生目标均保留 CPU 光栅化。发行清单中的 `features` 列出编入的功能，
 `verification` 记录各目标和后端的绘制及像素读回结果。Windows 上的 D3D11 和 D3D12 分别验证。
+
+## 使用 GitHub Actions 打包
+
+打开 **Actions → Platform packages → Run workflow**，默认构建全部 13 个归档。
+选择 `windows` 可以构建 Windows 两种架构，选择 `win-arm64` 只构建 Windows ARM64。
+Apple 多切片包始终保留完整切片。选择 `plan` 可在下载 Skia 前检查输入。
+成功包可从运行页的 **Artifacts** 下载，正式发布单独审批。
+
+```sh
+gh workflow run platform.yml -f mode=plan
+gh workflow run platform.yml -f target=win-arm64 -f mode=package
+```
+
+节点配置、设备验证和沿用原锁补包见[工作流指南](docs/github-actions.md)。
 
 ## 接入平台开发包
 

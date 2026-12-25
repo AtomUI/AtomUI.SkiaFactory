@@ -1,0 +1,95 @@
+name: Publish reviewed candidate
+on:
+  workflow_dispatch:
+    inputs:
+      kind:
+        description: 候选类型（platform 或 cache）
+        required: true
+        type: choice
+        options: [platform, cache]
+      candidate:
+        description: 候选引用 run_id/artifact_id/sha256
+        required: true
+        type: string
+      repository:
+        description: 发布仓库 owner/repository
+        required: true
+        type: string
+      tag:
+        description: 完整发行标签
+        required: true
+        type: string
+      manifest:
+        description: 已签收的清单 SHA-256
+        required: true
+        type: string
+      operation:
+        description: 准备或续传草稿，或发布已核对的同一候选
+        type: choice
+        options: [draft, publish]
+        default: draft
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: skia-release-${{ inputs.tag }}
+  cancel-in-progress: false
+
+env:
+  KIND: ${{ inputs.kind }}
+  CANDIDATE: ${{ inputs.candidate }}
+  REPOSITORY: ${{ inputs.repository }}
+  TAG: ${{ inputs.tag }}
+  MANIFEST: ${{ inputs.manifest }}
+  OPERATION: ${{ inputs.operation }}
+
+jobs:
+  preflight:
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: python -B -m scripts.actions preflight
+
+  release:
+    needs: preflight
+    environment: skia-release
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - name: Confirm repository immutability policy
+        env:
+          GH_TOKEN: ${{ secrets.SKIA_POLICY_READER }}
+        run: python -B -m scripts.actions policy
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: python -B -m scripts.actions publish
+
+  audit:
+    needs: release
+    if: inputs.operation == 'publish'
+    permissions:
+      contents: read
+      actions: read
+      attestations: read
+    uses: ./.github/workflows/audit.yml
+    with:
+      kind: ${{ inputs.kind }}
+      candidate: ${{ inputs.candidate }}
+      repository: ${{ inputs.repository }}
+      tag: ${{ inputs.tag }}
+      manifest: ${{ inputs.manifest }}
