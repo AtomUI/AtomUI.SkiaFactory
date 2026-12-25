@@ -42,7 +42,8 @@ def llvm_member(info):
             r"clang(?:-[0-9]+|[+][+]|-cl)?|(?:ld\.|wasm-)?lld(?:-link)?|llvm-(?:ar|lib|ranlib|nm|objcopy|readelf|strip)",
             stem))
     if section == "include":
-        return not rest or rest[0] == "c++"
+        # libc++ also ships target-specific headers under include/<triple>/c++.
+        return not rest or rest[0] == "c++" or (len(rest) > 1 and rest[1] == "c++")
     if section in {"lib", "lib64"}:
         return (not rest or rest[0] in {"clang", "c++"} or parts[-1].startswith(
             ("libc++", "libunwind", "libclang-cpp", "libLLVM", "libclang_rt", "libomp", "libLTO")))
@@ -78,7 +79,9 @@ def extract_asset(archive, name, directory, executable):
                 raise ValueError("insufficient disk space for tool archive")
             package.extractall(directory)
     elif name.endswith(".tar.zst"):
-        with subprocess.Popen(["zstd", "-dc", "--", str(archive)], stdout=subprocess.PIPE) as process:
+        # The verified LLVM distribution uses a 1 GiB Zstandard window.
+        options = ["--memory=1024MB"] if llvm else []
+        with subprocess.Popen(["zstd", "-dc", *options, "--", str(archive)], stdout=subprocess.PIPE) as process:
             try:
                 with tarfile.open(fileobj=process.stdout, mode="r|") as package:
                     package.extractall(directory, filter=archive_filter)

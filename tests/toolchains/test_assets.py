@@ -249,6 +249,7 @@ class AssetTests(unittest.TestCase):
         archive = source.with_suffix(".tar.zst")
         with tarfile.open(source, "w") as package:
             files = ["LICENSE.TXT", "bin/clang-23", "bin/clang-format",
+                     "include/x86_64-unknown-linux-gnu/c++/v1/__config_site",
                      "lib/clang/23/include/stddef.h", "lib/llvm.so"]
             for path in files:
                 member = tarfile.TarInfo(f"LLVM/{path}")
@@ -258,13 +259,17 @@ class AssetTests(unittest.TestCase):
             alias.type = tarfile.SYMTYPE
             alias.linkname = "clang-23"
             package.addfile(alias)
-        subprocess.run(["zstd", "-q", str(source), "-o", str(archive)], check=True)
+        # A streaming input keeps the 1 GiB window used by the official LLVM archive
+        # even though this fixture has only a few bytes of content.
+        subprocess.run(["zstd", "-q", "--long=30", "-o", str(archive)],
+                       input=source.read_bytes(), check=True)
         destination = self.root / "install"
         destination.mkdir()
         extract_asset(archive, archive.name, destination, "clang")
         self.assertEqual((destination / "LLVM/bin/clang").read_bytes(), b"x")
         self.assertTrue((destination / "LLVM/LICENSE.TXT").is_file())
         self.assertTrue((destination / "LLVM/lib/clang/23/include/stddef.h").is_file())
+        self.assertTrue((destination / "LLVM/include/x86_64-unknown-linux-gnu/c++/v1/__config_site").is_file())
         self.assertFalse((destination / "LLVM/bin/clang-format").exists())
         short = self.root / "too-small"
         short.mkdir()
