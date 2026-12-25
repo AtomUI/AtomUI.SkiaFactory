@@ -5,11 +5,26 @@ import os
 import re
 import tarfile
 import tempfile
+import time
 from pathlib import Path
+from urllib.error import HTTPError
 from urllib.parse import urlsplit
 from urllib.request import urlopen
 
 REPOSITORY = Path(__file__).resolve().parents[1]
+
+
+def open_asset(asset, opener):
+    """Retry transient responses only, using the same origin and frozen digest."""
+    for delay in (2, 5, 12, None):
+        try:
+            return opener(asset["url"])
+        except HTTPError as error:
+            if delay is None or error.code not in {429, 502, 503, 504}:
+                raise
+            error.close()
+            print(f"HTTP {error.code} for asset {asset['sha256']}, retrying in {delay}s", flush=True)
+            time.sleep(delay)
 
 
 def verify(path, asset):
@@ -67,7 +82,7 @@ def obtain(asset, cache, *, offline=False, opener=None):
             return urlopen(url, timeout=30)
     with tempfile.TemporaryDirectory(prefix=".download-", dir=destination.parent) as temporary:
         candidate = Path(temporary) / "asset"
-        with opener(asset["url"]) as source, candidate.open("xb") as output:
+        with open_asset(asset, opener) as source, candidate.open("xb") as output:
             if hasattr(source, "geturl") and urlsplit(source.geturl()).scheme != "https":
                 raise ValueError("asset redirected away from HTTPS")
             if format_name == "gitiles-tar":

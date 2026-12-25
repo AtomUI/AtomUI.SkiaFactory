@@ -40,6 +40,19 @@ class AssetTests(unittest.TestCase):
         self.assertEqual(result.read_bytes(), b"verified")
         self.assertEqual(len(self.calls), 2)
 
+    def test_transient_status_preserves_frozen_identity(self):
+        from unittest.mock import Mock
+        from urllib.error import HTTPError
+
+        asset = self.asset(b"verified")
+        transient = HTTPError(asset["url"], 503, "unavailable", {}, io.BytesIO())
+        opener = Mock(side_effect=[transient, io.BytesIO(b"changed"), io.BytesIO(b"verified")])
+        with patch("scripts.fetch.time.sleep") as delay, self.assertRaisesRegex(ValueError, "digest mismatch"):
+            obtain(asset, self.root, opener=opener)
+        self.assertEqual([args.args[0] for args in opener.call_args_list], [asset["url"]] * 2)
+        delay.assert_called_once_with(2)
+        self.assertFalse(list(self.root.iterdir()))
+
     def test_isolated_workspaces_cleanup(self):
         with workspace(self.root, "linux-x64", "Release", "normal") as first:
             with workspace(self.root, "linux-x64", "Release", "normal") as second:
