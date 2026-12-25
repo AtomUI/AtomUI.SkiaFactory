@@ -1,4 +1,9 @@
 {
   "url": "https://github.com/microsoft/vcpkg-tool/releases/download/2026-10-29/vcpkg-standalone-bundle.tar.gz",
-  "sha256": "3e128d4e44dfb0400bfef92d00e259a7095db2a2ca218e0c483145aa16e41b62"
+  "sha256": "3e128d4e44dfb0400bfef92d00e259a7095db2a2ca218e0c483145aa16e41b62",
+  "pkgconf": {
+    "url": "https://distfiles.ariadne.space/pkgconf/pkgconf-2.5.1.tar.xz",
+    "sha256": "cd05c9589b9f86ecf044c10a2269822bc9eb001eced2582cfffd658b0a50c243",
+    "version": "2.5.1"
+  }
 }

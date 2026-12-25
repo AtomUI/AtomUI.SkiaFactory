@@ -16,6 +16,29 @@ def announce(message):
     print(message, flush=True)
 
 
+def prepare_pkgconf(root, env):
+    # Older pkgconf interprets the consumer's depth=1 as an empty dependency graph.
+    spec = read(ROOT / "manifests/atomvm/ci-tools.json")["pkgconf"]
+    package = fetch.obtain(spec, root / "assets")
+    prefix = root / "pkgconf"
+    with tarfile.open(package) as tar:
+        tar.extractall(prefix, filter="data")
+    source = prefix / ("pkgconf-" + spec["version"])
+    for command in (["./configure", "--prefix=" + str(prefix), "--disable-shared", "--enable-static"],
+                    ["make", "-j2", "install"]):
+        subprocess.run(command, cwd=source, env=env, check=True, stdout=subprocess.DEVNULL, timeout=240)
+    exe = prefix / "bin/pkgconf"
+    alias = prefix / "bin/pkg-config"
+    if not alias.exists():
+        alias.symlink_to(exe.name)
+    env["PATH"] = str(alias.parent) + os.pathsep + env["PATH"]
+    require(subprocess.check_output([alias, "--version"], text=True, env=env).strip() == spec["version"],
+            "unapproved pkgconf")
+    flags = subprocess.check_output([alias, "--maximum-traverse-depth=1", "--cflags-only-I", "freetype2"],
+                                   env=dict(env, PKG_CONFIG_LIBDIR="/usr/lib/x86_64-linux-gnu/pkgconfig"), text=True)
+    require("-I/usr/include/freetype2" in flags.split(), "missing direct FreeType headers")
+
+
 def vcpkg_root(root, policy, bundle):
     """Materialize the approved standalone bundle without changing a runner installation."""
     archive = fetch.obtain(bundle, root / "assets")
@@ -51,6 +74,7 @@ def provision(root, consumer, profile_id):
            "VCPKG_DISABLE_METRICS": "1", "VCPKG_ROOT": str(tools), "HOME": str(root)}
     runtime, = (llvm_bin.parent / "lib").glob("*/libc++.so.1")
     env["LD_LIBRARY_PATH"] = str(runtime.parent)
+    prepare_pkgconf(root, env)
     return env, tools, paths["cmake"]
 
 

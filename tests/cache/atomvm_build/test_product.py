@@ -61,7 +61,7 @@ set(VCPKG_HASH_ADDITIONAL_FILES "$ENV{ATOMVM_DEPENDENCY_IDENTITY}")
                 tar.addfile(item,io.BytesIO(body.encode()))
         for n in [1,2]:
             (self.port / f"patches/{n}.patch").write_text(
-                "--- a/value.h\n+++ b/value.h\n$ -1 +1 $\n"+f"-#define VALUE {n}\n+#define VALUE {n+1}\n")
+                "--- a/value.h\n+++ b/value.h\n@@ -1 +1 @@\n"+f"-#define VALUE {n}\n+#define VALUE {n+1}\n")
         self.trigger=self.root/"interrupt"
         self.port.joinpath("portfile.cmake").write_text(
             'set(patches patches/1.patch patches/2.patch)\n'
