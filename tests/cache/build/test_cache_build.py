@@ -174,6 +174,28 @@ class CacheTests(unittest.TestCase):
             self.assertNotIn("VCPKG_BINARY_SOURCES", env)
 
 
+    def test_license_metadata_for_gn_helpers(self):
+        from pathlib import PurePosixPath
+        host = "fixture"
+        for name in ("vcpkg-gn", "vcpkg-tool-gn", "other"):
+            location = Path("share") / name / "vcpkg.spdx.json"
+            path = self.root / "metadata" / host / location
+            path.parent.mkdir(parents=True, exist_ok=True)
+            archive = self.root / (name + ".zip")
+            fields = {"Package":name,"Version":"1","Architecture":host}
+            package = cache_build._Package(name,host,"1","a"*64,[fields],{PurePosixPath(location)})
+            for declared in (name,"foreign"):
+                write_json(path, {"spdxVersion":"SPDX-2.3","name":declared+":"+host+"@1"})
+                with zipfile.ZipFile(archive,"w") as z:
+                    z.write(path,location.as_posix())
+                    z.writestr("BUILD_INFO","")
+                    z.writestr("CONTROL","".join(k+": "+v+"\n" for k,v in fields.items()))
+                if name=="other" or declared != name:
+                    with self.assertRaises(ValueError):
+                        cache_build._audit_zip(package,self.root/"metadata",archive)
+                else:
+                    self.assertEqual(cache_build._audit_zip(package,self.root/"metadata",archive),location)
+
     def test_rejects_identity_mismatch_and_unapproved_seal_destination(self):
         cache = self.workspace / "cache"
         output = self.root / "sealed"

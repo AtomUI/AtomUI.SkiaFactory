@@ -283,6 +283,14 @@ def _audit_zip(package, installed, archive):
         if _control_sort(_paragraphs(zipped.read(files[control]).decode("utf-8"))) != _control_sort(package.fields):
             raise ValueError(f"ZIP CONTROL differs from installed status for {package.name}")
         copyright = PurePosixPath("share", package.name, "copyright")
+        if copyright not in package.paths and package.name in {"vcpkg-gn", "vcpkg-tool-gn"}:
+            # These headerless build helpers ship only a vcpkg-generated SPDX document.
+            copyright = PurePosixPath("share", package.name, "vcpkg.spdx.json")
+            if copyright in package.paths:
+                notice = json.loads(zipped.read(files[copyright]))
+                if (notice.get("spdxVersion") != "SPDX-2.3" or
+                        not notice.get("name", "").startswith(f"{package.name}:{package.triplet}@")):
+                    raise ValueError(f"wrong SPDX metadata for {package.name}")
         if copyright not in package.paths:
             raise ValueError(f"missing license for {package.name}")
         for path in package.paths:
