@@ -1,14 +1,16 @@
 """用 atomui-architecture-diagram 生成同目录下的二进制交付图。"""
 
+import os
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path.home() / ".agents/skills/atomui-architecture-diagram/scripts"))
+SKILL = Path(os.environ.get("ATOMUI_DIAGRAM_SKILL", Path.home() / ".agents/skills/atomui-architecture-diagram"))
+sys.path.insert(0, str(SKILL / "scripts"))
 from archdiagram import Diagram, measure
 
 
 TITLE = "AtomUI.SkiaFactory 二进制交付"
-QUESTION = "平台开发包和 vcpkg 依赖缓存分别如何构建、验证并交给使用者？"
+QUESTION = "平台开发包和 vcpkg 依赖缓存如何从冻结输入交付到消费工程？"
 ROWS = [
     ("平台开发包 · 整版发布", "blue", ("锁定输入", "提交归档", "按平台下载"), [
         ("doc", "purple", "发行维护者", "确定源码修订与工具链", "平台配方"),
@@ -17,7 +19,7 @@ ROWS = [
         ("code", "purple", "应用开发者", "按清单选择目标平台", "头文件与静态库"),
     ]),
     ("vcpkg 依赖缓存 · 按配置独立发布", "purple", ("指定提交", "提交缓存", "批准后同步"), [
-        ("doc", "purple", "配方维护者", "提供依赖清单与补丁", "缓存配方"),
+        ("doc", "purple", "消费方", "维护依赖清单与补丁", "缓存配方"),
         ("gear", "blue", "构建依赖", "用 vcpkg 生成原生包", "完整依赖闭包"),
         ("shield", "green", "验证恢复", "从空目录恢复并运行样例", "清单与安装审计"),
         ("terminal", "purple", "开发机", "从本地只读缓存安装", "缺包即停止"),
@@ -40,7 +42,6 @@ def draw():
         y = 176 + row * (lane_height + 34)
         lane = d.container(margin, y, lane_width, lane_height, color, dashed=False, r=28)
         d.label(margin + inset, y + 48, name, 28, color, owner=lane)
-        d.pill(lane.right - 140, y + 20, "待实现", "orange", 18, True, owner=lane)
         nodes = []
         for i, (icon, hue, title, subtitle, fact) in enumerate(cards):
             x = margin + inset + i * (card_width + channel)

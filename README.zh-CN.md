@@ -10,13 +10,10 @@
   <a href="#参与开发">参与开发</a>
 </p>
 
-**AtomUI.SkiaFactory** 为原生应用和 Web 应用构建并验证 Skia 静态库。
-部分 Skia 消费方依赖 Graphite 和 Vulkan 的定制行为。
-[Skia 补丁维护方案](docs/skia-patch-management.md)说明如何追溯这些改动，以及升级 Skia 时如何验证它们。
+**AtomUI.SkiaFactory** 为原生应用和 Web 应用构建并验证 Skia 二进制依赖。
+Skia 消费方统一维护 Graphite 和 Vulkan 补丁，SkiaFactory 按固定提交单向同步。
 
-> [!NOTE]
-> **v1 正在开发中。** [任务台账](docs/developments/v1/progress.md)中的平台开发包和缓存配置均待验收。
-> 现在可以在本地查看构建目标和包名。下文的接入示例需等相应版本通过验证并发布后使用。
+[总体架构设计](docs/architecture.md) · [关键模块设计](docs/module-design.md) · [补丁维护方案](docs/skia-patch-management.md)
 
 | 项目需求 | 选择 | 包含内容 |
 | --- | --- | --- |
@@ -37,10 +34,10 @@ python3 -B tools/progress.py --task PKG-MCA64
 
 ## 平台矩阵
 
-[v1 交付计划](docs/developments/v1/deliverables.md)覆盖 **13 个归档、18 个构建目标**。
+[交付矩阵](docs/developments/v1/deliverables.md)覆盖 **13 个归档、18 个构建目标**。
 每个 RID 对应一个 `.tar.gz` 归档。iOS、tvOS 和 Mac Catalyst 的归档各含多个目标。
 
-| 平台 | RID | 包内目标 | 计划采用的 GPU 后端 |
+| 平台 | RID | 包内目标 | GPU 后端 |
 | --- | --- | --- | --- |
 | Linux | `linux-x64`、`linux-arm64` | x86_64 或 arm64 | Graphite / Vulkan |
 | Windows | `win-x64`、`win-arm64` | x64 或 ARM64 | Graphite / Dawn |
@@ -50,7 +47,7 @@ python3 -B tools/progress.py --task PKG-MCA64
 | Mac Catalyst | `maccatalyst` | arm64 和 x86_64 | Graphite / Metal |
 | WebAssembly | `browser-wasm-emscripten-3.1.56`<br>`browser-wasm-emscripten-6.0.3` | wasm32 | Ganesh / WebGL 2 |
 
-所有原生目标都计划保留 CPU 光栅化。发行清单中的 `features` 列出编入的功能，
+所有原生目标均保留 CPU 光栅化。发行清单中的 `features` 列出编入的功能，
 `verification` 记录各目标和后端的绘制及像素读回结果。Windows 上的 D3D11 和 D3D12 分别验证。
 
 ## 接入平台开发包
@@ -69,7 +66,7 @@ Web 项目使用与归档匹配的 Emscripten 版本，在浏览器中运行 Web
 
 ## vcpkg 二进制缓存
 
-缓存按使用方锁定的配方独立发行。计划覆盖 Windows x64、Linux x64、Linux x64 线程检查器（TSan）版、
+缓存按消费方锁定的配方独立发行。交付范围包括 Windows x64、Linux x64、Linux x64 线程检查器（TSan）版、
 macOS arm64 和 macOS x64 共五种配置。每种配置都要分别验证 Debug 和 Release。
 
 按项目批准的索引选择版本和变体，在空安装目录中使用 `--only-binarycaching` 从只读缓存恢复。
@@ -84,6 +81,6 @@ python3 -B tools/progress.py --check
 python3 -B tools/progress.py --task PKG-IOS
 ```
 
-- [架构设计](docs/architecture.md)和[工程原理规范](docs/engineering-standards.md)说明构建隔离、开发包内容和发布条件。
+- [工程原理规范](docs/engineering-standards.md)说明构建隔离、资源管理和交付检查。
 - [工具链清单](manifests/toolchains.json)和[工具链准备指南](docs/engineering-standards.md#24-工具链选择与准备)说明如何选择和核验工具。构建产物应放在仓库外。
-- [研发实施计划](docs/developments/v1/plan.md)和[仓库工作规范](AGENTS.md)说明任务分工与复核流程。
+- [研发实施计划](docs/developments/v1/plan.md)和[仓库工作规范](AGENTS.md)说明任务分工与复核流程。实际进展见[任务台账](docs/developments/v1/progress.md)。

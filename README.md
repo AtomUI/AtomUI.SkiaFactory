@@ -10,15 +10,10 @@
   <a href="#contributing">Contributing</a>
 </p>
 
-**AtomUI.SkiaFactory** builds and verifies Skia static libraries for native apps and the web.
-Some Skia consumers rely on custom Graphite and Vulkan behavior.
-The [Skia patch maintenance proposal](docs/skia-patch-management.md) explains how to
-track those changes and verify them when upgrading Skia.
+**AtomUI.SkiaFactory** builds and verifies Skia binaries for native apps and the web.
+Skia consumers maintain their Graphite and Vulkan patches. SkiaFactory reads them from a pinned commit.
 
-> [!NOTE]
-> **v1 is in development.** Platform packages and cache configurations are still
-> [awaiting verification](docs/developments/v1/progress.md). You can explore the target
-> matrix locally. The integration examples below require a verified release.
+[System architecture](docs/architecture.md) · [Module design](docs/module-design.md) · [Patch maintenance](docs/skia-patch-management.md)
 
 | Goal | Choose | Contents |
 | --- | --- | --- |
@@ -42,10 +37,10 @@ For a published version, read `assets[RID].name` from its `manifest.json`.
 
 ## Platforms
 
-The [v1 plan](docs/developments/v1/deliverables.md) covers **13 archives and 18 build targets**.
+The [delivery matrix](docs/developments/v1/deliverables.md) covers **13 archives and 18 build targets**.
 Each RID selects one `.tar.gz` archive. The iOS, tvOS and Mac Catalyst archives each contain multiple targets.
 
-| Platform | RID | Targets per archive | Planned GPU backend |
+| Platform | RID | Targets per archive | GPU backend |
 | --- | --- | --- | --- |
 | Linux | `linux-x64`, `linux-arm64` | x86_64 or arm64 | Graphite / Vulkan |
 | Windows | `win-x64`, `win-arm64` | x64 or ARM64 | Graphite / Dawn |
@@ -55,7 +50,7 @@ Each RID selects one `.tar.gz` archive. The iOS, tvOS and Mac Catalyst archives 
 | Mac Catalyst | `maccatalyst` | arm64 and x86_64 | Graphite / Metal |
 | WebAssembly | `browser-wasm-emscripten-3.1.56`<br>`browser-wasm-emscripten-6.0.3` | wasm32 | Ganesh / WebGL 2 |
 
-The plan includes CPU rasterization on every native target. In the release manifest,
+All native targets include CPU rasterization. In the release manifest,
 `features` lists what was compiled in. Check `verification` for drawing and pixel readback
 results on your target. On Windows, D3D11 and D3D12 have separate results.
 
@@ -82,7 +77,7 @@ See the [integration steps](docs/architecture.md#43-从下载到首次绘制) an
 
 ## vcpkg binary cache
 
-Cache releases follow the consuming project's pinned recipe. The five planned configurations are
+Cache releases follow the consuming project's pinned recipe. The five configurations are
 Windows x64, Linux x64, Linux x64 with ThreadSanitizer (TSan), macOS arm64 and macOS x64.
 Each configuration must pass separate Debug and Release checks.
 
@@ -102,6 +97,6 @@ python3 -B tools/progress.py --task PKG-IOS
 
 The detailed guides and tracker are in Simplified Chinese.
 
-- [Architecture](docs/architecture.md) and [engineering standards](docs/engineering-standards.md) explain build isolation, package contents and release criteria.
+- The [engineering standards](docs/engineering-standards.md) cover build isolation, resource management and delivery checks.
 - The [toolchain manifest](manifests/toolchains.json) and [setup guide](docs/engineering-standards.md#24-工具链选择与准备) cover tool selection and verification. Keep build outputs outside the checkout.
-- [Development plan](docs/developments/v1/plan.md) and [repository guidelines](AGENTS.md) describe task ownership and review.
+- The [development plan](docs/developments/v1/plan.md) and [repository guidelines](AGENTS.md) describe task ownership and review. See the [task tracker](docs/developments/v1/progress.md) for progress.

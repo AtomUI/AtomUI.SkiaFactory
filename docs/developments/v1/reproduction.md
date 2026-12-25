@@ -101,3 +101,5 @@ vcpkg 配方预检见[配方锁说明](../../../manifests/cache/README.md)，两
 PAT-01 的[单向同步和复核步骤](../../../manifests/atomvm/README.md)使用独立的调查快照和隔离 Git 夹具。复核时分别核对工具源码快照、Skia 消费方的配方提交与生成锁的摘要。结果中的候选只标识共享工具源码快照。
 
 PAT-01 签收时，`manifests/atomvm/README.md` 的 SHA-256 为 `241b0ba164dbdddb2293fc72ae8676cc95732f66799788b742d223d316918fd5`。该说明文件随后修订了措辞和示例。复核原候选时，请用签收时的文件核对这一行，其余输入按上表逐项核验。
+
+REL-03 签收时，`docs/consumption.md` 的 SHA-256 为 `f7e524286c1d9206af9ab72faa9fabc12dab0d2949ae25f66bd1103d80d6ded7`。该指南随后调整了开篇说明。复核原候选时，从提交 `3486d432370a7d233e453b5a66d6d41845e763adc0d4fe2ba66184509e4ec450` 读取该文件，按上表核对其余输入。
