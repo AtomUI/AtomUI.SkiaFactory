@@ -1,0 +1,476 @@
+{
+  "schema_version": 1,
+  "rid": "linux-x64",
+  "target": "linux-x64",
+  "host": "linux-x64",
+  "compiler_family": "llvm",
+  "toolchains": {
+    "manifest": "manifests/toolchains.json",
+    "sha256": "9220e36e226b8878f54e45f8ff4067203ba7a881787900da7daa2ac452b8fcae",
+    "profile": "linux",
+    "llvm_version": "23.1.5"
+  },
+  "skia": {
+    "milestone": 160,
+    "commit": "8545bf8ac90e133321053bad6cce3f8c33788984",
+    "archive_url": "https://codeload.github.com/google/skia/tar.gz/8545bf8ac90e133321053bad6cce3f8c33788984",
+    "archive_sha256": "158f93b857495a0fb1aa2b55755f276f70cf3d4b4deab9b585164f999c11b1b7",
+    "patches": []
+  },
+  "source_identity": {
+    "DEPS": "6d3fc9f71a1a0a20e83a415b8974f1b85d1fe27d5b58d3d7e5644697f828f4bb",
+    "BUILD.gn": "2f5fe568f7b1852a3592e54cf10ccfcd2ed70a790e77ea460df80a1df9c96be6",
+    "gn/rm.py": "05debdbf09c9035e4f8939fc6fa221f63734d309c037a541eef77ce7f133fdbf",
+    "bin/fetch-gn": "63dde68f1a40ccdb25c7570e2567fffdf2d9014b2827db96b894d08458cc3d68",
+    "include/core/SkMilestone.h": "c329c32e0411448bd341cc1b607f99114d044b48cda5cb71c396409de02839bc",
+    "include/third_party/vulkan/vulkan/vulkan_core.h": "c115dc56f21dd0489fe2cfe00ab80ba5880ad601418f0c7d5e399812e8a7a21b"
+  },
+  "gn_tool": {
+    "revision": "b2afae122eeb6ce09c52d63f67dc53fc517dbdc8",
+    "url": "https://chrome-infra-packages.appspot.com/dl/gn/gn/linux-amd64/+/git_revision:b2afae122eeb6ce09c52d63f67dc53fc517dbdc8",
+    "archive_sha256": "6a3bfc53d825bccac5e5b4b7bdcc10ce9396a04a689ac684ec3308ca5c7f3d9c",
+    "executable_sha256": "8fa12442a4d0fc4d754e89ec732aa015cdaf8d4bcbbedf68468c652531ea482c",
+    "version": "2175"
+  },
+  "sysroot": {
+    "distribution": "Ubuntu 21.10",
+    "architecture": "amd64",
+    "glibc": "2.34",
+    "packages": {
+      "libc6": {
+        "version": "2.34-0ubuntu3",
+        "sha256": "27e68efbb5d27b777a466bfa60f5adbe403131a55ddf74fc7244bcee1755b1b5",
+        "url": "https://old-releases.ubuntu.com/ubuntu/pool/main/g/glibc/libc6_2.34-0ubuntu3_amd64.deb"
+      },
+      "libc6-dev": {
+        "version": "2.34-0ubuntu3",
+        "sha256": "6b4e22bcd7bb2472dffde088603b9f8f0cb8670b3e03b6675c0eafddd684c8cf",
+        "url": "https://old-releases.ubuntu.com/ubuntu/pool/main/g/glibc/libc6-dev_2.34-0ubuntu3_amd64.deb"
+      },
+      "linux-libc-dev": {
+        "version": "5.13.0-19.19",
+        "sha256": "f88ca6524f0f60a38bc283d48e12e810e7f36ccfbc05ab5b9b1d3378cad4064a",
+        "url": "https://old-releases.ubuntu.com/ubuntu/pool/main/l/linux/linux-libc-dev_5.13.0-19.19_amd64.deb"
+      },
+      "libgcc-s1": {
+        "version": "11.2.0-7ubuntu2",
+        "sha256": "47986b7de738256b050333d66f893b61e505459c581224b2fb42b8c8d77efea4",
+        "url": "https://old-releases.ubuntu.com/ubuntu/pool/main/g/gcc-11/libgcc-s1_11.2.0-7ubuntu2_amd64.deb"
+      },
+      "libgcc-11-dev": {
+        "version": "11.2.0-7ubuntu2",
+        "sha256": "2776cff61007ff7a70334153b3c06c15efe2a54535d6a340c6f694dfa49948e4",
+        "url": "https://old-releases.ubuntu.com/ubuntu/pool/main/g/gcc-11/libgcc-11-dev_11.2.0-7ubuntu2_amd64.deb"
+      },
+      "libatomic1": {
+        "version": "11.2.0-7ubuntu2",
+        "sha256": "7dff886527f2056ae16b92220bd14ed63e73f855d4bb11654ea1424ba9ef82d0",
+        "url": "https://old-releases.ubuntu.com/ubuntu/pool/main/g/gcc-11/libatomic1_11.2.0-7ubuntu2_amd64.deb"
+      },
+      "libvulkan1": {
+        "version": "1.2.162.0-1build1",
+        "sha256": "5415f16a90d7488e828cfe8f2615545cfe2723804c316487fffd114a71942264",
+        "url": "https://old-releases.ubuntu.com/ubuntu/pool/main/v/vulkan-loader/libvulkan1_1.2.162.0-1build1_amd64.deb"
+      },
+      "libvulkan-dev": {
+        "version": "1.2.162.0-1build1",
+        "sha256": "1742e443e7d89d30621e3e7833867f9327dd91dac933189f24acb38a80ca8f77",
+        "url": "https://old-releases.ubuntu.com/ubuntu/pool/main/v/vulkan-loader/libvulkan-dev_1.2.162.0-1build1_amd64.deb"
+      }
+    },
+    "relative_links": {
+      "lib64/ld-linux-x86-64.so.2": "../lib/x86_64-linux-gnu/ld-linux-x86-64.so.2"
+    },
+    "packages_index_sha256": "3bd421210c26b7d66f5599c57e6a9c96a9dbc19596be48b1bacde5e6bf461207",
+    "inrelease_sha256": "957d7e2dd6355b44866941cad31211f12defc31aeb3a1eba5113e21498d8bdc7",
+    "suite": "impish"
+  },
+  "dependencies": {
+    "dng_sdk": {
+      "revision": "dbe0a676450d9b8c71bf00688bb306409b779e90",
+      "url": "https://android.googlesource.com/platform/external/dng_sdk/+archive/dbe0a676450d9b8c71bf00688bb306409b779e90.tar.gz",
+      "sha256": "db0ba1317d9b5a6c38a9fe9ffd1c80239644285c535fc9a19f22df545e2ef9c7",
+      "licenses": [
+        "LICENSE",
+        "LICENSE.source_code",
+        "LICENSE.technology",
+        "NOTICE",
+        "PATENTS"
+      ]
+    },
+    "expat": {
+      "revision": "6154446fccefbf3ca644894f598969113b0c7bcd",
+      "url": "https://chromium.googlesource.com/external/github.com/libexpat/libexpat/+archive/6154446fccefbf3ca644894f598969113b0c7bcd.tar.gz",
+      "sha256": "ff912602e69cb2fc965acc567d0cf74cd3095c1cc8cab68a6988ba6647b217e2",
+      "licenses": [
+        "COPYING",
+        "expat/COPYING"
+      ]
+    },
+    "freetype": {
+      "revision": "d68990db70d9066096c2a6af805af631a6af9ab2",
+      "url": "https://chromium.googlesource.com/chromium/src/third_party/freetype2/+archive/d68990db70d9066096c2a6af805af631a6af9ab2.tar.gz",
+      "sha256": "4bf857a58395f2500d71c3b3c4c2cc1d4fcb276a163ec29ad070baafa87c3a5c",
+      "licenses": [
+        "LICENSE.TXT",
+        "docs/FTL.TXT",
+        "docs/GPLv2.TXT"
+      ]
+    },
+    "harfbuzz": {
+      "revision": "9cb1fee51069b206effb4736e443b038d230789d",
+      "url": "https://chromium.googlesource.com/external/github.com/harfbuzz/harfbuzz/+archive/9cb1fee51069b206effb4736e443b038d230789d.tar.gz",
+      "sha256": "bfd3134bdde8c506df614de2d27f1882f3588d4047ad195d0d85b1d5ef22cf7d",
+      "licenses": [
+        "COPYING",
+        "src/ms-use/COPYING",
+        "test/COPYING",
+        "test/shape/data/aots/COPYING",
+        "test/shape/data/text-rendering-tests/COPYING"
+      ]
+    },
+    "icu": {
+      "revision": "d578f2e8b7bd5938e21cfb6bf15c079e0aa5b738",
+      "url": "https://chromium.googlesource.com/chromium/deps/icu/+archive/d578f2e8b7bd5938e21cfb6bf15c079e0aa5b738.tar.gz",
+      "sha256": "18e1db2074c0654a61d56f857b6312bdf8277a7bde1bab6c370274514ea92494",
+      "licenses": [
+        "LICENSE",
+        "license.html",
+        "scripts/LICENSE"
+      ]
+    },
+    "libjpeg-turbo": {
+      "revision": "e14cbfaa85529d47f9f55b0f104a579c1061f9ad",
+      "url": "https://chromium.googlesource.com/chromium/deps/libjpeg_turbo/+archive/e14cbfaa85529d47f9f55b0f104a579c1061f9ad.tar.gz",
+      "sha256": "995818d61e9b5d21484acd9c0c72338a6f4a93ffaee78fa3f234ba13a593287c",
+      "licenses": [
+        "LICENSE.md",
+        "README.ijg"
+      ]
+    },
+    "libpng": {
+      "revision": "d5515b5b8be3901aac04e5bd8bd5c89f287bcd33",
+      "url": "https://skia.googlesource.com/third_party/libpng/+archive/d5515b5b8be3901aac04e5bd8bd5c89f287bcd33.tar.gz",
+      "sha256": "5e429b7bcf7d68a875826c101f7fb0f7d0eb42d24477070f49ef34dc2eb00d05",
+      "licenses": [
+        "LICENSE",
+        "ci/LICENSE_MIT.txt",
+        "contrib/gregbook/COPYING",
+        "contrib/gregbook/LICENSE",
+        "contrib/pngexif/LICENSE_MIT.txt",
+        "contrib/pngminus/LICENSE.txt"
+      ]
+    },
+    "libwebp": {
+      "revision": "845d5476a866141ba35ac133f856fa62f0b7445f",
+      "url": "https://chromium.googlesource.com/webm/libwebp/+archive/845d5476a866141ba35ac133f856fa62f0b7445f.tar.gz",
+      "sha256": "3da19e5d6350dc3743b2174828af979a34c4047bb8c68ace4aa332746274613e",
+      "licenses": [
+        "COPYING",
+        "PATENTS"
+      ]
+    },
+    "piex": {
+      "revision": "bb217acdca1cc0c16b704669dd6f91a1b509c406",
+      "url": "https://android.googlesource.com/platform/external/piex/+archive/bb217acdca1cc0c16b704669dd6f91a1b509c406.tar.gz",
+      "sha256": "fd332c9ad8aef6322c24e873c82dab4b0ee77e646ecd0f5efa9e16869cb52a31",
+      "licenses": [
+        "LICENSE",
+        "NOTICE"
+      ]
+    },
+    "vulkanmemoryallocator": {
+      "revision": "eb744ea7a2b17040121b4bbb4d6f9e8a77e3cae7",
+      "url": "https://chromium.googlesource.com/external/github.com/GPUOpen-LibrariesAndSDKs/VulkanMemoryAllocator/+archive/eb744ea7a2b17040121b4bbb4d6f9e8a77e3cae7.tar.gz",
+      "sha256": "c139bc1b1ed9c4446cf883039c7b8e71155299f43fbf283c3f17ddba73ad77c1",
+      "licenses": [
+        "LICENSE.txt"
+      ]
+    },
+    "wuffs": {
+      "revision": "e3f919ccfe3ef542cfc983a82146070258fb57f8",
+      "url": "https://skia.googlesource.com/external/github.com/google/wuffs-mirror-release-c/+archive/e3f919ccfe3ef542cfc983a82146070258fb57f8.tar.gz",
+      "sha256": "529f1786c5dc90324ae4d5580e8b6af008bb06b5b0491438194d78c278756d8b",
+      "licenses": [
+        "LICENSE"
+      ]
+    },
+    "zlib": {
+      "revision": "646b7f569718921d7d4b5b8e22572ff6c76f2596",
+      "url": "https://chromium.googlesource.com/chromium/src/third_party/zlib/+archive/646b7f569718921d7d4b5b8e22572ff6c76f2596.tar.gz",
+      "sha256": "d9a2450539820f6d35c88dd891f220252274c3f4d11e1c9f61182eaad2d3c0d4",
+      "licenses": [
+        "LICENSE"
+      ]
+    }
+  },
+  "common_args": {
+    "is_official_build": true,
+    "is_component_build": false,
+    "is_debug": false,
+    "is_trivial_abi": false,
+    "skia_enable_tools": false,
+    "skia_enable_graphite": true,
+    "skia_enable_ganesh": false,
+    "skia_use_vulkan": true,
+    "skia_use_vma": true,
+    "skia_use_x11": false,
+    "skia_use_gl": false,
+    "skia_use_dawn": false,
+    "skia_use_partition_alloc": false,
+    "skia_use_perfetto": false,
+    "skia_use_fontconfig": false,
+    "skia_use_freetype": true,
+    "skia_use_system_freetype2": false,
+    "skia_use_harfbuzz": true,
+    "skia_use_system_harfbuzz": false,
+    "skia_use_icu": true,
+    "skia_use_system_icu": false,
+    "skia_use_system_libjpeg_turbo": false,
+    "skia_use_system_libpng": false,
+    "skia_use_system_expat": false,
+    "skia_use_system_libwebp": false,
+    "skia_use_system_zlib": false,
+    "skia_enable_skottie": true,
+    "skia_enable_pdf": true,
+    "skia_enable_svg": true
+  },
+  "target_args": {
+    "target_os": "linux",
+    "target_cpu": "x64",
+    "extra_cflags": [
+      "--sysroot=$SDK",
+      "-march=x86-64",
+      "-fPIC"
+    ],
+    "extra_cflags_cc": [
+      "-stdlib=libc++"
+    ],
+    "extra_ldflags": [
+      "--sysroot=$SDK",
+      "-stdlib=libc++",
+      "-fuse-ld=lld"
+    ]
+  },
+  "settings": {
+    "optimization": "-O3",
+    "instruction_set": "x86-64 with runtime-dispatched SIMD",
+    "pic": true,
+    "lto": false,
+    "sanitizers": []
+  },
+  "libraries": [
+    "libskia.a",
+    "libbentleyottmann.a",
+    "libjsonreader.a",
+    "libskcms.a",
+    "libskottie.a",
+    "libskparagraph.a",
+    "libskresources.a",
+    "libsksg.a",
+    "libskshaper.a",
+    "libskunicode_core.a",
+    "libskunicode_icu.a",
+    "libsvg.a",
+    "libdng_sdk.a",
+    "libexpat.a",
+    "libfreetype2.a",
+    "libharfbuzz.a",
+    "libicu.a",
+    "libjpeg.a",
+    "libjpeg12.a",
+    "libjpeg16.a",
+    "libpng.a",
+    "libwebp.a",
+    "libwebp_sse41.a",
+    "libpiex.a",
+    "libwuffs.a",
+    "libcompression_utils_portable.a",
+    "libzlib.a"
+  ],
+  "abi": {
+    "standard_library": "libc++",
+    "mode": "Itanium C++ ABI, libc++ ABI v1, Skia non-trivial ABI",
+    "exceptions": false,
+    "rtti": false,
+    "crt": "glibc 2.34"
+  },
+  "features": {
+    "cpu": true,
+    "graphite": true,
+    "vulkan": true,
+    "vma": true,
+    "ganesh": false,
+    "gl": false,
+    "dawn": false,
+    "fontconfig": false,
+    "freetype": true,
+    "harfbuzz": true,
+    "icu": true,
+    "skshaper": true,
+    "skparagraph": true,
+    "skunicode": true,
+    "skottie": true,
+    "svg": true,
+    "pdf": true,
+    "jpeg": true,
+    "png": true,
+    "webp": true,
+    "gif": true,
+    "raw": true,
+    "bmp": true,
+    "ico": true,
+    "wbmp": true
+  },
+  "headers": {
+    "root": "include/skia",
+    "modules": [
+      "bentleyottmann",
+      "skottie",
+      "skparagraph",
+      "skresources",
+      "sksg",
+      "skshaper",
+      "skunicode",
+      "svg"
+    ],
+    "other": [
+      "modules/jsonreader/SkJSONReader.h",
+      "modules/skcms/skcms.h",
+      "include/ports/SkFontMgr_android.h",
+      "include/ports/SkFontMgr_data.h",
+      "include/ports/SkFontMgr_directory.h",
+      "include/ports/SkFontMgr_empty.h",
+      "include/ports/SkFontScanner_FreeType.h"
+    ],
+    "vulkan": "include/third_party/vulkan",
+    "vulkan_version": "1.4.347",
+    "directories": [
+      "include/core",
+      "include/codec",
+      "include/config",
+      "include/docs",
+      "include/effects",
+      "include/encode",
+      "include/gpu",
+      "include/pathops",
+      "include/private",
+      "include/sksl",
+      "include/svg",
+      "include/third_party/vulkan",
+      "include/utils"
+    ],
+    "excluded_directories": [
+      "include/gpu/ganesh/",
+      "include/gpu/mtl/",
+      "include/gpu/graphite/dawn/",
+      "include/gpu/graphite/mtl/",
+      "include/private/gpu/ganesh/",
+      "include/private/chromium/",
+      "include/utils/mac/"
+    ],
+    "excluded_files": [
+      "SkXPSDocument.h",
+      "SkMultiPictureDocument.h",
+      "SkAvifDecoder.h",
+      "SkJpegxlDecoder.h",
+      "SkPngRustDecoder.h",
+      "SkPngRustEncoder.h",
+      "SkBmpRustDecoder.h",
+      "SkUnicode_apple.h",
+      "SkUnicode_icu4x.h",
+      "SkUnicode_client.h",
+      "SkUnicode_libgrapheme.h",
+      "SkShaper_coretext.h"
+    ],
+    "required": [
+      "include/docs/SkPDFDocument.h",
+      "include/docs/SkPDFJpegHelpers.h",
+      "include/encode/SkPngEncoder.h",
+      "include/core/SkCanvas.h",
+      "include/gpu/graphite/vk/VulkanGraphiteContext.h",
+      "modules/skparagraph/include/ParagraphBuilder.h",
+      "modules/skottie/include/Skottie.h",
+      "modules/svg/include/SkSVGDOM.h",
+      "modules/skunicode/include/SkUnicode_icu.h",
+      "modules/skshaper/include/SkShaper_harfbuzz.h"
+    ]
+  },
+  "usage": {
+    "includes": [
+      "include/skia",
+      "include/skia/include",
+      "include/skia/include/third_party/vulkan"
+    ],
+    "defines": [
+      "SK_CODEC_DECODES_BMP",
+      "SK_CODEC_DECODES_GIF",
+      "SK_CODEC_DECODES_ICO",
+      "SK_CODEC_DECODES_JPEG",
+      "SK_CODEC_DECODES_PNG",
+      "SK_CODEC_DECODES_PNG_WITH_LIBPNG",
+      "SK_CODEC_DECODES_RAW",
+      "SK_CODEC_DECODES_WBMP",
+      "SK_CODEC_DECODES_WEBP",
+      "SK_CODEC_ENCODES_JPEG",
+      "SK_CODEC_ENCODES_PNG",
+      "SK_CODEC_ENCODES_PNG_WITH_LIBPNG",
+      "SK_CODEC_ENCODES_WEBP",
+      "SK_DISABLE_TRACING",
+      "SK_ENABLE_AVX512_OPTS",
+      "SK_ENABLE_PARAGRAPH",
+      "SK_ENABLE_PRECOMPILE",
+      "SK_ENABLE_SKOTTIE",
+      "SK_ENABLE_SKOTTIE_SKSLEFFECT",
+      "SK_ENABLE_SVG",
+      "SK_ENABLE_YUVA_PACKED_422",
+      "SK_FONTMGR_ANDROID_AVAILABLE",
+      "SK_FONTMGR_FREETYPE_DIRECTORY_AVAILABLE",
+      "SK_FONTMGR_FREETYPE_EMBEDDED_AVAILABLE",
+      "SK_FONTMGR_FREETYPE_EMPTY_AVAILABLE",
+      "SK_GAMMA_APPLY_TO_A8",
+      "SK_GRAPHITE",
+      "SK_HAS_WUFFS_LIBRARY",
+      "SK_R32_SHIFT=16",
+      "SK_SHAPER_HARFBUZZ_AVAILABLE",
+      "SK_SHAPER_PRIMITIVE_AVAILABLE",
+      "SK_SHAPER_UNICODE_AVAILABLE",
+      "SK_SUPPORT_PDF",
+      "SK_TYPEFACE_FACTORY_FREETYPE",
+      "SK_UNICODE_AVAILABLE",
+      "SK_UNICODE_ICU_IMPLEMENTATION",
+      "SK_VULKAN",
+      "SK_XML"
+    ],
+    "compile": [
+      "-stdlib=libc++",
+      "-std=c++20"
+    ],
+    "link": [
+      "-stdlib=libc++",
+      "-fuse-ld=lld",
+      "-pthread",
+      "-ldl",
+      "-lm"
+    ],
+    "frameworks": [],
+    "resources": [],
+    "requires": [
+      "Linux x86_64 with glibc 2.34 or newer",
+      "LLVM 23.1.5 clang++ with libc++ and LLD (run Setup first)",
+      "CMake 3.20+",
+      "Vulkan loader and a hardware driver for GPU use only",
+      "libc++.so.1, libc++abi.so.1, libunwind.so.1, libgcc_s.so.1, libm.so.6 and libc.so.6"
+    ]
+  },
+  "vulkan_license": {
+    "source": "https://chromium.googlesource.com/external/github.com/KhronosGroup/Vulkan-Headers/+archive/d277a0a3cda9c682708c93279f0c72cd6b0ae3f3.tar.gz",
+    "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+  },
+  "samples": {
+    "main.cpp": "58d49db0d60b17a27cdb2376afa2f3db48d583d70f4543a0948ed02294a50743",
+    "drawing.hpp": "7026ee28a740d31d76ec9058241217a1fd7aac371d2a068df6aa7878b71c55ea",
+    "vulkan.cpp": "eb153e49ecfb16e843b99666f13e1517f2d42a57a1517b1913b6e42eeabea91c",
+    "vulkan/CMakeLists.txt": "52df3d56ffbb7f5cefd91b3f96f948fc974af5847fd62ff170fa3fb8d84837de"
+  }
+}

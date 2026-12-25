@@ -1,0 +1,8 @@
+cmake_minimum_required(VERSION 3.20)
+project(SkiaFactoryVulkanExample LANGUAGES CXX)
+get_filename_component(package_root "${CMAKE_CURRENT_SOURCE_DIR}/../../.." ABSOLUTE)
+find_package(SkiaFactory CONFIG REQUIRED PATHS "${package_root}" NO_DEFAULT_PATH)
+find_library(vulkan_loader NAMES vulkan libvulkan.so.1 REQUIRED)
+add_executable(vulkan vulkan.cpp)
+target_compile_features(vulkan PRIVATE cxx_std_20)
+target_link_libraries(vulkan PRIVATE SkiaFactory::skia "${vulkan_loader}")
