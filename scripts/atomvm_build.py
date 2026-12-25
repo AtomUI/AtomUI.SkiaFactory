@@ -172,8 +172,13 @@ class Product:
                 result = subprocess.run(command, cwd=root, env=env, stdout=log,
                                         stderr=subprocess.STDOUT, timeout=18000)
             output = log_path.read_text(encoding="utf-8", errors="replace")
-            if result.returncode and "-- Applying patch " not in output:
-                raise ValueError(f"vcpkg install {triplet} exited {result.returncode} before patch application")
+            if result.returncode:
+                for line in output.splitlines():
+                    if line.startswith(("error:", "CMake Error", "Building ", "See logs for more information at:",
+                                        "  Command failed:", "  Error code:", "  Failed to download")):
+                        print(line[:300], flush=True)
+                if not (work / "buildtrees/skia").exists():
+                    raise ValueError(f"vcpkg install {triplet} exited {result.returncode} before Skia")
             observed = []
             if patches and restore is None:
                 observed = collect_patches(work, triplet, patches, output, result.returncode)

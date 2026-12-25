@@ -75,6 +75,20 @@ class AssetTests(unittest.TestCase):
                 self.assertEqual(result["source"], expected)
         self.assertEqual(len(self.calls), 1)
 
+    def test_cmake_completion_script_is_not_a_second_binary(self):
+        from unittest.mock import patch
+        data = io.BytesIO()
+        with zipfile.ZipFile(data, "w") as bundle:
+            bundle.writestr("CMake/bin/cmake", "compiler")
+            bundle.writestr("CMake/share/bash-completion/completions/cmake", "completion")
+        asset = self.asset(data.getvalue())
+        policy = {"tools": {"cmake": {"exact": "4.4.5", "binaries": {"linux-x64": asset}}}}
+        with patch("scripts.toolchains.shutil.which", return_value=None), \
+             patch("scripts.toolchains.inspect_tool", side_effect=lambda path, *args: {"path": str(path)}):
+            found = prepare_tool(policy, "cmake", self.root/"cache", self.root,
+                                 host="linux-x64", opener=self.open_data(data.getvalue()))
+        self.assertEqual(Path(found["path"]).read_text(), "compiler")
+
     def test_two_writers_publish_same_verified_asset(self):
         from concurrent.futures import ThreadPoolExecutor
         from threading import Barrier

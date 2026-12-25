@@ -223,6 +223,9 @@ def prepare_tool(manifest, name, cache, workdir, *, preinstalled=None, offline=F
     directory.mkdir()
     extract_asset(archive, urlsplit(asset["url"]).path, directory, executable)
     executables = [path for path in directory.rglob(executable) if path.is_file()]
+    if name == "cmake":
+        # The distribution includes share/bash-completion/completions/cmake.
+        executables = [path for path in executables if path.parent.name == "bin"]
     if len(executables) != 1:
         raise ValueError(f"tool archive does not contain a unique {executable}")
     if not host.startswith("windows-"):
