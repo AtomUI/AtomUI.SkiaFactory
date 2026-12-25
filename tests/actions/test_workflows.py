@@ -16,7 +16,17 @@ class MatrixTests(unittest.TestCase):
             for action in re.findall(r"uses: (\S+)", text):
                 if not action.startswith("./"):
                     self.assertRegex(action, r"@[0-9a-f]{40}$")
-            if path.name != "publish.yml":
+            if path.name == "platform.yml":
+                doc = yaml.load(text, Loader=yaml.BaseLoader)
+                writes = {k for k,v in doc["jobs"].items() if v.get("permissions",{}).get("contents") == "write"}
+                self.assertEqual(writes, {"downloads"})
+                self.assertEqual(doc["jobs"]["downloads"]["needs"], ["plan","package","index"])
+                self.assertIn("default_branch",doc["jobs"]["downloads"]["if"])
+            elif path.name == "cache.yml":
+                doc = yaml.load(text, Loader=yaml.BaseLoader)
+                self.assertEqual(set(doc["jobs"]), {"package"})
+                self.assertEqual(doc["jobs"]["package"]["uses"], "./.github/workflows/platform.yml")
+            elif path.name != "publish.yml":
                 self.assertNotIn("contents: write", text)
             self.assertNotIn("pull_request_target", text)
             self.assertNotIn("run: ${{", text)

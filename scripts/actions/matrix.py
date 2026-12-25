@@ -105,9 +105,11 @@ def issues(row, kind):
 
 def batch(kind, rev):
     # Hash every reviewed recipe, even for a single selection. No SDK or source downloads here.
-    files = ["manifests/toolchains.json", "manifests/platforms.json", "manifests/skia.json"]
+    files = ["manifests/toolchains.json"]
+    if kind == "platform":
+        files.extend(["manifests/platforms.json", "manifests/skia.json"])
     if kind == "cache":
-        files.extend(["manifests/atomvm/source.json", "manifests/atomvm/patches.lock.json"])
+        files.extend(["manifests/atomvm/source.json", "manifests/atomvm/patches.lock.json", "manifests/atomvm/ci-tools.json"])
     files.extend(row["profile"] for row in select(kind=kind))
     inventory = {p: digest(ROOT / p) if (ROOT / p).is_file() else None for p in files}
     builder = commit()
@@ -149,7 +151,7 @@ def plan(kind, target, mode, rev, reuse=""):
     for row in rows:
         missing = issues(row, kind)
         runner = f"skia-build-{row['host']}"
-        if kind == "platform" and row["key"] == "linux-x64":
+        if row["key"] in ("linux-x64", "linux-x64-tsan"):
             runner = "ubuntu-24.04"
         summary(
             f"| {row['task']} | {row['key']} | {', '.join(row['targets'])} | {runner} "

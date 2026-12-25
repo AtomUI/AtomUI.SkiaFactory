@@ -109,8 +109,12 @@ def _relative_directory(root, name):
     return resolved
 
 
-def _overlays(root, config, trips):
+def _overlays(root, config, trips, *, triplet_dir=None):
     result = {}
+    if triplet_dir:
+        if config.get("overlay-triplets") or triplet_dir != "cmake/dependencies/triplets":
+            raise ValueError("ambiguous or unsupported external triplet selection")
+        config = {**config, "overlay-triplets": [triplet_dir]}
     ports = {}
     triplet_files = set()
     for key in ("overlay-ports", "overlay-triplets"):
@@ -152,7 +156,7 @@ def _dependency_names(manifest):
 
 
 def freeze(recipe_root, tool_root, variant, observed_environment, *, compiler, host,
-           toolchains_path=TOOLCHAINS, skia_archive=None):
+           toolchains_path=TOOLCHAINS, skia_archive=None, product=None):
     """Verify a versioned recipe against actual tools and an observed SDK/ABI profile.
 
     Return a shared input digest plus the selected variant and root features.
@@ -160,13 +164,13 @@ def freeze(recipe_root, tool_root, variant, observed_environment, *, compiler, h
     """
     try:
         return _freeze(Path(recipe_root).resolve(), Path(tool_root).resolve(), variant,
-                       observed_environment, Path(compiler), host, Path(toolchains_path), skia_archive)
+                       observed_environment, Path(compiler), host, Path(toolchains_path), skia_archive, product)
     except (KeyError, OSError, TypeError, AttributeError, subprocess.TimeoutExpired, tarfile.TarError) as error:
         raise ValueError(f"invalid or unavailable recipe input: {error}") from error
 
 
-def _freeze(root, tool_root, variant, observed, compiler, host, toolchains_path, skia_archive):
-    lock = _read(root / "recipe.json")
+def _freeze(root, tool_root, variant, observed, compiler, host, toolchains_path, skia_archive, product):
+    lock = _read(product.recipe if product else root / "recipe.json")
     manifest = _read(root / "vcpkg.json")
     config = _read(root / "vcpkg-configuration.json")
     if type(lock.get("schema_version")) is not int or lock["schema_version"] != 1:
@@ -176,7 +180,8 @@ def _freeze(root, tool_root, variant, observed, compiler, host, toolchains_path,
     commit = _required(lock, "recipe_commit", _COMMIT)
     trips = {key: _required(lock, key, _NAME) for key in ("target_triplet", "host_triplet")}
     _registries(config)
-    overlays, ports = _overlays(root, config, trips.values())
+    overlays, ports = _overlays(root, config, trips.values(),
+                                triplet_dir=product.triplet_dir if product else None)
     system = lock["system_dependencies"]
     deps = _dependency_names(manifest) | ports.keys()
     for port in ports.values():
@@ -241,6 +246,8 @@ def _freeze(root, tool_root, variant, observed, compiler, host, toolchains_path,
     data = {"recipe_commit": commit, "manifest": manifest, "vcpkg_configuration": config,
             **trips, "overlay_sha256": overlays, "environment": environment, "system_dependencies": system,
             "skia_source": source, "tool": tool, "compiler_sha256": actual_compiler, "host": host}
+    if product:
+        data["product"] = product.bind(root, data, variant, features)
     return {"schema_version": 1, "input_digest": _identity(data), "variant": variant,
             "features": sorted(features), "identity": data}
 

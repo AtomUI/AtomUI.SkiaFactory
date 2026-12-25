@@ -23,12 +23,14 @@ on:
         type: string
 
 permissions:
-  contents: read
+  contents: write
   actions: read
 
 jobs:
   package:
     uses: ./.github/workflows/platform.yml
+    secrets:
+      ACCESS_TOKEN: ${{ secrets.ACCESS_TOKEN }}
     with:
       kind: cache
       target: ${{ inputs.profile }}

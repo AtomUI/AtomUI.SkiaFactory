@@ -1,6 +1,6 @@
 # 同步 Skia 消费方的配方
 
-Skia 消费方的 overlay port 维护补丁原件。这里保存格式说明，生产配方确定后再将受审的 `source.json` 和 `patches.lock.json` 一起纳入版本控制。调查基线、开发机工作区和通用 `manifests/skia.json` 均不能代替生产锁。
+Skia 消费方的 overlay port 维护补丁原件。首个产品基线锁定 Skia m148。受审的 `source.json` 和 `patches.lock.json` 一起纳入版本控制。调查基线、开发机工作区和通用 `manifests/skia.json` 均不能代替生产锁。
 
 ## 准备候选
 

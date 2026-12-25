@@ -1,0 +1,115 @@
+"""Prepare only the tools and identity required for a locked consumer build in Actions."""
+
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tarfile
+
+from scripts import atomvm_build, cache_recipe, fetch, toolchains
+from scripts.actions.common import ROOT, digest, read, require, write, workspace
+from scripts.atomvm_patches import TRIPLETS
+
+
+def announce(message):
+    print(message, flush=True)
+
+
+def vcpkg_root(root, policy, bundle):
+    """Materialize the approved standalone bundle without changing a runner installation."""
+    archive = fetch.obtain(bundle, root / "assets")
+    dest = root / "vcpkg-root"
+    dest.mkdir()
+    with tarfile.open(archive) as tar:
+        tar.extractall(dest, filter="data")
+    config, = dest.rglob("scripts/buildsystems/vcpkg.cmake")
+    dest = config.parents[2]
+    record = toolchains.prepare_tool(policy, "vcpkg", root / "assets", root)
+    shutil.copy2(record["path"], dest / Path(record["path"]).name)
+    return dest
+
+
+def provision(root, consumer, profile_id):
+    policy = read(ROOT / "manifests/toolchains.json")
+    manifest = read(consumer / "tools/dev_env/manifest.json")
+    source = manifest["sources"]["vcpkg_bundle"]
+    version = policy["tools"]["vcpkg"]["exact"]
+    require(source["version"] == version, "consumer vcpkg version mismatch")
+    bundle = dict(url=f"https://github.com/microsoft/vcpkg-tool/releases/download/{version}/"
+                      + source["assets"][profile_id], sha256=source["sha256"])
+    tools = vcpkg_root(root, policy, bundle)
+    announce("Verified vcpkg binary and standalone bundle")
+    selected = {name: toolchains.prepare_tool(policy, name, root / "assets", root)
+                for name in ("ninja", "cmake", "llvm")}
+    paths = {name: Path(item["path"]) for name, item in selected.items()}
+    llvm_bin = paths["llvm"].parent
+    env = {"PATH": os.pathsep.join([*(str(path.parent) for path in paths.values()), os.environ["PATH"]]),
+           "CC": str(llvm_bin / "clang"), "CXX": str(llvm_bin / "clang++"),
+           "CMAKE_CXX_COMPILER": str(llvm_bin / "clang++"), "CMAKE_MAKE_PROGRAM": str(paths["ninja"]),
+           "CXXFLAGS": "-stdlib=libc++", "LDFLAGS": "-stdlib=libc++ -fuse-ld=lld",
+           "VCPKG_DISABLE_METRICS": "1", "VCPKG_ROOT": str(tools), "HOME": str(root)}
+    runtime, = (llvm_bin.parent / "lib").glob("*/libc++.so.1")
+    env["LD_LIBRARY_PATH"] = str(runtime.parent)
+    return env, tools, paths["cmake"]
+
+
+def prepare(row, root, result):
+    """Run the pinned consumer checker separately from credentialed source acquisition."""
+    snapshot = Path(result["snapshot"])
+    lock = read(ROOT / "manifests/atomvm/patches.lock.json")
+    settings = read(ROOT / row["profile"])
+    require(result["candidate"] is False and settings["profile"] == row["key"]
+            and settings["variant"] == row["variant"] and settings["lock_sha256"] == result["lock_sha256"],
+            "unexpected product or patch lock")
+    require(lock["skia_source"]["milestone"] == settings["recipe"]["milestone"], "wrong Skia milestone")
+    consumer = Path(os.environ["SF_MIRROR"]).resolve(strict=True)
+    require(subprocess.check_output(["git", "-C", consumer, "rev-parse", "HEAD"], text=True).strip()
+            == result["commit"], "checker revision mismatch")
+    require(not subprocess.check_output(["git", "-C", consumer, "status", "--porcelain", "--untracked-files=all"]),
+            "consumer checkout has unreviewed changes")
+    profile_id = settings["profile_id"]
+    profile = lock["profiles"][row["key"]]
+    require(profile["variant"] == row["variant"], "variant mismatch")
+    env, tools, cmake = provision(root, consumer, profile_id)
+    env.update(VCPKG_HOST_TRIPLET=profile["host_triplet"], VCPKG_TARGET_TRIPLET=profile["target_triplet"])
+    identity, report = root / "consumer.json", root / "host.json"
+    announce("Checking consumer tool, registry, triplets, compiler, ABI and host versions")
+    command = [sys.executable, "-B", "-m", "tools.dependencies.dependencies", "check-inputs",
+               "--root", consumer, "--tool", tools / "vcpkg", "--scripts-root", tools, "--cmake", cmake,
+               "--profile", profile_id, "--overlay-triplets", consumer / TRIPLETS,
+               "--output", identity, "--host-report", report]
+    proc = subprocess.run(command, cwd=consumer, env=env, text=True, capture_output=True, timeout=240)
+    if proc.returncode:
+        # The checkout is private. Keep source code and full diagnostics off the public log.
+        lines = [line[:250] for line in (proc.stderr+proc.stdout).splitlines()
+                 if "ATOMVM_" in line or "Error:" in line]
+        raise ValueError(f"consumer check failed ({proc.returncode}): " + " ".join(lines[:2]))
+    doc = read(identity)
+    host = atomvm_build.host_identity(read(report))
+    require(host == doc["host_system"], "host system projection differs")
+    observed = dict(sdk=profile_id, toolset=doc["cmake_tool"]["version"], crt=host["glibc"],
+                    stdlib="libc++", system_dependencies=host["packages"])
+    patches = [dict(path=p["path"], sha256=p["sha256"]) for p in lock["patches"]["skia"]]
+    require([p["path"] for p in patches] == lock["selections"]["product"], "wrong patch order")
+    recipe_file = root / "recipe.json"
+    write(recipe_file, dict(schema_version=1, recipe_commit=lock["commit"], profile_id=profile_id,
+          host_triplet=profile["host_triplet"], target_triplet=profile["target_triplet"],
+          compiler_sha256=digest(Path(env["CXX"])), tool_scripts_sha256=cache_recipe.tree_digest(tools/"scripts"),
+          environment=observed, system_dependencies={name:"system" for name in host["packages"]},
+          variants={row["variant"]:profile["features"]}, skia_source=dict(lock["skia_source"], patches=patches),
+          lock_sha256=result["lock_sha256"], report_sha256=digest(report), identity_sha256=digest(identity)))
+    product = atomvm_build.Product(recipe_file, identity, host_report=report, archive=snapshot / "skia.tar.gz")
+    recipe = snapshot / "recipe"
+    frozen = cache_recipe.freeze(recipe, tools, row["variant"], observed, compiler=env["CXX"],
+                                 host=toolchains.host_key(), skia_archive=product.archive, product=product)
+    announce(f"Prepared m{lock['skia_source']['milestone']} with {len(patches)} ordered Skia patches")
+    return recipe, tools, frozen, product, env
+
+
+if __name__ == "__main__":
+    root = workspace()
+    metadata = read(ROOT / "manifests/toolchains.json")
+    bundle = read(ROOT / "manifests/atomvm/ci-tools.json")
+    tools = vcpkg_root(root, metadata, bundle)
+    print(f"SKIAFACTORY_VCPKG_ROOT={tools}")

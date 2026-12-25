@@ -3,9 +3,11 @@
 import argparse
 import os
 import shutil
+import tarfile
+from dataclasses import replace
 from pathlib import Path
 
-from scripts import atomvm_sync, cache_build, cache_catalog, cache_recipe, toolchains
+from scripts import atomvm_sync, cache_build, cache_catalog
 
 from .common import ROOT, digest, read, require, summary, workspace, write
 
@@ -41,43 +43,8 @@ def sync(operation, revision="", candidate="", offline=False):
 
 def inputs(row, root):
     result = sync("locked", offline=os.environ.get("SF_OFFLINE") == "1")
-    snapshot = Path(result["snapshot"])
-    lock = read(ROOT / "manifests/atomvm/patches.lock.json")
-    settings = read(ROOT / row["profile"])
-    require(
-        settings["profile"] == row["key"]
-        and settings["variant"] == row["variant"]
-        and settings["lock_sha256"] == result["lock_sha256"],
-        "unexpected cache recipe or lock",
-    )
-    selection = lock["profiles"][row["key"]]
-    require(selection["variant"] == row["variant"], "wrong consumer variant")
-    recipe = root / "recipe"
-    shutil.copytree(snapshot / "recipe", recipe)
-    recipe.chmod(0o700)  # The snapshot is read-only. Only the job-local copy gets recipe.json.
-    patches = [{"path": p["path"], "sha256": p["sha256"]} for p in lock["patches"]["skia"]]
-    require([p["path"] for p in patches] == lock["selections"]["product"], "wrong patch order")
-    spec = dict(
-        settings["recipe"],
-        schema_version=1,
-        recipe_commit=result["commit"],
-        host_triplet=selection["host_triplet"],
-        target_triplet=selection["target_triplet"],
-        skia_source=dict(lock["skia_source"], patches=patches),
-        variants={row["variant"]: selection["features"]},
-    )
-    write(recipe / "recipe.json", spec)
-    tools = Path(os.environ["SKIAFACTORY_VCPKG_ROOT"])
-    identity = cache_recipe.freeze(
-        recipe,
-        tools,
-        row["variant"],
-        read(os.environ["SF_OBSERVED_ENV"]),
-        compiler=os.environ["CXX"],
-        host=toolchains.host_key(),
-        skia_archive=snapshot / "skia.tar.gz",
-    )
-    return recipe, tools, identity
+    from .product import prepare
+    return prepare(row, root, result)
 
 
 def produce(row, batch, root, destination):
@@ -85,8 +52,8 @@ def produce(row, batch, root, destination):
 
     root.mkdir()
     resources(root)
-    recipe, tools, identity = inputs(row, root)
-    installed = cache_build.build(recipe, tools, root / "work", identity)
+    recipe, tools, identity, product, env = inputs(row, root)
+    installed = cache_build.build(recipe, tools, root / "work", identity, product=product, environment=env)
     sealed = cache_build.seal(installed, root / "work/cache", root / "sealed", identity)
     manifest, files = cache_catalog.assemble(
         os.environ["GITHUB_REPOSITORY"],
@@ -101,7 +68,16 @@ def produce(row, batch, root, destination):
         shutil.copyfile(path, destination / name)
     name = "release-manifest.json"
     sha = write(destination / name, manifest)
-    return {"name": name, "tag": manifest["tag"], "sha256": sha, "size": (destination / name).stat().st_size}
+    record = root / "work/build-record.json"
+    shutil.copyfile(record, destination / record.name)
+    bundle = destination / (manifest["tag"] + ".tar.gz")
+    with tarfile.open(bundle, "w:gz", compresslevel=1) as tar:
+        for item in sorted(sealed.rglob("*")):
+            if item.is_file():
+                tar.add(item, arcname=item.relative_to(sealed).as_posix())
+        tar.add(destination / name, arcname=name)
+    return {"name": name, "tag": manifest["tag"], "sha256": sha, "size": (destination / name).stat().st_size,
+            "download": bundle.name, "download_sha256": digest(bundle), "record_sha256": digest(record)}
 
 
 def check(directory, row):
@@ -126,8 +102,10 @@ def check(directory, row):
 
 def restore(row, root, directory):
     manifest, _ = check(directory, row)
+    require(digest(directory/"build-record.json") == read(directory/"receipt.json")["record_sha256"],
+            "cache build evidence mismatch")
     variant = manifest["variants"][row["variant"]]
-    recipe, tools, identity = inputs(row, root)
+    recipe, tools, identity, product, env = inputs(row, root)
     require(
         variant["input_digest"] == identity["input_digest"] and variant["features"] == identity["features"],
         "cache input mismatch",
@@ -137,7 +115,7 @@ def restore(row, root, directory):
         path = cache / name
         path.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(directory / (abi + ".zip"), path)
-    installed = cache_build.build(recipe, tools, root / "restore", identity, restore_cache=cache)
+    installed = cache_build.build(recipe, tools, root / "restore", identity, restore_cache=cache, environment=env, product=replace(product, previous=directory / "build-record.json"))
     audited = cache_build.seal(installed, cache, root / "audit", identity)
     for name, item in (("cache-manifest.json", "cache_manifest"), ("dependency-sbom.json", "sbom")):
         require(digest(audited / name) == variant[item]["sha256"], f"restored {name} differs")

@@ -46,18 +46,19 @@ def _verified_spec(identity):
     return spec
 
 
-def _check_recipe_inputs(recipe_root, spec, env):
+def _check_recipe_inputs(recipe_root, spec, env, product=None):
     from scripts.cache_recipe import _overlays, _read
 
     for file, key in (("vcpkg.json", "manifest"), ("vcpkg-configuration.json", "vcpkg_configuration")):
         if _read(recipe_root / file) != spec[key]:
             raise ValueError(f"{file} differs from the selected recipe identity")
     overlays, _ = _overlays(recipe_root, spec["vcpkg_configuration"],
-                            (spec["target_triplet"], spec["host_triplet"]))
+                            (spec["target_triplet"], spec["host_triplet"]),
+                            triplet_dir=product.triplet_dir if product else None)
     if overlays != spec["overlay_sha256"]:
         raise ValueError("overlay files differ from the selected recipe identity")
     if "recipe_commit" in spec:
-        if _read(recipe_root / "recipe.json")["recipe_commit"] != spec["recipe_commit"]:
+        if _read(product.recipe if product else recipe_root / "recipe.json")["recipe_commit"] != spec["recipe_commit"]:
             raise ValueError("recipe commit differs from the selected identity")
     if "compiler_sha256" in spec:
         compiler = shutil.which(env.get("CXX", ""), path=env.get("PATH", ""))
@@ -70,7 +71,8 @@ def _check_recipe_inputs(recipe_root, spec, env):
         raise ValueError(f"verified recipe host {spec['host']} does not match actual {host}")
 
 
-def build(recipe_root, tool_root, workspace, identity, *, restore_cache=None, reusable_cache=None, environment=None):
+def build(recipe_root, tool_root, workspace, identity, *, restore_cache=None, reusable_cache=None,
+          environment=None, product=None):
     """Run the selected recipe with an isolated vcpkg instance and workspace.
 
     The supplied environment carries the caller's selected compiler and SDK.
@@ -94,7 +96,13 @@ def build(recipe_root, tool_root, workspace, identity, *, restore_cache=None, re
     source_env = os.environ if environment is None else environment
     env = {key: value for key, value in source_env.items() if key in _ENV_FIELDS}
     spec = _verified_spec(identity)
-    _check_recipe_inputs(recipe_root, spec, env)
+    if ("product" in spec) != (product is not None):
+        raise ValueError("product build requires its frozen inputs")
+    if product:
+        if reusable_cache is not None:
+            raise ValueError("product ZIP reuse requires a verified restore record")
+        env.update(product.environment(recipe_root, identity, source_env, restore_cache))
+    _check_recipe_inputs(recipe_root, spec, env, product)
     workspace.mkdir(parents=True, exist_ok=False)
     local_tools = workspace / "tool"
     local_tools.mkdir()
@@ -123,6 +131,9 @@ def build(recipe_root, tool_root, workspace, identity, *, restore_cache=None, re
                f"--downloads-root={workspace / 'downloads'}",
                "--x-no-default-features"]
     command += [f"--x-feature={feature}" for feature in identity["features"]]
+    if product:
+        command.append(f"--overlay-triplets={recipe_root / product.triplet_dir}")
+        product.prepare_downloads(workspace, restore_cache)
     cache = restore_cache if restore_cache is not None else workspace / "cache"
     if restore_cache is None:
         cache.mkdir()
@@ -141,6 +152,8 @@ def build(recipe_root, tool_root, workspace, identity, *, restore_cache=None, re
                TMPDIR=str(workspace / "temp"), TEMP=str(workspace / "temp"),
                TMP=str(workspace / "temp"), VCPKG_MAX_CONCURRENCY="2",
                VCPKG_DISABLE_METRICS="1")
+    if product:
+        return product.install(command, env, recipe_root, workspace, identity, restore_cache)
     result = subprocess.run(command, cwd=recipe_root, env=env, capture_output=True,
                             text=True, encoding="utf-8", errors="replace", timeout=1800)
     if result.returncode:
