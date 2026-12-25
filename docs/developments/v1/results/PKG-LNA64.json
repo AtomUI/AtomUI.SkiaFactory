@@ -1,0 +1,22 @@
+{
+  "plan": "PKG-LNA64@2",
+  "target": "0fa8f4ef879251b1588caf7ddfca2c16b90ea0fb23701cd4915e51aa4022fc7a",
+  "checks": {
+    "PKG-LNA64.1": {
+      "status": "通过",
+      "observed": "原生 ARM64 节点完成 1925 个构建步骤。云端重取发布附件后，归档、构建器、冻结输入、实际参数、公开配置、许可及 27 个 AArch64 静态库一致。"
+    },
+    "PKG-LNA64.2": {
+      "status": "通过",
+      "observed": "在另一台原生 AArch64 托管节点移动解包目录后，按匹配工具链导入归档并运行 CPU 样例，读回蓝色背景与绿色前景。"
+    },
+    "PKG-LNA64.3": {
+      "status": "通过",
+      "observed": "组包器逐库检查 ELF 类型。真实 x86-64 静态库按 ARM64 目标检查时被拒绝，混合架构夹具定位到错误依赖库。"
+    },
+    "PKG-LNA64.4": {
+      "status": "未运行",
+      "reason": "未获得 ARM64 硬件 Vulkan 提交和像素回读，CPU 结果不替代 GPU。"
+    }
+  }
+}

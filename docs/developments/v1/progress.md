@@ -16,7 +16,7 @@
 | [BLD-05](tasks/BLD-05.md) | Apple 多切片组装器 | M1 | Apple 构建维护者 | 待复核 | Codex | sha256:90bd420d9c821ffc0c1d936a2c75bd781c03c18075b437f6871744985d7a4649 | — | — |
 | [BLD-06](tasks/BLD-06.md) | 浏览器工具链隔离与探针 | M1 | Web 构建维护者 | 完成 | Codex-Web | sha256:09b2e5a8c73d7a88b74f184bd3f51178085402064668646667747e75d2326071 | Codex-Review | — |
 | [PKG-LNX64](tasks/PKG-LNX64.md) | Linux x64 开发包 | M2 | Linux 平台维护者 | 阻塞 | — | — | — | m160 已做模块探针，glibc 2.34 为候选下限。待确定首版源码、最低系统与功能配方，并在匹配的目标环境验证最终包。 |
-| [PKG-LNA64](tasks/PKG-LNA64.md) | Linux ARM64 开发包 | M2 | Linux 平台维护者 | 待开始 | — | — | — | — |
+| [PKG-LNA64](tasks/PKG-LNA64.md) | Linux ARM64 开发包 | M2 | Linux 平台维护者 | 阻塞 | Codex | 0fa8f4ef879251b1588caf7ddfca2c16b90ea0fb23701cd4915e51aa4022fc7a | — | 托管 ARM64 节点已出包并通过 CPU 消费。签收还需可用的 ARM64 硬件 Vulkan 节点提交并读回同一归档。 |
 | [PKG-WNX64](tasks/PKG-WNX64.md) | Windows x64 开发包 | M2 | Windows 平台维护者 | 待开始 | — | — | — | — |
 | [PKG-WNA64](tasks/PKG-WNA64.md) | Windows ARM64 开发包 | M2 | Windows 平台维护者 | 待开始 | — | — | — | — |
 | [PKG-MCA64](tasks/PKG-MCA64.md) | macOS ARM64 开发包 | M2 | macOS 平台维护者 | 待开始 | — | — | — | — |
@@ -41,11 +41,11 @@
 | [PAT-03](tasks/PAT-03.md) | 交接两套缓存元数据并演练回退 | M4 | 缓存维护者 | 待复核 | Codex | sha256:6b145afbbe994b61221b2a8632d1245c321f7080a8f3adf3b00a46d8dd42c6c2 | — | — |
 | [PAT-04](tasks/PAT-04.md) | 接入 Skia 消费方的补丁行为验证 | M4 | 验证维护者 | 待复核 | Codex | sha256:05a64ae00deb24d3c84852eec7823b6bbfa49b72f9170c9b84942af5d97f5e71 | — | — |
 | [PAT-05](tasks/PAT-05.md) | 核验补丁变更与 Skia 升级依据 | M4 | 依赖维护者 | 待复核 | Codex | sha256:d6005c6d42e6feb3e3296cf8b1f11c22c4ed419d8dccfb59afafc1c2071d02d1 | — | — |
-| [VC-LNX64](tasks/VC-LNX64.md) | Linux x64 缓存签收 | M4 | Linux 缓存维护者 | 阻塞 | — | — | — | 待 Skia 消费方指定可取回的普通版生产配方提交、批准锁及实际库存，并确认交接接口。取得后在 Linux x64 从空树核验 Debug、Release 与 Vulkan 补丁行为。 |
-| [VC-TSAN](tasks/VC-TSAN.md) | Linux x64 TSan 缓存签收 | M4 | Linux 缓存维护者 | 阻塞 | — | — | — | 待 Skia 消费方指定可取回的 TSan 生产配方提交、对应锁和插桩范围，并确认交接接口。取得后独立核验两个配置、TSan 运行库及 Vulkan 补丁行为。 |
-| [VC-WNX64](tasks/VC-WNX64.md) | Windows x64 缓存签收 | M4 | Windows 缓存维护者 | 待开始 | — | — | — | — |
-| [VC-MCA64](tasks/VC-MCA64.md) | macOS ARM64 缓存签收 | M4 | macOS 缓存维护者 | 待开始 | — | — | — | — |
-| [VC-MCX64](tasks/VC-MCX64.md) | macOS x64 缓存签收 | M4 | macOS 缓存维护者 | 待开始 | — | — | — | — |
+| [VC-LNX64](tasks/VC-LNX64.md) | Linux x64 缓存签收 | M4 | Linux 缓存维护者 | 进行中 | Codex | — | — | — |
+| [VC-TSAN](tasks/VC-TSAN.md) | Linux x64 TSan 缓存签收 | M4 | Linux 缓存维护者 | 进行中 | Codex | — | — | — |
+| [VC-WNX64](tasks/VC-WNX64.md) | Windows x64 缓存签收 | M4 | Windows 缓存维护者 | 阻塞 | Codex | — | — | 消费方锁定 Visual Studio 18.9.3、MSVC 14.51.36231，云端提供 18.13.0、14.52.37025。需匹配的 Windows 节点和 SDK，再按锁构建。 |
+| [VC-MCA64](tasks/VC-MCA64.md) | macOS ARM64 缓存签收 | M4 | macOS 缓存维护者 | 进行中 | Codex | — | — | — |
+| [VC-MCX64](tasks/VC-MCX64.md) | macOS x64 缓存签收 | M4 | macOS 缓存维护者 | 阻塞 | Codex | — | — | Intel 托管节点没有合格的 LLVM 23.1.5。需供应受审的 macOS x64 工具与 Xcode 26.6、SDK 26.5。 |
 | [REL-04](tasks/REL-04.md) | 组装并验收完整平台发行候选 | M5 | 发行维护者 | 待开始 | — | — | — | — |
 
 [补丁维护](plan.md#21-补丁接入顺序)归入 M4。PAT 跟踪共享工具，VC 跟踪各配置的实际验收。[按补丁和后端查验收点](deliverables.md#21-skia-消费方的产品缓存验收)。
