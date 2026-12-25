@@ -80,7 +80,8 @@ def validate(receipt, target, results):
     if receipt["kind"] == "platform":
         check_platform(receipt, target, results)
     else:
-        check_cache(receipt, results)
+        from scripts.atomvm_verify import check
+        check(receipt, results)
 
 
 def linux(archive, sdk, target, root):
@@ -165,7 +166,11 @@ def run(row, target, ref, kind):
             [probe, kind, target, location, directory / "receipt.json"], cwd=root, text=True, timeout=5400
         )
         results = contracts.decode(raw)["results"]
-    validate(receipt, target, results)
+    if kind == "cache":
+        from scripts.atomvm_verify import check
+        check(receipt, results, location)
+    else:
+        validate(receipt, target, results)
     write(
         root / "verification/verification.json",
         {"kind": kind, "key": target, "producer": commit(), "package": ref, "results": results},

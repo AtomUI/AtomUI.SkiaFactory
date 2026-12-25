@@ -1,0 +1,23 @@
+name: Read approved consumer source
+description: Fetch the exact private commit into a disposable directory, without persisting credentials
+inputs:
+  token:
+    description: Read-only access for the consumer repository
+    required: true
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.token }}
+      run: |
+        set -euo pipefail
+        test -n "$GH_TOKEN" || { echo "::error::Missing GitHub Actions access to the private consumer repository"; exit 1; }
+        sha=$(python -c 'import json; print(json.load(open("manifests/atomvm/source.json"))["commit"])')
+        dir="$SF_WORK/consumer"
+        git init -q "$dir"
+        git -C "$dir" remote add origin https://github.com/AtomUI/AtomVMCPP.git
+        git -C "$dir" -c credential.helper= -c 'credential.helper=!gh auth git-credential' fetch --quiet --no-tags --depth=1 origin "$sha"
+        git -C "$dir" checkout -q --detach "$sha"
+        echo "SF_MIRROR=$dir" >> "$GITHUB_ENV"
+        echo "SF_PATCH_CACHE=$SF_WORK/patch-cache" >> "$GITHUB_ENV"

@@ -68,7 +68,10 @@ def produce(row, batch, root, destination):
         shutil.copyfile(path, destination / name)
     name = "release-manifest.json"
     sha = write(destination / name, manifest)
+    from scripts.atomvm_verify import bindings
+
     record = root / "work/build-record.json"
+    observed = bindings(installed, read(record))
     shutil.copyfile(record, destination / record.name)
     bundle = destination / (manifest["tag"] + ".tar.gz")
     with tarfile.open(bundle, "w:gz", compresslevel=1) as tar:
@@ -77,7 +80,7 @@ def produce(row, batch, root, destination):
                 tar.add(item, arcname=item.relative_to(sealed).as_posix())
         tar.add(destination / name, arcname=name)
     return {"name": name, "tag": manifest["tag"], "sha256": sha, "size": (destination / name).stat().st_size,
-            "download": bundle.name, "download_sha256": digest(bundle), "record_sha256": digest(record)}
+            "recipe_commit": manifest["recipe_commit"], **observed, "download": bundle.name, "download_sha256": digest(bundle), "record_sha256": digest(record)}
 
 
 def check(directory, row):
