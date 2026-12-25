@@ -14,6 +14,29 @@ from scripts.targets import load_platforms, validate_targets
 from .common import ROOT, digest, fingerprint, read, require, write
 
 
+def load_profile(row):
+    profile = read(ROOT / row["profile"])
+    if "shared_profile" not in profile:
+        return profile
+    require(profile["shared_profile"] == "linux-x64" and row["key"] == "linux-arm64",
+            "invalid shared platform recipe")
+    common = read(ROOT / "profiles/linux-x64.json")
+    common["settings"]["instruction_set"] = profile.pop("instruction_set")
+    common["usage"]["requires"][0] = profile.pop("requirement")
+    common["usage"]["defines"].remove("SK_ENABLE_AVX512_OPTS")
+    return {**common, **profile}
+
+
+def check_linux_objects(library, arch):
+    expected = {"arm64": "AArch64", "x64": "Advanced Micro Devices X86-64"}[arch]
+    data = subprocess.check_output(["readelf", "--file-header", "--wide", library],
+                                   text=True, env={"PATH":os.environ["PATH"], "LC_ALL":"C"})
+    machines = re.findall(r"^\s*Machine:\s*(.+)$", data, re.MULTILINE)
+    classes = re.findall(r"^\s*Class:\s*(.+)$", data, re.MULTILINE)
+    require(machines and set(machines) == {expected} and len(classes) == len(machines)
+            and set(classes) == {"ELF64"}, f"{library.name}: expected ELF64 {expected}, saw {set(machines)}")
+
+
 def slices(profile):
     return [{**profile, **item} for item in profile.get("slices", [{}])]
 
@@ -25,7 +48,7 @@ def validate_profile(row, profile):
     for field in ("commit", "milestone", "archive_sha256", "archive_url", "patches"):
         require(profile["skia"][field] == source[field], f"Skia {field} mismatch")
     require(profile["samples"] and profile["headers"]["directories"], "missing samples or headers")
-    samples = ROOT / "tests/consumer" / Path(row["profile"]).stem
+    samples = ROOT / "tests/consumer" / profile.get("shared_profile", Path(row["profile"]).stem)
     build.check_sources(samples, profile["samples"])
     require(profile.get("run_note") or row["key"].startswith("linux-"), "missing sample instructions")
     validate_targets(load_platforms()[row["key"]], [p["target"] for p in slices(profile)])
@@ -185,6 +208,9 @@ def compile_slices(row, profile, batch, root):
             wasm.plan(profile_sdk, sdk, folder / "preflight")
             require(tools["cc"]["version"] == profile_sdk.version, "wrong Emscripten compiler")
         record = build.build(item, source, folder / "build", tools, jobs=jobs, compile_timeout=18000)
+        if record["target"]["os"] == "linux":
+            for library in item["libraries"]:
+                check_linux_objects(folder / "build" / library, record["target"]["arch"])
         record["target"].update(
             triple=item["triple"],
             minimum=item["minimum"],
@@ -269,7 +295,7 @@ def inventory(source, profile, root, info, add):
                 "license": "licenses/vulkan-headers/LICENSE",
             }
         )
-    samples = ROOT / "tests/consumer" / info["target_name"]
+    samples = ROOT / "tests/consumer" / profile.get("shared_profile", info["target_name"])
     build.check_sources(samples, profile["samples"])
     for name in profile["samples"]:
         dest = "vulkan/vulkan.cpp" if name == "vulkan.cpp" else name
@@ -343,7 +369,7 @@ def make_spec(profile, batch, root, source, records):
 
 
 def produce(row, batch, root, destination):
-    profile = read(ROOT / row["profile"])
+    profile = load_profile(row)
     validate_profile(row, profile)
     root.mkdir()
     source, records = compile_slices(row, profile, batch, root)

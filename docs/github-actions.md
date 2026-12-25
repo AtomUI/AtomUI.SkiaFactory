@@ -210,6 +210,7 @@ skia-package-win-x64-<run_id>-<attempt>/
 | 用途 | 节点或环境 | 所需输入 |
 | --- | --- | --- |
 | 检查、计划、索引、候选与渠道操作 | `ubuntu-latest` | 从工具链清单读取 Python 系列，按 [依赖表](../schemas/requirements.txt) 安装 JSON Schema 校验器 |
+| Linux ARM64 平台包 | `ubuntu-24.04-arm` | 使用 AArch64 宿主工具，依据冻结的 Ubuntu 索引读取 arm64 sysroot，逐库核对 ELF 机器类型 |
 | Linux x64 平台包、普通与 TSan 缓存 | `ubuntu-24.04` | 从公开来源按摘要取回 Skia、GN、依赖与 sysroot。受审配方和随包样例必须进入同一工厂提交 |
 | macOS 与 Windows 产品缓存 | `macos-26`、`macos-26-intel`、`windows-2025-vs2026` | 逐配置核对宿主、编译器、Xcode 或 Visual Studio 与 SDK 的受审版本。镜像标签仅负责调度 |
 | 其他平台包 | `skia-build-linux`、`skia-build-windows`、`skia-build-macos` | 选择与配方宿主一致的节点。`SF_SDK_ROOT/<目标 ID>` 存放对应 SDK，`SF_ASSET_CACHE` 可指向仓库外按 SHA-256 保存的资源缓存 |

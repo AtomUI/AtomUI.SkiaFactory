@@ -1,0 +1,83 @@
+{
+  "rid": "linux-arm64",
+  "host": "linux-arm64",
+  "target": "linux-arm64",
+  "shared_profile": "linux-x64",
+  "gn_tool": {
+    "revision": "b2afae122eeb6ce09c52d63f67dc53fc517dbdc8",
+    "url": "https://chrome-infra-packages.appspot.com/dl/gn/gn/linux-arm64/+/git_revision:b2afae122eeb6ce09c52d63f67dc53fc517dbdc8",
+    "archive_sha256": "376e1358ded109d955b8eb55ba2a7dec0e95ab1f8dfe0e18011e06eed78a011f",
+    "executable_sha256": "7a7931ee5d782b3e68f4388bc097eef7b51aed6320cdea23c2ca6b807d76854c",
+    "version": "2175"
+  },
+  "sysroot": {
+    "distribution": "Ubuntu 21.10",
+    "architecture": "arm64",
+    "glibc": "2.34",
+    "packages": {
+      "libatomic1": {
+        "url": "https://old-releases.ubuntu.com/ubuntu/pool/main/g/gcc-11/libatomic1_11.2.0-7ubuntu2_arm64.deb",
+        "version": "11.2.0-7ubuntu2",
+        "sha256": "04689aa56d5ef714e42db37cc7d16b5df88a3be18c6941e8af11987fd6d6dce5"
+      },
+      "libc6": {
+        "url": "https://old-releases.ubuntu.com/ubuntu/pool/main/g/glibc/libc6_2.34-0ubuntu3_arm64.deb",
+        "version": "2.34-0ubuntu3",
+        "sha256": "dff0d86afaa4e5e0db9cfffe0ea9d38449df70a5d7ea7d4dcf2b8e217e43aad5"
+      },
+      "libc6-dev": {
+        "url": "https://old-releases.ubuntu.com/ubuntu/pool/main/g/glibc/libc6-dev_2.34-0ubuntu3_arm64.deb",
+        "version": "2.34-0ubuntu3",
+        "sha256": "8a23302fe3efd1aeb044d55fa1d3954c80c84d999a80e1ef26eff5d882e57991"
+      },
+      "libgcc-11-dev": {
+        "url": "https://old-releases.ubuntu.com/ubuntu/pool/main/g/gcc-11/libgcc-11-dev_11.2.0-7ubuntu2_arm64.deb",
+        "version": "11.2.0-7ubuntu2",
+        "sha256": "e017e63c451b1385fac5cf60af084576deb65070651832a07d6ff4c9bbe10496"
+      },
+      "libgcc-s1": {
+        "url": "https://old-releases.ubuntu.com/ubuntu/pool/main/g/gcc-11/libgcc-s1_11.2.0-7ubuntu2_arm64.deb",
+        "version": "11.2.0-7ubuntu2",
+        "sha256": "c9b23b625ffe3fc51b0a043e7d279281b0d047dcd5c20a7893e4b5ccfbd557b8"
+      },
+      "libvulkan-dev": {
+        "url": "https://old-releases.ubuntu.com/ubuntu/pool/main/v/vulkan-loader/libvulkan-dev_1.2.162.0-1build1_arm64.deb",
+        "version": "1.2.162.0-1build1",
+        "sha256": "6740078ae6fbeb5c13996010b8e08671f8c1ceba858e3218ebbdcaa394875565"
+      },
+      "libvulkan1": {
+        "url": "https://old-releases.ubuntu.com/ubuntu/pool/main/v/vulkan-loader/libvulkan1_1.2.162.0-1build1_arm64.deb",
+        "version": "1.2.162.0-1build1",
+        "sha256": "d42a7aabe9438572df0f722ef54b2ce38dfb7d4041eafa0ae566e99be76aec36"
+      },
+      "linux-libc-dev": {
+        "url": "https://old-releases.ubuntu.com/ubuntu/pool/main/l/linux/linux-libc-dev_5.13.0-19.19_arm64.deb",
+        "version": "5.13.0-19.19",
+        "sha256": "23ebfc4f6196ff61c2ac069f3b57ca9deb3a334822b66d992026367c60464c53"
+      }
+    },
+    "relative_links": {},
+    "packages_index_sha256": "0e16e72c0c5b1c58ca9d737495790e703a1328a4e9215f9cb75dc2000f5eb336",
+    "inrelease_sha256": "957d7e2dd6355b44866941cad31211f12defc31aeb3a1eba5113e21498d8bdc7",
+    "suite": "impish"
+  },
+  "target_args": {
+    "target_os": "linux",
+    "target_cpu": "arm64",
+    "extra_cflags": [
+      "--sysroot=$SDK",
+      "-march=armv8-a",
+      "-fPIC"
+    ],
+    "extra_cflags_cc": [
+      "-stdlib=libc++"
+    ],
+    "extra_ldflags": [
+      "--sysroot=$SDK",
+      "-stdlib=libc++",
+      "-fuse-ld=lld"
+    ]
+  },
+  "instruction_set": "ARMv8-A",
+  "requirement": "Linux aarch64 with glibc 2.34 or newer"
+}

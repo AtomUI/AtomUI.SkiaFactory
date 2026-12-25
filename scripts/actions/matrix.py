@@ -85,12 +85,12 @@ def issues(row, kind):
     missing = [path for path in paths if not (ROOT / path).exists()]
     if profile.is_file():
         try:
-            spec = read(profile)
             if kind == "platform":
-                from .platform import validate_profile
+                from .platform import load_profile, validate_profile
 
-                validate_profile(row, spec)
+                validate_profile(row, load_profile(row))
             else:
+                spec = read(profile)
                 require(
                     spec["variant"] == row["variant"]
                     and spec["profile"] == row["key"]
@@ -153,6 +153,8 @@ def plan(kind, target, mode, rev, reuse=""):
         runner = f"skia-build-{row['host']}"
         if row["key"] in ("linux-x64", "linux-x64-tsan"):
             runner = "ubuntu-24.04"
+        elif row["key"] == "linux-arm64":
+            runner = "ubuntu-24.04-arm"
         elif kind == "cache":
             runner = {"macos-arm64":"macos-26", "macos-x64":"macos-26-intel",
                       "windows-x64":"windows-2025-vs2026"}[row["key"]]

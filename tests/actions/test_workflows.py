@@ -73,3 +73,18 @@ class MatrixTests(unittest.TestCase):
         for value in ("0", "-2", "01", "2.0", " 1", "foo"):
             with self.assertRaises(ValueError):
                 matrix.revision(value)
+
+    def test_linux_machine_type_and_shared_inputs(self):
+        from scripts.actions.platform import check_linux_objects, load_profile
+        from unittest.mock import patch
+        row, = matrix.select("linux-arm64")
+        profile=load_profile(row)
+        self.assertEqual(profile["sysroot"]["architecture"],"arm64")
+        self.assertEqual(profile["target_args"]["target_cpu"],"arm64")
+        self.assertNotIn("SK_ENABLE_AVX512_OPTS",profile["usage"]["defines"])
+        valid="  Class: ELF64\n  Machine: AArch64\n"
+        with patch("subprocess.check_output",return_value=valid):
+            check_linux_objects(Path("libskia.a"),"arm64")
+        with patch("subprocess.check_output",return_value=valid+"  Class: ELF64\n  Machine: Advanced Micro Devices X86-64\n"):
+            with self.assertRaisesRegex(ValueError,"libicu.a"):
+                check_linux_objects(Path("libicu.a"),"arm64")
