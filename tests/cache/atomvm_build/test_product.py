@@ -162,3 +162,55 @@ set(VCPKG_HASH_ADDITIONAL_FILES "$ENV{ATOMVM_DEPENDENCY_IDENTITY}")
         self.assertFalse((self.project/"recipe.json").exists())
         print("PAT-02: isolated root, 2 applied patches, interrupted second patch, clean retry,"
               " two distinct Skia ABIs and binary-only recovery")
+
+    def test_02_platform_projection_and_unexpected_inputs(self):
+        normal = self.freeze()
+        missing = replace(self.binding, host_report=None)
+        with self.assertRaisesRegex(ValueError, "host report"):
+            missing.environment(self.project, normal, self.env, None)
+        projected = self.binding.environment(self.project,normal,self.env,None)
+        self.assertEqual({k for k in projected if k.startswith("ATOMVM_")},
+                         {"ATOMVM_DEPENDENCY_IDENTITY","ATOMVM_HOST_SYSTEM_REPORT"})
+        doc = read(self.binding.identity)
+        lock = read(self.binding.recipe)
+        for platform in ("windows-x64-msvc", "macos-x64-clang"):
+            doc["profile_id"] = lock["profile_id"] = platform
+            doc["host_system"] = None
+            for name in ("windows-msvc.cmake","windows-msvc-pins.cmake"):
+                file=self.chainload.with_name(name)
+                file.write_text("# pinned")
+                doc["inputs"][file.relative_to(self.project).as_posix()] = digest(file)
+            doc["input_digest"] = product.consumer_digest(doc)
+            lock["identity_sha256"] = write(self.binding.identity,doc)
+            write(self.binding.recipe,lock)
+            self.binding=replace(self.binding,clang_cl_root=self.cc.resolve().parent.parent)
+            frozen=self.freeze()
+            values=self.binding.environment(self.project,frozen,self.env,None)
+            self.assertNotIn("ATOMVM_HOST_SYSTEM_REPORT",values)
+            self.assertNotIn("ATOMVM_UNRELATED",values)
+            if platform.startswith("windows"):
+                self.assertEqual(values["ATOMVM_CLANG_CL_ROOT"],str(self.cc.resolve().parent.parent))
+                with self.assertRaisesRegex(ValueError,"clang-cl"):
+                    replace(self.binding,clang_cl_root=self.root).environment(self.project,frozen,self.env,None)
+            else:
+                self.assertNotIn("ATOMVM_CLANG_CL_ROOT",values)
+
+    def test_04_reject_reversal_skip_duplicate_and_patched_source(self):
+        frozen=self.freeze()
+        patches=read(self.binding.recipe)["skia_source"]["patches"]
+        triplet=self.triplet.stem
+        folder=self.root/"buildtrees/skia"
+        folder.mkdir(parents=True)
+        log="-- Extracting source fresh.tar.gz\n-- Applying patch patches/1.patch\n-- Applying patch patches/2.patch\n"
+        for n in (0,1):
+            file=folder/f"patch-{triplet}-{n}-err.log"
+            file.write_text("Applied patch value.h cleanly.\n")
+        for bad in (log+log,log.splitlines()[1],log.replace("1.patch","2.patch")):
+            with self.assertRaises(ValueError):
+                product.collect_patches(self.root,triplet,patches,bad,0)
+        file.write_text("Reversed patch value.h\nApplied patch value.h cleanly.\n")
+        with self.assertRaisesRegex(ValueError,"patch 2"):
+            product.collect_patches(self.root,triplet,patches,log,0)
+        self.source.write_bytes(self.source.read_bytes()+b"changed")
+        with self.assertRaisesRegex(ValueError,"changed Skia archive"):
+            self.build("preapplied",frozen)

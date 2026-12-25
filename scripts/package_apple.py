@@ -80,7 +80,7 @@ def frameworks(root, items, records, prefix, add, *, headers=None):
         check_plist(doc, expected)
         for lib in doc["AvailableLibraries"]:
             binary = bundle / lib["LibraryIdentifier"] / lib["LibraryPath"]
-            require(binary.resolve().is_relative_to(bundle) and binary.is_file(), "missing XCFramework library")
+            require(binary.resolve().is_relative_to(bundle.resolve(strict=True)) and binary.is_file() and not binary.is_symlink(), "missing XCFramework library")
             archs = subprocess.check_output(["xcrun", "lipo", "-archs", binary], text=True).split()
             require(sorted(archs) == sorted(lib["SupportedArchitectures"]), "XCFramework binary mismatch")
         for path in bundle.rglob("*"):
