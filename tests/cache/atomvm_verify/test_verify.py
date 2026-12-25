@@ -14,10 +14,11 @@ class BehaviorTests(unittest.TestCase):
         self.addCleanup(temp.cleanup)
         self.tree = Path(temp.name)
         root = self.tree / "triplet"
-        for name in ("lib/libskia.a", "debug/lib/libskia.a", "include/core/SkCanvas.h"):
+        for name in ("lib/libskia.a", "debug/lib/libskia.a", "include/skia/include/core/SkCanvas.h",
+                     "include/skia/core/SkCanvas.h"):
             file = root / name
             file.parent.mkdir(parents=True, exist_ok=True)
-            file.write_text(name)
+            file.write_text(file.name if file.suffix == ".h" else name)
         self.receipt = dict(sha256=fingerprint("manifest"),recipe_commit="1"*40,
                             **probes.bindings(self.tree,{"packages":{"skia:triplet":{"abi":fingerprint("ABI")}}}))
         pixels = {"background":0xff0000ff, "foreground":0xff00ff00}
@@ -49,6 +50,13 @@ class BehaviorTests(unittest.TestCase):
         return [dict(case,**self.values,arch=key.split("-")[1],actual_backend=case["backend"],
                      observations=copy.deepcopy(self.observations[case["patch"]]),
                      **self.receipt["bindings"][case["configuration"]]) for case in probes.cases(key)]
+
+    def test_consumer_header_and_compatibility_copy_must_agree(self):
+        binding = self.receipt["bindings"]["Release"]["header"]
+        self.assertEqual(binding["path"], "triplet/include/skia/include/core/SkCanvas.h")
+        (self.tree / "triplet/include/skia/core/SkCanvas.h").write_text("different")
+        with self.assertRaisesRegex(ValueError, "conflicting SkCanvas"):
+            probes.bindings(self.tree, {"packages":{"skia:triplet":{"abi":fingerprint("ABI")}}})
 
     def test_all_72_configured_cases(self):
         for key,total in {"linux-x64":16,"linux-x64-tsan":16,"windows-x64":20,

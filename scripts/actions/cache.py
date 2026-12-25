@@ -54,6 +54,9 @@ def produce(row, batch, root, destination):
     resources(root)
     recipe, tools, identity, product, env = inputs(row, root)
     installed = cache_build.build(recipe, tools, root / "work", identity, product=product, environment=env)
+    record = root / "work/build-record.json"
+    facts = read(record)
+    summary(f"vcpkg built {len(facts['packages'])} packages and applied {len(facts['patches'])} Skia patches")
     sealed = cache_build.seal(installed, root / "work/cache", root / "sealed", identity)
     manifest, files = cache_catalog.assemble(
         os.environ["GITHUB_REPOSITORY"],
@@ -70,8 +73,7 @@ def produce(row, batch, root, destination):
     sha = write(destination / name, manifest)
     from scripts.atomvm_verify import bindings
 
-    record = root / "work/build-record.json"
-    observed = bindings(installed, read(record))
+    observed = bindings(installed, facts)
     shutil.copyfile(record, destination / record.name)
     bundle = destination / (manifest["tag"] + ".tar.gz")
     with tarfile.open(bundle, "w:gz", compresslevel=1) as tar:

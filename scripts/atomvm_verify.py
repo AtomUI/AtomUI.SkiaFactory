@@ -137,13 +137,21 @@ def bindings(installed, record):
     skia, = [(k,v) for k,v in record["packages"].items() if k.startswith("skia:")]
     key, entry = skia
     prefix = installed / key.partition(":")[2]
-    header, = (prefix / "include").rglob("SkCanvas.h")
+    # The overlay exports both include/core/... and core/... below include/skia.
+    # The product includes <include/core/SkCanvas.h> via unofficial::skia::skia.
+    header = prefix / "include/skia/include/core/SkCanvas.h"
+    alias = prefix / "include/skia/core/SkCanvas.h"
+    require(header.is_file() and not header.is_symlink(), "missing product SkCanvas.h")
+    if alias.exists():
+        require(not alias.is_symlink() and digest(header) == digest(alias), "conflicting SkCanvas.h alias")
     def bind(file):
         require(file.resolve().is_relative_to(installed.resolve()),"foreign installation")
         return {"path":file.relative_to(installed).as_posix(),"sha256":digest(file)}
     pairs = {}
     for config in CONFIGS:
         libdir = (prefix / "debug" if config == "Debug" else prefix) / "lib"
-        lib, = [p for p in libdir.iterdir() if p.name in ("skia.lib", "libskia.a", "skia.a", "libskia.lib")]
+        libs = [p for p in libdir.iterdir() if p.name in ("skia.lib", "libskia.a", "skia.a", "libskia.lib")]
+        require(len(libs) == 1, f"{config}: expected one Skia library, saw {len(libs)}")
+        lib = libs[0]
         pairs[config] = {"header":bind(header), "library":bind(lib)}
     return {"skia_abi":entry["abi"], "bindings":pairs}
