@@ -13,7 +13,7 @@
 | [BLD-02](tasks/BLD-02.md) | 统一目标构建入口 | M1 | 构建维护者 | 完成 | Codex-Build | sha256:06234417f2b6f8e03d8b9644b8e9fdab147825913c84191968e9e3dd49087c7f | Codex-Review | — |
 | [BLD-03](tasks/BLD-03.md) | 平台归档组装与许可检查 | M1 | 组包维护者 | 完成 | Codex-Package | sha256:c27a1f55752e5766f9330cfae68a40e66c5ce2b56d1a44aed57bc2be8c767169 | Codex-Review | — |
 | [BLD-04](tasks/BLD-04.md) | 包外消费与像素验证器 | M1 | 验证维护者 | 完成 | Codex-Consumer | sha256:d86ff328fe509d8d7b1b6a135585591d3f2edf51b5124da5fd04b5b3888df734 | Codex-Review | — |
-| [BLD-05](tasks/BLD-05.md) | Apple 多切片组装器 | M1 | Apple 构建维护者 | 阻塞 | — | — | — | 当前为 Linux x64，无法执行 Xcode 和 lipo。需匹配的 Mac 构建机及 Apple SDK 核验多切片组装。 |
+| [BLD-05](tasks/BLD-05.md) | Apple 多切片组装器 | M1 | Apple 构建维护者 | 待复核 | Codex | sha256:90bd420d9c821ffc0c1d936a2c75bd781c03c18075b437f6871744985d7a4649 | — | — |
 | [BLD-06](tasks/BLD-06.md) | 浏览器工具链隔离与探针 | M1 | Web 构建维护者 | 完成 | Codex-Web | sha256:09b2e5a8c73d7a88b74f184bd3f51178085402064668646667747e75d2326071 | Codex-Review | — |
 | [PKG-LNX64](tasks/PKG-LNX64.md) | Linux x64 开发包 | M2 | Linux 平台维护者 | 阻塞 | — | — | — | m160 已做模块探针，glibc 2.34 为候选下限。待确定首版源码、最低系统与功能配方，并在匹配的目标环境验证最终包。 |
 | [PKG-LNA64](tasks/PKG-LNA64.md) | Linux ARM64 开发包 | M2 | Linux 平台维护者 | 待开始 | — | — | — | — |
@@ -37,10 +37,10 @@
 | [VCP-03](tasks/VCP-03.md) | 版本索引、去重与只读同步 | M4 | 消费工具维护者 | 完成 | Codex-Sync | sha256:96ecbf5d65573aa6583d4821912db67870be8daee83e40b3aefdbc4b87f665f8 | Codex-Review | — |
 | [VCP-04](tasks/VCP-04.md) | 缓存发布演练与恢复指南 | M4 | 发行维护者 | 完成 | Codex-CacheGuide | sha256:e325a26e461087d8185056811bf66ae03acf545f5a1d3a84171606b1eec1da81 | Codex-Review | — |
 | [PAT-01](tasks/PAT-01.md) | 按固定提交单向同步 Skia 消费方的配方与补丁 | M4 | 依赖维护者 | 完成 | Codex-PAT | sha256:d02a72bec42f8c3ff702795f23762ccd691c75f6a8a11a592208b02d91fbd95f | Codex-PAT-Review | — |
-| [PAT-02](tasks/PAT-02.md) | 接通产品 triplet 和受控构建环境 | M4 | 构建维护者 | 待开始 | — | — | — | — |
-| [PAT-03](tasks/PAT-03.md) | 交接两套缓存元数据并演练回退 | M4 | 缓存维护者 | 待开始 | — | — | — | — |
-| [PAT-04](tasks/PAT-04.md) | 接入 Skia 消费方的补丁行为验证 | M4 | 验证维护者 | 待开始 | — | — | — | — |
-| [PAT-05](tasks/PAT-05.md) | 核验补丁变更与 Skia 升级依据 | M4 | 依赖维护者 | 待开始 | — | — | — | — |
+| [PAT-02](tasks/PAT-02.md) | 接通产品 triplet 和受控构建环境 | M4 | 构建维护者 | 待复核 | Codex | sha256:6689bd7d317a6d6478dcd651a628f664f8514967538879d58a11ceb93566fa53 | — | — |
+| [PAT-03](tasks/PAT-03.md) | 交接两套缓存元数据并演练回退 | M4 | 缓存维护者 | 待复核 | Codex | sha256:6b145afbbe994b61221b2a8632d1245c321f7080a8f3adf3b00a46d8dd42c6c2 | — | — |
+| [PAT-04](tasks/PAT-04.md) | 接入 Skia 消费方的补丁行为验证 | M4 | 验证维护者 | 待复核 | Codex | sha256:05a64ae00deb24d3c84852eec7823b6bbfa49b72f9170c9b84942af5d97f5e71 | — | — |
+| [PAT-05](tasks/PAT-05.md) | 核验补丁变更与 Skia 升级依据 | M4 | 依赖维护者 | 待复核 | Codex | sha256:d6005c6d42e6feb3e3296cf8b1f11c22c4ed419d8dccfb59afafc1c2071d02d1 | — | — |
 | [VC-LNX64](tasks/VC-LNX64.md) | Linux x64 缓存签收 | M4 | Linux 缓存维护者 | 阻塞 | — | — | — | 待 Skia 消费方指定可取回的普通版生产配方提交、批准锁及实际库存，并确认交接接口。取得后在 Linux x64 从空树核验 Debug、Release 与 Vulkan 补丁行为。 |
 | [VC-TSAN](tasks/VC-TSAN.md) | Linux x64 TSan 缓存签收 | M4 | Linux 缓存维护者 | 阻塞 | — | — | — | 待 Skia 消费方指定可取回的 TSan 生产配方提交、对应锁和插桩范围，并确认交接接口。取得后独立核验两个配置、TSan 运行库及 Vulkan 补丁行为。 |
 | [VC-WNX64](tasks/VC-WNX64.md) | Windows x64 缓存签收 | M4 | Windows 缓存维护者 | 待开始 | — | — | — | — |
