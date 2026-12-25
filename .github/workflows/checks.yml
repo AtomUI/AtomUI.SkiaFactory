@@ -9,7 +9,7 @@ on:
         description: Select a source preparation job
         type: choice
         default: none
-        options: [none, vulkan-loader, linux-arm64, linux-release]
+        options: [none, vulkan-loader, linux-arm64, linux-release, android]
       index_ref:
         description: Linux batch index for a release readback
         type: string
@@ -182,3 +182,15 @@ jobs:
         run: python -B tests/consumer/linux-arm64/check_download.py fetch
       - name: Relocate, inspect objects and run the packaged CPU consumer
         run: python -B tests/consumer/linux-arm64/check_download.py consume
+
+  android-inputs:
+    if: inputs.prepare == 'android'
+    name: Resolve Android NDK inputs
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: python -B -m scripts.actions.android_inputs
