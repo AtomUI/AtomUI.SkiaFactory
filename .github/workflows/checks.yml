@@ -9,7 +9,7 @@ on:
         description: Select a source preparation job
         type: choice
         default: none
-        options: [none, vulkan-loader, linux-arm64, linux-release, android, source-pins]
+        options: [none, vulkan-loader, linux-arm64, linux-release, android, source-pins, sdk-pins]
       index_ref:
         description: Linux batch index for a release readback
         type: string
@@ -207,3 +207,41 @@ jobs:
           persist-credentials: false
       - uses: ./.github/actions/setup
       - run: python -B -m scripts.actions.source_inputs
+
+  sdk-pins:
+    if: inputs.prepare == 'sdk-pins'
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, windows-2025-vs2026, macos-15]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: python -B -m scripts.actions.sdk_inputs
+
+  wasm-pins:
+    if: inputs.prepare == 'sdk-pins'
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        sdk: [10.0.100, 11.0.100]
+    timeout-minutes: 25
+    env:
+      SDK: ${{ matrix.sdk }}
+    steps:
+      - name: Identify .NET wasm-tools packs
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          curl -fsSL --retry 3 https://dot.net/v1/dotnet-install.sh -o install.sh
+          bash install.sh --version "$SDK" --install-dir "$RUNNER_TEMP/dotnet"
+          export DOTNET_ROOT="$RUNNER_TEMP/dotnet"
+          "$DOTNET_ROOT/dotnet" workload install wasm-tools --skip-manifest-update
+          find "$DOTNET_ROOT/packs" \( -name 'emcc' -o -name 'emar' -o -name 'clang' -o -name 'node' -o -name '.emscripten' -o -name 'wasm-opt' -o -name 'emscripten-version.txt' \) -print
+          find "$DOTNET_ROOT/packs" -name 'emscripten-version.txt' -exec cat {} \;

@@ -17,17 +17,17 @@
 | [BLD-06](tasks/BLD-06.md) | 浏览器工具链隔离与探针 | M1 | Web 构建维护者 | 完成 | Codex-Web | sha256:09b2e5a8c73d7a88b74f184bd3f51178085402064668646667747e75d2326071 | Codex-Review | — |
 | [PKG-LNX64](tasks/PKG-LNX64.md) | Linux x64 开发包 | M2 | Linux 平台维护者 | 阻塞 | — | — | — | m160 已做模块探针，glibc 2.34 为候选下限。待确定首版源码、最低系统与功能配方，并在匹配的目标环境验证最终包。 |
 | [PKG-LNA64](tasks/PKG-LNA64.md) | Linux ARM64 开发包 | M2 | Linux 平台维护者 | 阻塞 | Codex | 0fa8f4ef879251b1588caf7ddfca2c16b90ea0fb23701cd4915e51aa4022fc7a | — | 托管 ARM64 节点已出包并通过 CPU 消费。签收还需可用的 ARM64 硬件 Vulkan 节点提交并读回同一归档。 |
-| [PKG-WNX64](tasks/PKG-WNX64.md) | Windows x64 开发包 | M2 | Windows 平台维护者 | 待开始 | — | — | — | — |
-| [PKG-WNA64](tasks/PKG-WNA64.md) | Windows ARM64 开发包 | M2 | Windows 平台维护者 | 待开始 | — | — | — | — |
-| [PKG-MCA64](tasks/PKG-MCA64.md) | macOS ARM64 开发包 | M2 | macOS 平台维护者 | 待开始 | — | — | — | — |
-| [PKG-MCX64](tasks/PKG-MCX64.md) | macOS x64 开发包 | M2 | macOS 平台维护者 | 待开始 | — | — | — | — |
+| [PKG-WNX64](tasks/PKG-WNX64.md) | Windows x64 开发包 | M2 | Windows 平台维护者 | 进行中 | Codex | — | — | — |
+| [PKG-WNA64](tasks/PKG-WNA64.md) | Windows ARM64 开发包 | M2 | Windows 平台维护者 | 进行中 | Codex | — | — | — |
+| [PKG-MCA64](tasks/PKG-MCA64.md) | macOS ARM64 开发包 | M2 | macOS 平台维护者 | 进行中 | Codex | — | — | — |
+| [PKG-MCX64](tasks/PKG-MCX64.md) | macOS x64 开发包 | M2 | macOS 平台维护者 | 进行中 | Codex | — | — | — |
 | [PKG-ADA64](tasks/PKG-ADA64.md) | Android ARM64 开发包 | M2 | Android 平台维护者 | 阻塞 | Codex | 7fb062bcdd23a84f4010385761598c63427c25d57e2c3f07cc382a37e6fcf6a8 | — | 云端已发布 arm64-v8a 归档。签收还需匹配的 Android 运行环境、ABI 反例和物理 Vulkan 设备验证。 |
 | [PKG-ADX64](tasks/PKG-ADX64.md) | Android x64 开发包 | M2 | Android 平台维护者 | 阻塞 | Codex | 89481bcf91c4af08e4fd40f9a7194cd1e5b64caa4ddd7a69f9713313bbc68063 | — | 云端已发布 x86_64 归档。签收还需匹配的 Android 运行环境、ABI 反例和物理 Vulkan 设备验证。 |
-| [PKG-IOS](tasks/PKG-IOS.md) | iOS 开发包 | M2 | iOS 平台维护者 | 待开始 | — | — | — | — |
-| [PKG-TV](tasks/PKG-TV.md) | tvOS 开发包 | M2 | tvOS 平台维护者 | 待开始 | — | — | — | — |
-| [PKG-CAT](tasks/PKG-CAT.md) | Mac Catalyst 开发包 | M2 | Mac 平台维护者 | 待开始 | — | — | — | — |
-| [PKG-W310](tasks/PKG-W310.md) | 浏览器 3.1.56 开发包 | M2 | 浏览器 平台维护者 | 待开始 | — | — | — | — |
-| [PKG-W603](tasks/PKG-W603.md) | 浏览器 6.0.3 开发包 | M2 | 浏览器 平台维护者 | 待开始 | — | — | — | — |
+| [PKG-IOS](tasks/PKG-IOS.md) | iOS 开发包 | M2 | iOS 平台维护者 | 进行中 | Codex | — | — | — |
+| [PKG-TV](tasks/PKG-TV.md) | tvOS 开发包 | M2 | tvOS 平台维护者 | 进行中 | Codex | — | — | — |
+| [PKG-CAT](tasks/PKG-CAT.md) | Mac Catalyst 开发包 | M2 | Mac 平台维护者 | 进行中 | Codex | — | — | — |
+| [PKG-W310](tasks/PKG-W310.md) | 浏览器 3.1.56 开发包 | M2 | 浏览器 平台维护者 | 进行中 | Codex | — | — | — |
+| [PKG-W603](tasks/PKG-W603.md) | 浏览器 6.0.3 开发包 | M2 | 浏览器 平台维护者 | 进行中 | Codex | — | — | — |
 | [GET-01](tasks/GET-01.md) | 按可信清单选包和原子安装 | M3 | 消费工具维护者 | 完成 | Codex-Download | sha256:865a391d77057f0fca7ef329c5c1bc2c79f5c97131237150ecea31825dd7a38c | Codex-Review | — |
 | [REL-01](tasks/REL-01.md) | 清单汇总与整版拒绝规则 | M3 | 发行维护者 | 完成 | Codex-Catalog | sha256:fb1ee7d8739999757a75fb9ea7992e86de8de07501f4d9a406485fb9060f6ad9 | Codex-Review | — |
 | [REL-02](tasks/REL-02.md) | 不可变发布、续传与撤回演练 | M3 | 发行维护者 | 完成 | Codex-Release | sha256:12f425a8ce49f8d6a857545d120e847cae3d51265e90f31b8d6e244324d09921 | Codex-Review | — |
