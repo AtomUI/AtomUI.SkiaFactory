@@ -46,7 +46,7 @@
 <text x="166.0" y="488.1" font-size="28" font-weight="700" fill="#16161A" text-anchor="start" font-family="-apple-system, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Segoe UI', sans-serif" data-in="card5">平台维护者</text>
 <text x="166.0" y="518.1" font-size="19" font-weight="400" fill="#6B6B72" text-anchor="start" font-family="-apple-system, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Segoe UI', sans-serif" data-in="card5">选择平台配方与目标</text>
 <rect x="92.0" y="536.0" width="135.0" height="34.2" rx="17.1" fill="#F5F0FF" stroke="#7C3AED" stroke-width="1.8" data-in="card5"/>
-<text x="159.5" y="558.6" font-size="18" font-weight="500" fill="#7C3AED" text-anchor="middle" font-family="-apple-system, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Segoe UI', sans-serif" data-in="card5">独立锁定输入</text>
+<text x="159.5" y="558.6" font-size="18" font-weight="500" fill="#7C3AED" text-anchor="middle" font-family="-apple-system, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Segoe UI', sans-serif" data-in="card5">同一源码基线</text>
 <rect x="580.62" y="438" width="353.33" height="158" rx="22" fill="#FFFFFF" stroke="#ECE6E1" stroke-width="1.2" filter="url(#shadow)" data-box="card6" data-kind="card" data-parent="zone1"/>
 <rect x="604.62" y="462" width="56" height="56" rx="14.6" fill="url(#g-blue)" data-in="card6"/>
 <g transform="translate(604.62,462) scale(1.0000)" fill="none" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M28 11 L44 19 L44 37 L28 45 L12 37 L12 19 Z"/><path d="M12 19 L28 27 L44 19"/><path d="M28 27 L28 45"/></g>
@@ -65,5 +65,5 @@
 <text x="471.8" y="501.0" font-size="20" font-weight="700" fill="#7C3AED" text-anchor="middle" font-family="-apple-system, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Segoe UI', sans-serif" data-free="1">•  目标配方  •</text>
 <line x1="939.95" y1="517.0" x2="1145.5700000000002" y2="517.0" stroke="#2563EB" stroke-width="3.5" marker-end="url(#head-blue)" data-arrow="1"/>
 <text x="1042.8" y="501.0" font-size="20" font-weight="700" fill="#2563EB" text-anchor="middle" font-family="-apple-system, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Segoe UI', sans-serif" data-free="1">•  平台归档  •</text>
-<text x="68.0" y="684.0" font-size="22" font-weight="400" fill="#6B6B72" text-anchor="start" font-family="-apple-system, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Segoe UI', sans-serif" data-free="1">SkiaFactory 只读同步补丁。消费方核对安装的依赖和实际渲染行为，决定是否采用该版本。</text>
+<text x="68.0" y="684.0" font-size="22" font-weight="400" fill="#6B6B72" text-anchor="start" font-family="-apple-system, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Segoe UI', sans-serif" data-free="1">平台包与缓存共用 Skia m148 和发行标签。消费方独立核对安装依赖与渲染行为。</text>
 </svg>

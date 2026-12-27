@@ -22,13 +22,11 @@ Skia 消费方统一维护 Graphite 和 Vulkan 补丁，SkiaFactory 按固定提
 
 ## 快速开始
 
-**Linux x64 · 消费方 m148**　[下载普通版](https://github.com/AtomUI/AtomUI.SkiaFactory/releases/download/build-cache-linux-x64-51786845689/vcpkg-5b8afe778e-linux-x64-r1.tar.gz) · [下载 TSan 版](https://github.com/AtomUI/AtomUI.SkiaFactory/releases/download/build-cache-linux-x64-tsan-51786929428/vcpkg-5b8afe778e-linux-x64-tsan-r1.tar.gz)　|　[通用 m160 开发包（x64、ARM64）](https://github.com/AtomUI/AtomUI.SkiaFactory/releases/tag/build-platform-linux-51783543431) · [Android 通用开发包](https://github.com/AtomUI/AtomUI.SkiaFactory/releases/tag/build-platform-android-51792418031)
+**一个 Skia 版本对应一个 [GitHub Release](https://github.com/AtomUI/AtomUI.SkiaFactory/releases)。** 平台开发包和产品缓存统一基于 [Skia m148 · e7c90ecca9](https://github.com/google/skia/commit/e7c90ecca9444fe09598f1630ab7cee2c0ee027a)。通用开发包使用 GN 配方，产品缓存由 vcpkg 端口应用消费方锁定的 22 项补丁。
 
-1. 已有构建可直接打开 [GitHub Releases](https://github.com/AtomUI/AtomUI.SkiaFactory/releases)，在 **Assets** 下按架构和配置下载。
-2. 需要生成新包时，带消费方补丁的 **Skia m148** 产品依赖选择 [vcpkg binary caches](https://github.com/AtomUI/AtomUI.SkiaFactory/actions/workflows/cache.yml)。独立开发包选择 [Platform packages](https://github.com/AtomUI/AtomUI.SkiaFactory/actions/workflows/platform.yml)。
-3. 点击 **Run workflow**，保持默认分支和 `mode=package`，选择范围并运行。GitHub Actions 完成编译、打包、创建 Release 和上传附件，运行摘要会给出下载链接。
-
-以 Linux x64 为例，产品缓存选 `profile=linux-x64`，独立开发包选 `target=linux-x64`。两者的构建输入和 CMake 接口不同，详见[工作流指南](docs/github-actions.md)。
+1. 在 Releases 中按版本标题选包。首版标题为 `Skia m148-e7c90ecca9`，同一源码的第二次发行追加 `-r2`。旧的 `build-*` 发布只供历史追溯。
+2. 在 **Desktop**、**Mobile**、**WebAssembly** 或 **vcpkg Binary Packages** 表中按架构下载。以 Linux x64 为例，直接链接静态库选 `skia-m148-e7c90ecca9-linux-x64.tar.gz`，恢复产品依赖选 `vcpkg-m148-e7c90ecca9-linux-x64.tar.gz`。
+3. 从 **Assets** 取得 `manifest.json` 和 `SHA256SUMS`，核对版本、大小与摘要。完整版本包含 13 个 SDK、5 个缓存包和这两份文件。实际可用版本以已公开的附件为准。
 
 ## 平台矩阵
 
@@ -45,24 +43,20 @@ Skia 消费方统一维护 Graphite 和 Vulkan 补丁，SkiaFactory 按固定提
 | Mac Catalyst | `maccatalyst` | arm64 和 x86_64 | Graphite / Metal |
 | WebAssembly | `browser-wasm-emscripten-3.1.56`<br>`browser-wasm-emscripten-6.0.3` | wasm32 | Ganesh / WebGL 2 |
 
-所有原生目标均保留 CPU 光栅化。发行清单中的 `features` 列出编入的功能，
-`verification` 记录各目标和后端的绘制及像素读回结果。Windows 上的 D3D11 和 D3D12 分别验证。
+所有原生目标均保留 CPU 光栅化。`features` 列出编入的功能。`verification` 为空表示没有随清单提供设备验证记录。Windows 的 D3D11 和 D3D12 分别验证。
 
 ## 使用 GitHub Actions 打包
 
-打开 **Actions → Platform packages → Run workflow**，默认构建全部 13 个归档。
-选择 `windows` 可以构建 Windows 两种架构，选择 `win-arm64` 只构建 Windows ARM64。
-Apple 多切片包始终保留完整切片。选择 `plan` 可在下载 Skia 前检查输入。
-从默认分支运行后，GitHub Actions 在云端完成所选目标的编译和组包，自动创建 [GitHub Release](https://github.com/AtomUI/AtomUI.SkiaFactory/releases)，把下载包附在 **Assets** 下。无需在开发机上构建或测试。
+在 [Platform packages](https://github.com/AtomUI/AtomUI.SkiaFactory/actions/workflows/platform.yml) 点击 **Run workflow**。使用默认分支和 `mode=package`，GitHub Actions 负责编译、组包与上传，无需开发机运行构建或测试。
 
-产品缓存以消费方锁定的 Skia m148 及其补丁为基线。通用平台包使用独立配方。只有完整选定范围构建成功才创建 Release。
+| 目的 | 工作流与输入 |
+| --- | --- |
+| 构建完整版本 | **Platform packages** 默认 `target=all`，同时构建 13 个 SDK 和 5 个缓存 |
+| 构建平台组或单个架构 | `target=linux` 构建两个架构，`target=linux-x64` 只构建一个。Apple 多切片包始终保留全部切片 |
+| 只构建某个缓存 | [vcpkg binary caches](https://github.com/AtomUI/AtomUI.SkiaFactory/actions/workflows/cache.yml) 选择 `profile=linux-x64-tsan` |
+| 仅预览或试构建 | `mode=plan` 列出输入与缺项。`mode=artifacts` 只上传 Actions 工件 |
 
-```sh
-gh workflow run platform.yml -f mode=plan
-gh workflow run platform.yml -f target=win-arm64 -f mode=package
-```
-
-节点配置、设备验证和沿用原锁补包见[工作流指南](docs/github-actions.md)。
+**补包时沿用工厂提交和 `revision`。** 选择缺失项或重新选择 `all`，工作流跳过草稿中已有的包。成功的包可跨运行累计，全部 18 个归档核对通过后才公开统一的 Release。单包可以先从 Actions 工件下载。已发布版本保持原样，变更输入或替换内容须增加修订号。详见[补包与恢复](docs/github-actions.md#3-补包与恢复)。
 
 ## 接入平台开发包
 
@@ -80,7 +74,7 @@ Web 项目使用与归档匹配的 Emscripten 版本，在浏览器中运行 Web
 
 ## vcpkg 二进制缓存
 
-缓存按消费方锁定的配方独立发行。交付范围包括 Windows x64、Linux x64、Linux x64 线程检查器（TSan）版、
+在同一发行页的 [vcpkg 缓存](docs/cache.md)表中选择配置。交付范围包括 Windows x64、Linux x64、Linux x64 线程检查器（TSan）版、
 macOS arm64 和 macOS x64 共五种配置。每种配置都要分别验证 Debug 和 Release。
 
 按项目批准的索引选择版本和变体，在空安装目录中使用 `--only-binarycaching` 从只读缓存恢复。

@@ -12,16 +12,16 @@ from archdiagram import Diagram, measure
 TITLE = "AtomUI.SkiaFactory 二进制交付"
 QUESTION = "平台开发包和 vcpkg 依赖缓存如何从冻结输入交付到消费工程？"
 ROWS = [
-    ("平台开发包 · 按选择范围发布", "blue", ("锁定输入", "提交归档", "按平台下载"), [
+    ("平台开发包 · 13 个 RID 覆盖 18 个目标", "blue", ("锁定输入", "提交归档", "按平台下载"), [
         ("doc", "purple", "发行维护者", "确定源码修订与工具链", "平台配方"),
         ("gear", "blue", "编译静态库", "用 GN 和 Ninja 构建", "GitHub Actions"),
-        ("box", "green", "创建 Release", "附上本批平台下载包", "全量或按需"),
-        ("code", "purple", "应用开发者", "按清单选择目标平台", "头文件与静态库"),
+        ("box", "green", "平台归档", "按 RID 汇入版本草稿", "头文件与静态库"),
+        ("code", "purple", "应用开发者", "按清单选择目标平台", "逐目标验证"),
     ]),
-    ("vcpkg 依赖缓存 · 按配置独立发布", "purple", ("指定提交", "提交缓存", "批准后同步"), [
+    ("vcpkg 依赖缓存 · 5 种配置分别验收", "purple", ("指定提交", "提交缓存", "批准后同步"), [
         ("doc", "purple", "消费方", "维护依赖清单与补丁", "缓存配方"),
         ("gear", "blue", "构建依赖", "用 vcpkg 生成原生包", "完整依赖闭包"),
-        ("shield", "green", "创建 Release", "按配置附上二进制包", "原生 ZIP 与清单"),
+        ("shield", "green", "缓存归档", "按配置汇入同一草稿", "原生 ZIP 与清单"),
         ("terminal", "purple", "开发机", "从本地只读缓存安装", "缺包即停止"),
     ]),
 ]
@@ -52,10 +52,10 @@ def draw():
     d.toolbar(margin, footer, lane_width, [
         ("lock", "purple", "输入锁定", "源码、配方与工具链"),
         ("check", "green", "内容校验", "逐文件核对摘要"),
-        ("cloud", "blue", "GitHub Releases", "自动发布所选下载包"),
+        ("cloud", "blue", "GitHub Release", "18 个包与两份公共文件"),
         ("undo", "purple", "回退", "重选已验证的旧版本"),
     ])
-    d.note(margin, footer + 186, "GitHub Actions 负责全部编译与上传。全量平台包覆盖 13 个 RID、18 个构建目标。")
+    d.note(margin, footer + 186, "两类归档共享 Skia m148 基线。GitHub Actions 支持单项补包，齐全后统一公开下载。")
     d.save(Path(__file__).with_suffix(".svg"))
 
 

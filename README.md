@@ -22,13 +22,11 @@ Skia consumers maintain their Graphite and Vulkan patches. SkiaFactory reads the
 
 ## Quick start
 
-**Linux x64 · Skia m148 consumer cache**　[Regular](https://github.com/AtomUI/AtomUI.SkiaFactory/releases/download/build-cache-linux-x64-51786845689/vcpkg-5b8afe778e-linux-x64-r1.tar.gz) · [TSan](https://github.com/AtomUI/AtomUI.SkiaFactory/releases/download/build-cache-linux-x64-tsan-51786929428/vcpkg-5b8afe778e-linux-x64-tsan-r1.tar.gz)　|　[Standalone m160 SDKs for x64 and ARM64](https://github.com/AtomUI/AtomUI.SkiaFactory/releases/tag/build-platform-linux-51783543431) · [Standalone Android SDKs](https://github.com/AtomUI/AtomUI.SkiaFactory/releases/tag/build-platform-android-51792418031)
+**Each Skia version has one [GitHub Release](https://github.com/AtomUI/AtomUI.SkiaFactory/releases).** Both package families use [Skia m148 · e7c90ecca9](https://github.com/google/skia/commit/e7c90ecca9444fe09598f1630ab7cee2c0ee027a). The standalone SDK uses a GN recipe. The product cache uses the consumer’s vcpkg port and its 22 pinned patches.
 
-1. Open [GitHub Releases](https://github.com/AtomUI/AtomUI.SkiaFactory/releases). Under **Assets**, choose the download for your architecture and configuration.
-2. To request a new build, open [vcpkg binary caches](https://github.com/AtomUI/AtomUI.SkiaFactory/actions/workflows/cache.yml) for the patched **Skia m148** product dependencies, or [Platform packages](https://github.com/AtomUI/AtomUI.SkiaFactory/actions/workflows/platform.yml) for a standalone SDK.
-3. Choose **Run workflow**, keep the default branch and `mode=package`, then select the scope. GitHub Actions compiles the selection and posts a release with the packages attached. The run summary links directly to the downloads.
-
-For Linux x64 choose `profile=linux-x64` for the product cache, or `target=linux-x64` for a standalone SDK. The two packages have different build inputs and CMake interfaces. See the [workflow guide](docs/github-actions.md) for details.
+1. Find the release by title. The first revision is titled `Skia m148-e7c90ecca9`. The second adds `-r2`. Older `build-*` releases are historical snapshots.
+2. Choose your architecture in **Desktop**, **Mobile**, **WebAssembly** or **vcpkg Binary Packages**. For Linux x64, use `skia-m148-e7c90ecca9-linux-x64.tar.gz` for direct linking or `vcpkg-m148-e7c90ecca9-linux-x64.tar.gz` for product dependencies.
+3. Get `manifest.json` and `SHA256SUMS` under **Assets** to check the version, size and digest. A complete release has 13 SDKs, five cache bundles and these two files. See the published assets for availability.
 
 ## Platforms
 
@@ -45,25 +43,21 @@ Each RID selects one `.tar.gz` archive. The iOS, tvOS and Mac Catalyst archives 
 | Mac Catalyst | `maccatalyst` | arm64 and x86_64 | Graphite / Metal |
 | WebAssembly | `browser-wasm-emscripten-3.1.56`<br>`browser-wasm-emscripten-6.0.3` | wasm32 | Ganesh / WebGL 2 |
 
-All native targets include CPU rasterization. In the release manifest,
-`features` lists what was compiled in. Check `verification` for drawing and pixel readback
-results on your target. On Windows, D3D11 and D3D12 have separate results.
+All native targets support CPU rasterization. `features` lists compiled capabilities.
+An empty `verification` array means the manifest carries no device results. Windows D3D11 and D3D12 are verified separately.
 
 ## Build with GitHub Actions
 
-Open **Actions → Platform packages → Run workflow**. The default builds all 13 archives.
-Choose a family such as `windows` or a single RID such as `win-arm64` to narrow the run.
-Apple bundles always include all their slices. Use `plan` to check inputs without fetching Skia.
-Run from the default branch. GitHub Actions compiles the selected targets, packages them and creates a [GitHub Release](https://github.com/AtomUI/AtomUI.SkiaFactory/releases) with the downloads under **Assets**. No local build or test is required.
+Open [Platform packages](https://github.com/AtomUI/AtomUI.SkiaFactory/actions/workflows/platform.yml) and choose **Run workflow**. Keep the default branch and `mode=package`. GitHub Actions builds, packages and uploads the binaries. No local build or test is required.
 
-Product caches use the consumer’s pinned Skia m148 and patches. Generic platform packages have a separate recipe. The entire selection must succeed before the workflow creates a release.
+| Goal | Workflow and inputs |
+| --- | --- |
+| Build a complete version | **Platform packages** defaults to `target=all` for all 13 SDKs and five caches |
+| Build a family or one architecture | `target=linux` builds both architectures. `target=linux-x64` builds just one. Apple bundles include all slices |
+| Build a single cache | Open [vcpkg binary caches](https://github.com/AtomUI/AtomUI.SkiaFactory/actions/workflows/cache.yml) and select `profile=linux-x64-tsan` |
+| Preview or build without publishing | `mode=plan` lists inputs and gaps. `mode=artifacts` uploads only Actions artifacts |
 
-```sh
-gh workflow run platform.yml -f mode=plan
-gh workflow run platform.yml -f target=win-arm64 -f mode=package
-```
-
-See the [workflow guide](docs/github-actions.md) for runner requirements, device verification and rebuilding a missing package with the original lock.
+**To fill gaps, keep the factory commit and `revision` unchanged.** Select the missing targets or rerun `all`. The workflow skips packages already in the draft. Successful packages accumulate across runs. The release goes public once all 18 archives pass inspection. Individual packages are available earlier as Actions artifacts. Published files stay fixed. Increment the revision for changed inputs or replacement bytes. See the [recovery guide](docs/github-actions.md#3-补包与恢复).
 
 ## Using a platform package
 
@@ -88,7 +82,7 @@ See the [integration steps](docs/architecture.md#43-从下载到首次绘制) an
 
 ## vcpkg binary cache
 
-Cache releases follow the consuming project's pinned recipe. The five configurations are
+Select a [vcpkg bundle](docs/cache.md) from the same release. The five configurations are
 Windows x64, Linux x64, Linux x64 with ThreadSanitizer (TSan), macOS arm64 and macOS x64.
 Each configuration must pass separate Debug and Release checks.
 

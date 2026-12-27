@@ -2,7 +2,7 @@
 
 [补丁方案](skia-patch-management.md) · [交接工具](../scripts/atomvm_handoff.py) · [工作流指南](github-actions.md)
 
-GitHub Actions 在编译节点保留原始 ZIP、可信生产库存和输入身份。交付节点按本批选定范围将下载包附至 GitHub Release。消费方在采用时分别核对两套清单，不能用收到的安装目录为自身生成批准依据。
+GitHub Actions 在编译节点保留原始 ZIP、可信生产库存和输入身份。交付节点将各配置的原件汇入同一 Skia 版本草稿，和平台开发包一起发布。消费方在采用时分别核对两套清单，不能用收到的安装目录为自身生成批准依据。
 
 | 文件 | 工厂 | 消费方 |
 | --- | --- | --- |

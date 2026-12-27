@@ -1,6 +1,6 @@
 # 研发工具与候选复验
 
-从仓库根目录运行下列命令。使用[工具链清单](../../../manifests/toolchains.json)选定的 Python 3.12 和仓库外的虚拟环境。示例使用 POSIX shell。所有样例中的文件路径均由调用者提供。进度见[任务台账](progress.md)，以下命令不会登记结果或发布产物。
+日常构建和补包使用 [GitHub Actions](../../github-actions.md)。下列命令供云端作业在仓库根目录复验单项工具。使用[工具链清单](../../../manifests/toolchains.json)选定的 Python 3.12 和仓库外的虚拟环境。示例使用 POSIX shell。所有样例中的文件路径均由调用者提供。进度见[任务台账](progress.md)，以下命令不会登记结果或发布产物。
 
 ```sh
 work=$(mktemp -d)
@@ -15,16 +15,16 @@ py="$work/venv/bin/python"
 
 ```sh
 "$py" -B -m scripts.targets
-"$py" -B -m scripts.targets --tag m160-8545bf8ac9
-"$py" -B -m scripts.targets --tag m160-8545bf8ac9-r2
+"$py" -B -m scripts.targets --tag m148-e7c90ecca9
+"$py" -B -m scripts.targets --tag m148-e7c90ecca9-r2
 "$py" -B -m unittest discover -s tests/contracts/targets -v
 ```
 
-上述标签仅用于演示。首次发行省略修订号。自动化脚本按 RID 读取输出中的完整附件名。选包时还需核对实际 ABI、平台变体和最低部署要求。
+上述示例采用当前源码基线。首次发行省略修订号。自动化脚本按 RID 读取输出中的完整附件名。选包时还需核对实际 ABI、平台变体和最低部署要求。
 
 ## 源码冻结与重试
 
-[源码输入模板](../../../manifests/skia.json)以可核验的上游提交作为开发参考。它绑定归档、里程碑、Dawn 修订、工具配方和有序补丁。模板不代表首版发行已获批准。源码准备时只读取归档中的里程碑头和依赖声明，不执行上游程序。
+[平台来源清单](../../../manifests/skia.json)与消费方锁共同固定 Skia m148。它绑定归档、里程碑、Dawn 修订、工具配方和有序补丁。实际发行以公开渠道记录为准。源码准备时只读取归档中的里程碑头和依赖声明，不执行上游程序。
 
 ```sh
 url=$("$py" -c 'import json; print(json.load(open("manifests/skia.json"))["archive_url"])')
@@ -115,16 +115,16 @@ REL-03 签收时，`docs/consumption.md` 的 SHA-256 为 `f7e524286c1d9206af9ab7
 - [产品输入、变体、补丁重试与行为检查](https://github.com/AtomUI/AtomUI.SkiaFactory/actions/runs/51786845527/job/160098842313)和[消费方清单及升级检查](https://github.com/AtomUI/AtomUI.SkiaFactory/actions/runs/51786845527/job/160098842745)使用与 m148 下载版本一致的工厂提交 `9fdef9a`。私有来源锁定消费方提交 `5b8afe778e37f4c3c5bc6b62d321414fe9a1cd33`。各卡只引用对应作业的实际结果。
 - 重放时在 GitHub Actions 选择对应提交的检查运行。比较 [PAT-03 交接](../../atomvm-cache-handoff.md)和 [PAT-05 变更判定](../../atomvm-upgrade.md)的场景。测试专用端口、模拟设备观察和模拟升级记录只验证共享工具。真实平台签收和下载 Release 的状态分别追踪。
 
-### Linux 平台包的云端原件
+### 历史记录 · Linux 平台包的云端原件
 
-[下载 Release](https://github.com/AtomUI/AtomUI.SkiaFactory/releases/tag/build-platform-linux-51783543431)包含两个通用平台归档。[打包运行](https://github.com/AtomUI/AtomUI.SkiaFactory/actions/runs/51783543431)先上传原件，发布步骤在草稿可见后以相同摘要续传。[原生回读作业](https://github.com/AtomUI/AtomUI.SkiaFactory/actions/runs/51785596003)分别从真实渠道取得 x64 和 ARM64 包，检查架构、移动目录、实际链接并运行 CPU 绘制。开发包使用 m160，消费方 m148 走独立缓存入口。下载可用性、设备实测和产品批准分别记录。
+[下载 Release](https://github.com/AtomUI/AtomUI.SkiaFactory/releases/tag/build-platform-linux-51783543431)包含两个通用平台归档。[打包运行](https://github.com/AtomUI/AtomUI.SkiaFactory/actions/runs/51783543431)先上传原件，发布步骤在草稿可见后以相同摘要续传。[原生回读作业](https://github.com/AtomUI/AtomUI.SkiaFactory/actions/runs/51785596003)分别从真实渠道取得 x64 和 ARM64 包，检查架构、移动目录、实际链接并运行 CPU 绘制。该批开发包使用当时的 m160 基线，结果仅适用于原归档。下载可用性、设备实测和产品批准分别记录。
 
-### 消费方 m148 下载版本
+### 历史记录 · 消费方 m148 下载版本
 
 [普通版](https://github.com/AtomUI/AtomUI.SkiaFactory/actions/runs/51786845689)和 [TSan 版](https://github.com/AtomUI/AtomUI.SkiaFactory/actions/runs/51786929428)的构建器提交为 `9fdef9a`，消费方配方提交为 `5b8afe7`。恢复发布作业时保留原始提交、原件和摘要。候选 ID 使用包内 `release-manifest.json` 的 SHA-256，外层下载包的 SHA-256 见[下载指南](../../cache.md)。消费方的测试与可视化工具附加特性未启用。产品采用仍须核对实际的受信库存和设备观察。
 
 云端供给受限时分别看 [Windows 宿主版本](https://github.com/AtomUI/AtomUI.SkiaFactory/actions/runs/51782635773)、[Intel Mac 编译器](https://github.com/AtomUI/AtomUI.SkiaFactory/actions/runs/51783102317)和[Apple Silicon 调度记录](https://github.com/AtomUI/AtomUI.SkiaFactory/actions/runs/51787088655)。禁止用不同架构、工具或更换配方的结果替代。
 
-### Android 平台包的云端原件
+### 历史记录 · Android 平台包的云端原件
 
 [同一次 Actions 运行](https://github.com/AtomUI/AtomUI.SkiaFactory/actions/runs/51792418031)在两个独立构建目录使用 NDK 27.3.13750724、Android API 28 和共享 libc++，将 arm64-v8a 与 x86_64 归档附至[下载 Release](https://github.com/AtomUI/AtomUI.SkiaFactory/releases/tag/build-platform-android-51792418031)。两个附件对应工厂提交 `1019b3e`。该运行提供编译、组包与回读结论，设备验收按各任务原定义单独记录。

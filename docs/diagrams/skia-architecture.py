@@ -21,7 +21,7 @@ def overview():
          ("database", "blue", "构建依赖缓存", "用 vcpkg 构建并核验 ZIP", "按包核对 ABI"),
          ("terminal", "green", "消费方工程", "从空安装树只读恢复", "5 种配置分别验证"),
          "单向同步", "清单与 ZIP"),
-        (("doc", "purple", "平台维护者", "选择平台配方与目标", "独立锁定输入"),
+        (("doc", "purple", "平台维护者", "选择平台配方与目标", "同一源码基线"),
          ("box", "blue", "组装开发包", "用 GN 和 Ninja 编译静态库", "13 个平台归档"),
          ("window", "green", "包外样例", "按目标链接并绘制", "18 个目标逐项验证"),
          "目标配方", "平台归档"),
@@ -52,7 +52,7 @@ def overview():
                                 title_size=28, owner=zone if j == 1 else None))
         d.connect(cards[0], cards[1], "purple", "dashed", label=row[3])
         d.connect(cards[1], cards[2], "blue", "solid", label=row[4])
-    d.note(MARGIN, note_y, "SkiaFactory 只读同步补丁。消费方核对安装的依赖和实际渲染行为，决定是否采用该版本。")
+    d.note(MARGIN, note_y, "平台包与缓存共用 Skia m148 和发行标签。消费方独立核对安装依赖与渲染行为。")
     d.save(OUT / "skia-system.svg")
 
 
