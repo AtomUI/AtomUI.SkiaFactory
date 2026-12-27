@@ -3,7 +3,8 @@ from pathlib import Path
 import os
 import subprocess
 
-from scripts import toolchains
+from scripts import toolchains, wasm
+from scripts.targets import load_platforms
 from .common import ROOT, digest, fingerprint, read, require
 
 
@@ -11,10 +12,31 @@ def expand(spec):
     common = read(ROOT / "profiles/linux-x64.json")
     pins = read(ROOT / "profiles/hosted.json")
     family = spec["family"]
-    require(family in ("apple_mobile", "macos", "windows", "browser"), "unknown hosted recipe")
+    catalog = load_platforms()[spec["rid"]]
+    require(family in ("apple_mobile", "macos", "windows", "browser")
+            and family == catalog["toolchain_profile"], "wrong hosted recipe family")
     apple = family in ("macos", "apple_mobile")
     web = family == "browser"
     windows = family == "windows"
+    if web:
+        sdk = wasm.select_profile(spec["sdk"])
+        require(spec["host"] == "linux-x64" and spec["target"] == sdk.target
+                and set(spec["packs"]) == {"sdk", "node", "cache"}, "wrong workload for browser RID")
+        for flags in (spec["target_args"]["extra_cflags"], spec["compile"], spec["link"]):
+            require("-pthread" not in flags and "-msimd128" in flags and "-sSUPPORT_LONGJMP=wasm" in flags
+                    and ("-sWASM_LEGACY_EXCEPTIONS=0" in flags) == (sdk.exception_mode == "standard"),
+                    "incompatible WebAssembly flags")
+    if apple:
+        for part, target in zip(spec.get("slices", [spec]), catalog["targets"], strict=True):
+            cpu = "arm64" if target["arch"] == "arm64" else "x86_64"
+            suffix = {"simulator": "-simulator", "catalyst": "-macabi"}.get(target["variant"], "")
+            os_name = "ios" if target["os"] == "maccatalyst" else target["os"]
+            version = "11" if family == "macos" else part["minimum"]
+            require(part["triple"] == f"{cpu}-apple-{os_name}{version}{suffix}"
+                    and part["target_args"]["target_cpu"] == target["arch"], "wrong Apple slice or triple")
+    if windows:
+        require(spec["arch"] == catalog["targets"][0]["arch"] and spec["abi"]["crt"] == "/MT"
+                and "/MT" in spec["target_args"]["extra_cflags"], "wrong Windows architecture or CRT")
     if not web:
         common["gn_tool"] = pins["gn"][spec["host"]]
     for field in ("sysroot", "target", "target_args", "vulkan_license"):
@@ -59,6 +81,7 @@ def expand(spec):
         libraries = [(name[:-2] if name[:-2] in keep_prefix else name[3:-2]) + ".lib" for name in libraries]
     if web:
         libraries = [name[:-2] + ".wasm.a" for name in libraries]
+        features.update(simd=True, threads=False)
     common["libraries"] = libraries
     usage["defines"] = [d for d in usage["defines"] if d not in skip] + spec["defines"]
     common["settings"].update(instruction_set=spec["instruction_set"], pic=apple,

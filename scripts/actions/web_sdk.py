@@ -1,5 +1,4 @@
 """Provision the exact .NET wasm-tools workload archives in an isolated SDK tree."""
-from pathlib import Path
 import os
 import shutil
 from zipfile import ZipFile

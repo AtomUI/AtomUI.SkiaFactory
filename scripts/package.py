@@ -165,7 +165,7 @@ def readme(info, note):
 
 
 def render(info, note):
-    files = {"README.md": readme(info, note).encode(), "build-info.json": (json.dumps(info, indent=2) + "\n").encode()}
+    files = {"README.md": readme(info, note).encode(), "build-info.json": (json.dumps(info, separators=(",", ":")) + "\n").encode()}
     for item in info["targets"]:
         path = output_directory(info, item) + "/defines.txt"
         files[path] = "".join(define + "\n" for define in item["usage"]["defines"]).encode()

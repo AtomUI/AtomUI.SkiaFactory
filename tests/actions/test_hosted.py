@@ -1,0 +1,82 @@
+"""Checks for the expanded platform matrix. No runner credentials are required."""
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import unittest
+from unittest.mock import patch
+
+from scripts import build, package_apple, wasm
+from scripts.actions import matrix, platform
+from scripts.actions.common import ROOT, read
+from scripts.actions.windows_sdk import check_machine
+from scripts.targets import load_platforms
+
+
+class HostedTests(unittest.TestCase):
+    def test_all_recipes_and_samples(self):
+        catalog = load_platforms()
+        for row in matrix.select():
+            with self.subTest(rid=row["key"]):
+                self.assertEqual(matrix.issues(row, "platform"), [])
+                profile = platform.load_profile(row)
+                self.assertEqual(profile["skia"]["milestone"], 148)
+                self.assertEqual(profile["toolchains"]["profile"], catalog[row["key"]]["toolchain_profile"])
+                for item, target in zip(platform.slices(profile), catalog[row["key"]]["targets"], strict=True):
+                    self.assertEqual(item["target"], target["id"])
+                    with patch.object(build, "host_key", return_value=item["host"]):
+                        build.target_settings(item, target)
+        for row in matrix.select(kind="cache"):
+            self.assertEqual(matrix.issues(row, "cache"), [])
+
+    def test_browser_modes_are_independent(self):
+        for row in matrix.select("wasm"):
+            profile = platform.load_profile(row)
+            mode = wasm.select_profile(profile["sdk"])
+            self.assertTrue(profile["features"]["webgl2"])
+            self.assertFalse(profile["features"]["graphite"])
+            self.assertEqual(set(profile["packs"]), {"node", "sdk", "cache"})
+            for flags in (profile["usage"]["compile"], profile["usage"]["link"], profile["target_args"]["extra_cflags"]):
+                self.assertIn("-msimd128", flags)
+                self.assertNotIn("-pthread", flags)
+                self.assertEqual("-sWASM_LEGACY_EXCEPTIONS=0" in flags, mode.exception_mode == "standard")
+            with self.assertRaises(ValueError):
+                other = "10.0.100" if mode.exception_mode == "standard" else "11.0.100"
+                platform.validate_profile(row, dict(profile, sdk=other))
+
+    def test_apple_sample_refers_to_all_frameworks(self):
+        template = (ROOT / "tests/consumer/apple/project.pbxproj.in").read_text()
+        for key in ("ios", "tvos", "maccatalyst"):
+            row, = matrix.select(key)
+            profile = platform.load_profile(row)
+            self.assertTrue(profile["features"]["metal"])
+            libraries = [f"out/Release-{key}/{Path(name).stem}.xcframework" for name in profile["libraries"]]
+            text = package_apple.sample_project(template, dict(profile["usage"], libraries=libraries))
+            for name in libraries:
+                self.assertIn("../../" + name, text)
+            self.assertNotIn("@LIBRARIES@", text)
+            self.assertEqual(len(set(item["triple"] for item in platform.slices(profile))), len(row["targets"]))
+            with self.assertRaises(ValueError):
+                platform.validate_profile(row, dict(profile, slices=profile["slices"][:-1]))
+
+    def test_dawn_and_static_crt(self):
+        source = read(ROOT / "manifests/skia.json")
+        for row in matrix.select("windows"):
+            profile = platform.load_profile(row)
+            self.assertEqual(profile["dependencies"]["dawn"]["revision"], source["dawn_commit"])
+            self.assertEqual(profile["abi"]["crt"], "/MT")
+            self.assertTrue(all(profile["common_args"]["dawn_enable_" + b] for b in ("d3d11", "d3d12")))
+            self.assertIn("resources/icudtl.dat", profile["usage"]["resources"])
+            profile["dependencies"]["dawn"]["revision"] = "0"*40
+            with self.assertRaisesRegex(ValueError, "Dawn"):
+                platform.validate_profile(row, profile)
+
+    def test_coff_members_cannot_mix_targets(self):
+        with TemporaryDirectory() as temp:
+            path = Path(temp) / "test.lib"
+            member = b"obj/" + b" "*44 + b"8         `\n"
+            with path.open("wb") as out:
+                out.write(b"!<arch>\n" + member + b"\x64\x86" + bytes(6))
+            check_machine(path, "x64")
+            with path.open("ab") as out:
+                out.write(member + b"\x00\x00\xff\xff\x02\x00\x64\xaa")
+            with self.assertRaisesRegex(ValueError, "unexpected"):
+                check_machine(path, "x64")
