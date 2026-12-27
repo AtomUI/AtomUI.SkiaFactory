@@ -79,7 +79,7 @@ gh workflow run platform.yml --ref main -f target=android-x64 -f mode=artifacts
 
 | 文件 | 职责 |
 | --- | --- |
-| [checks.yml](../.github/workflows/checks.yml) | 检查契约、台账、矩阵、组包与隔离发布演练。手动 `prepare=source-pins` 从消费方源码锁提取平台依赖信息 |
+| [checks.yml](../.github/workflows/checks.yml) | 检查契约、台账、矩阵、组包与隔离发布演练。手动 `prepare=source-pins` 从消费方源码锁提取平台依赖信息，`prepare=sdk-pins` 核对 GN、Dawn、Apple、Windows 和 .NET 工作负载的来源 |
 | [platform.yml](../.github/workflows/platform.yml) | 全量构建、平台组或单 RID 的手动入口 |
 | [cache.yml](../.github/workflows/cache.yml) | 仅构建产品缓存，可按单配置补包 |
 | [publish.yml](../.github/workflows/publish.yml) | 两个入口复用的计划、草稿核对、编译、索引和发布作业。只有 `reserve` 和 `downloads` 具备当前仓库写权限 |
@@ -127,14 +127,19 @@ gh workflow run platform.yml --ref main -f target=android-x64 -f mode=artifacts
 | Linux ARM64 平台包 | `ubuntu-24.04-arm` | 使用 AArch64 宿主工具，依据冻结的 Ubuntu 索引读取 arm64 sysroot，逐库核对 ELF 机器类型 |
 | Linux x64 平台包、普通与 TSan 缓存 | `ubuntu-24.04` | 从公开来源按摘要取回 Skia、GN、依赖与 sysroot。受审配方和随包样例必须进入同一工厂提交 |
 | macOS 与 Windows 产品缓存 | `macos-26`、`macos-26-intel`、`windows-2025-vs2026` | 逐配置核对宿主、编译器、Xcode 或 Visual Studio 与 SDK 的受审版本。镜像标签仅负责调度 |
-| 其他平台包 | `skia-build-linux`、`skia-build-windows`、`skia-build-macos` | 选择与配方宿主一致的节点。`SF_SDK_ROOT/<目标 ID>` 存放对应 SDK，`SF_ASSET_CACHE` 可指向仓库外按 SHA-256 保存的资源缓存 |
+| Windows 双架构 SDK | `windows-2025-vs2026` | 使用 x64 宿主的 LLVM 23.1.5、MSVC 14.52.37025、Windows SDK 10.0.26100.0。按目标链接探针并逐库检查 COFF 架构，Dawn 同时启用 D3D11、D3D12 |
+| macOS 双架构 SDK | `macos-15` | Apple Silicon 宿主，LLVM 23.1.5、Xcode 16.4、SDK 15.5。分别指定目标架构，部署下限为 macOS 11 |
+| iOS、tvOS 和 Mac Catalyst | `macos-15-intel` | Xcode 16.4 预装工具、iOS 和 tvOS 18.5、macOS 15.5 SDK。设备和模拟器选用独立 SDK，Catalyst 明确使用 `macabi` 目标。每个依赖都生成 XCFramework |
+| WebAssembly | `ubuntu-24.04` | 分别从 .NET 10.0.100 与 11.0.100 的 wasm-tools 取 SDK、Node、Cache 三个固定工作负载包，在独立目录核对 `emcc` 和 `em++` 的实际版本 |
 | 补丁同步 | `self-hosted`、`skia-patches` | `SF_PATCH_CACHE` 指向独立快照存储。`SF_MIRROR`、`SF_REGISTRY_MIRROR`、`SF_SKIA_ARCHIVE` 可指定只读输入。检查候选时挂载生成候选所用的快照 |
 | 独立验证 | `skia-verify-platform-<目标 ID>` 或 `skia-verify-cache-<配置>` | 例如 `skia-verify-platform-windows-arm64`、`skia-verify-platform-ios-simulator-x64`。绑定相应设备和 SDK，设备独占时只运行一个作业 |
 | 构建下载 | 默认分支上的 `reserve` 与 `downloads` 作业 | 自动使用当前仓库的 `GITHUB_TOKEN` 上传附件。无需另行触发或提供管理凭据 |
 
 自管节点提供 Git、Bash、`python`、符合清单的 Python 3.12、`jsonschema`、GitHub CLI 和对应 SDK。构建节点还需 `psutil==7.2.2`。`SF_JOBS` 限制 Ninja 并行数，默认 2。`SF_JOB_MIB` 按实测的单任务峰值设置，默认 1536 MiB。小内存 Apple Silicon 节点限制为一个编译任务并预留 1280 MiB，其余节点预留 4096 MiB，构建目录至少预留 8192 MiB 空间。工作目录在 `RUNNER_TEMP` 下按作业新建。只将可信分支和标签授权给 `skia-build` 和 `skia-verify` 环境。`skia-preflight` 只在托管节点报告缺项，不配置凭据。
 
-**平台输入。** `profiles/<target_name>.json` 声明 RID、源码身份、依赖归档和许可证、GN 工具身份、公共参数、目标参数、库列表、公开头、样例摘要、ABI、功能及接入要求。样例从 `tests/consumer/<target_name>/` 读取。Linux 的 `sysroot.packages` 按归档摘要解包。其他 SDK 的 `sdk_inventory` 指定 `files` 和 `files_sha256`，`sdk_tools` 为非 LLVM 编译器及归档器提供相对路径、版本与摘要。多切片包在 `slices` 中逐目标填写差异项，使用同一源树的公共头和同一套依赖库。具体约束见[平台构建](../scripts/actions/platform.py)和[Apple 组装](../scripts/package_apple.py)。
+**产品缓存节点。** 默认使用上表的托管节点。仓库变量 `SKIA_CACHE_WINDOWS_X64`、`SKIA_CACHE_MACOS_X64`、`SKIA_CACHE_MACOS_ARM64` 可分别指定一个受审的 GitHub Actions 节点标签。仅限默认分支手动调度。变量只改变作业去向，消费方来源、工具版本、SDK 和 ABI 校验保持不变。Windows 产品缓存锁定 VS 18.9.3、MSVC 14.51.36231 与 SDK 10.0.26100.9169。两个 Mac 缓存分别需要同架构 LLVM 23.1.5、Xcode 26.6 和 SDK 26.5。将受审的 Intel 编译器目录加入该节点的 PATH。补包操作见[第 3 节](#3-补包与恢复)。
+
+**平台输入。** `profiles/<target_name>.json` 声明 RID、源码身份、依赖归档和许可证、GN 工具身份、公共参数、目标参数、库列表、公开头、样例摘要、ABI、功能及接入要求。样例从 `tests/consumer/<target_name>/` 读取。Linux 的 `sysroot.packages` 按归档摘要解包。Android 以 `sdk_inventory` 和 `sdk_tools` 逐项校验。其余平台从[宿主配方](../profiles/hosted.json)读取 GN 与 Dawn 来源，按固定组合核对宿主和 SDK，记录实际工具路径对应的版本与摘要。Windows、Apple 移动端和浏览器的 GN 构建调整在 [profiles/gn](../profiles/gn/) 按文件固定摘要，写入包内 `patches`，与消费方的产品补丁序列分离。多切片包在 `slices` 中逐目标填写差异项，使用同一源树的公共头和同一套依赖库。具体约束见[平台构建](../scripts/actions/platform.py)和[Apple 组装](../scripts/package_apple.py)。
 
 **缓存输入。** `profiles/cache/<配置>.json` 记录 `profile`、`variant`、`lock_sha256` 和 `recipe`。`recipe` 固定产品里程碑，节点将消费方检查器核验的工具、系统库和编译选项写入仓库外的派生锁。提交、triplet、特性及补丁顺序从消费方锁读取。云端通过 `ACCESS_TOKEN` 只读取固定消费方提交，构建进程仅接收核验过的输入和本次报告。`SF_OFFLINE=1` 只允许从本地取得已有的锁定补丁快照。二进制恢复始终禁止缺包时源码编译。
 

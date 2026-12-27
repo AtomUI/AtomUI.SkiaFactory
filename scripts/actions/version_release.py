@@ -56,6 +56,9 @@ def notes(repo, lock, files):
         "",
         "Platform SDKs use the standalone GN recipe. Product caches include the consumer patches. "
         "The tables list build targets. Device validation is recorded separately.",
+        "",
+        "Moving from a `build-*` snapshot? Pin the new tag and catalog digest, then rebuild against the "
+        f"matching m{lock['milestone']} headers and libraries. Cache clients also pin `version_manifest_sha256`.",
         "", "## Downloads",
     ]
     for title, keys in {**GROUPS, "vcpkg Binary Packages": tuple(CACHES)}.items():
@@ -81,7 +84,9 @@ def notes(repo, lock, files):
     lines.extend([
         "", "## Build information", "",
         "| Property | Value |", "|---|---|",
-        f"| LLVM / Clang | {tools['llvm']['exact']} |",
+        f"| Desktop LLVM / Clang | {tools['llvm']['exact']} |",
+        f"| Android NDK | {tools['android_ndk']['exact']} |",
+        f"| Apple SDKs | Xcode {read(ROOT / 'profiles/ios.json')['xcode']} |",
         "| Platform SDK | Release · Static |", "| vcpkg | Debug + Release |",
         f"| Product patches | {lock['patches']} · consumer `{lock['consumer_commit'][:10]}` |",
         f"| Factory | [{lock['factory_commit'][:10]}]({url}/commit/{lock['factory_commit']}) |",
