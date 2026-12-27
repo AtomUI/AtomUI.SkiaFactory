@@ -9,7 +9,7 @@ on:
         description: Select a source preparation job
         type: choice
         default: none
-        options: [none, vulkan-loader, linux-arm64, linux-release, android]
+        options: [none, vulkan-loader, linux-arm64, linux-release, android, source-pins]
       index_ref:
         description: Linux batch index for a release readback
         type: string
@@ -194,3 +194,15 @@ jobs:
           persist-credentials: false
       - uses: ./.github/actions/setup
       - run: python -B -m scripts.actions.android_inputs
+
+  source-pins:
+    if: inputs.prepare == 'source-pins'
+    name: Derive platform pins from the consumer source lock
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: python -B -m scripts.actions.source_inputs
