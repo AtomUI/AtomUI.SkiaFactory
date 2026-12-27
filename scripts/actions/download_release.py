@@ -1,11 +1,13 @@
 """Stage immutable inputs in one version draft and publish the complete binary set."""
 
+from http.client import HTTPSConnection
 import json
 import os
 from pathlib import Path
 import re
 import subprocess
 from tempfile import TemporaryDirectory
+from urllib.parse import quote
 import time
 
 from scripts import contracts
@@ -18,7 +20,7 @@ def collect(root, kind, selection, index_ref, run_id, lock, requested):
     """Return the successful subset. A failed matrix member cannot discard another package."""
     require(parse_ref(index_ref)[0] == run_id, "index from another run")
     index = artifacts.fetch(index_ref, "index", root / "index", kind)
-    require(index["producer"] == commit() and parse_ref(index["lock"])[0] == run_id, "foreign batch")
+    require(index["producer"] == lock["factory_commit"] and parse_ref(index["lock"])[0] == run_id, "foreign batch")
     actual = artifacts.fetch(index["lock"], "lock", root / "lock", kind)
     require(lock == actual, "unexpected batch inputs")
     rows = {r["key"]: r for r in matrix.select(selection, kind)}
@@ -31,13 +33,13 @@ def collect(root, kind, selection, index_ref, run_id, lock, requested):
         require(parse_ref(item["ref"])[0] == run_id, "package from another run")
         folder = root / key
         r = artifacts.fetch(item["ref"], "package", folder, kind)
-        require(r["producer"] == commit() and r["key"] == key and r["lock"] == index["lock"]
+        require(r["producer"] == lock["factory_commit"] and r["key"] == key and r["lock"] == index["lock"]
                 and r["targets"] == item["targets"] == rows[key]["targets"], f"invalid {key} receipt")
         name = names[kind, key]
         path = folder / name
         if kind == "cache":
             doc, _ = cache.check(folder, rows[key])
-            require(doc["builder_commit"] == commit() and doc["revision"] == lock["revision"]
+            require(doc["builder_commit"] == lock["factory_commit"] and doc["revision"] == lock["revision"]
                     and doc["recipe_commit"] == lock["consumer_commit"]
                     and r["name"] == "release-manifest.json" and r["download"] == name
                     and digest(path) == r["download_sha256"], "cache mismatch")
@@ -62,6 +64,25 @@ def send(repo, endpoint, method, **data):
         ["gh", "api", "--method", method, f"repos/{repo}/{endpoint}", "--input", "-"],
         input=encode(data).encode())
     return json.loads(response)
+
+
+def upload(repo, release_id, path):
+    """Attach bytes to the checked draft ID, without a second tag lookup or clobber."""
+    endpoint = f"/repos/{repo}/releases/{int(release_id)}/assets?name={quote(path.name, safe='')}"
+    connection = HTTPSConnection("uploads.github.com", timeout=600)
+    try:
+        with path.open("rb") as stream:
+            connection.request("POST", endpoint, body=stream, headers={
+                "Authorization": "Bearer " + os.environ["GH_TOKEN"],
+                "User-Agent": "AtomUI.SkiaFactory",
+                "Content-Type": "application/octet-stream",
+                "Content-Length": str(path.stat().st_size),
+            })
+            response = connection.getresponse()
+            require(response.status == 201, f"upload of {path.name} failed with HTTP {response.status}")
+            checked_assets([json.load(response)], {path.name})
+    finally:
+        connection.close()
 
 
 def download(asset, path):
@@ -91,7 +112,10 @@ def checked_assets(assets, allowed):
 class VersionDraft:
     """One serialized writer per version. Persist upload intent before transferring bytes."""
 
-    def __init__(self, lock):
+    def __init__(self, lock, *, recovery=False):
+        self.recovery = recovery
+        self.builder = lock["factory_commit"]
+        self.restore_tag = False
         self.repo = os.environ["GITHUB_REPOSITORY"]
         self.lock = lock
         self.tag = lock["tag"]
@@ -120,8 +144,9 @@ class VersionDraft:
     def open(self, *, create=False, probe=False):
         require(os.environ["GITHUB_EVENT_NAME"] == "workflow_dispatch"
                 and os.environ["GITHUB_REF"] == "refs/heads/" + artifacts.api("")["default_branch"]
-                and self.lock["factory_commit"] == commit(), "only a default-branch dispatch can stage downloads")
-        versions = [r for r in self.listing("releases?per_page=100") if r["tag_name"] == self.tag]
+                and (self.builder == commit() or (self.recovery and not create)), "only a default-branch dispatch can stage downloads")
+        versions = [r for r in self.listing("releases?per_page=100") if r["tag_name"] == self.tag or (
+            r.get("draft") and r.get("name") == self.title and r["tag_name"].startswith("untagged-"))]
         require(not self.refs(), "published or occupied tag; use the next revision")
         if not versions:
             if probe:
@@ -139,7 +164,8 @@ class VersionDraft:
             require(len(versions) == 1 and versions[0]["id"] == new["id"], "new draft not visible or ambiguous")
         require(len(versions) == 1, "ambiguous version draft")
         doc, = versions
-        require(doc["draft"] and doc["tag_name"] == self.tag and doc["target_commitish"] == commit()
+        self.restore_tag = doc["tag_name"] != self.tag
+        require(doc["draft"] and doc["target_commitish"] == self.builder
                 and doc["name"] == self.title,
                 "occupied version or different builder; use the next revision")
         marker = re.match(r"<!-- skiafactory (.+?) -->", doc.get("body") or "")
@@ -168,12 +194,16 @@ class VersionDraft:
             entry = descriptor(path)
             require(self.intent.get(name, entry) == entry, f"different bytes for {name}; use the next revision")
             additions[name] = entry
-        if any(name not in self.intent for name in additions):
+        if self.restore_tag or any(name not in self.intent for name in additions):
             self.intent.update(additions)
-            send(self.repo, f"releases/{self.id}", "PATCH", body=self.body())
+            doc = send(self.repo, f"releases/{self.id}", "PATCH", name=self.title, draft=True,
+                       tag_name=self.tag, target_commitish=self.builder, body=self.body())
+            require(doc["id"] == self.id and doc["draft"] and doc["tag_name"] == self.tag
+                    and doc["target_commitish"] == self.builder, "unexpected draft after saving inventory")
+            self.restore_tag = False
         for path in paths:
             if path.name not in assets:
-                channel.gh("release", "upload", self.tag, str(path), "--repo", self.repo)
+                upload(self.repo, self.id, path)
         for delay in (0, 1, 2, 4, 8, 16):
             if delay:
                 time.sleep(delay)
@@ -201,10 +231,11 @@ class VersionDraft:
             completed = self.append(metadata(folder, self.lock, entries))
         require(completed.keys() == self.expected | METADATA, "incomplete release set")
         latest = artifacts.api(f"releases/{self.id}")
-        require(latest["draft"] and latest["tag_name"] == self.tag and latest["target_commitish"] == commit()
+        require(latest["draft"] and latest["tag_name"] == self.tag and latest["target_commitish"] == self.builder
                 and latest["body"].splitlines()[0] == self.body().splitlines()[0] and not self.refs(),
                 "draft changed during assembly")
         public = send(self.repo, f"releases/{self.id}", "PATCH", draft=False, name=self.title,
+                      tag_name=self.tag, target_commitish=self.builder,
                       body=notes(self.repo, self.lock, self.intent))
         require(not public["draft"] and public["tag_name"] == self.tag, "failed to publish version")
         for delay in (0, 1, 2, 4, 8, 16):
@@ -216,7 +247,7 @@ class VersionDraft:
             if refs and final.keys() == completed.keys():
                 break
         require(len(refs) == 1 and refs[0]["object"]["type"] == "commit"
-                and refs[0]["object"]["sha"] == commit() and final.keys() == completed.keys(),
+                and refs[0]["object"]["sha"] == self.builder and final.keys() == completed.keys(),
                 "published tag or inventory differs")
         summary(f"### [{self.title}]({public['html_url']}) · 18 packages + 2 metadata files")
 
@@ -266,11 +297,33 @@ def audit(tag, trusted, root):
     summary(f"### Skia {tag} · {len(expected)} assets verified · immutable={report['immutable']}")
 
 
+def recover(root, kind, ref, revision):
+    """Recover bytes from a trusted run, preserving both the original builder and recipe."""
+    run_id = parse_ref(ref)[0]
+    run = artifacts.api(f"actions/runs/{run_id}")
+    default = artifacts.api("")["default_branch"]
+    require(run["head_branch"] == default and run["event"] == "workflow_dispatch"
+            and run["head_repository"]["full_name"] == os.environ["GITHUB_REPOSITORY"],
+            "recovery requires a default-branch run in this repository")
+    builder = run["head_sha"]
+    require(re.fullmatch("[0-9a-f]{40}([0-9a-f]{24})?", builder), "invalid builder commit")
+    lock = dict(matrix.batch(kind, revision), factory_commit=builder, producer=builder)
+    index = artifacts.fetch(ref, "index", root / "source-index", kind)
+    keys = [row["key"] for row in index["packages"]] + index["missing"]
+    paths = collect(root, kind, "all", ref, run_id, lock, keys)
+    require(paths, "no original packages to restore")
+    draft = VersionDraft(lock, recovery=True)
+    draft.open()
+    draft.finalize(draft.append(paths), root)
+
+
 def main():
     env = os.environ
     if env["STAGE"] == "audit":
         return audit(env["TAG"], env.get("MANIFEST", ""), workspace())
     kind = env["KIND"]
+    if env["STAGE"] == "recover":
+        return recover(workspace(), kind, env["INDEX_REF"], matrix.revision(env["REVISION"]))
     lock = matrix.batch(kind, matrix.revision(env["REVISION"]))
     draft = VersionDraft(lock)
     root = workspace()

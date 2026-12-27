@@ -71,7 +71,7 @@ gh workflow run platform.yml --ref main -f target=android-x64 -f mode=artifacts
 1. **查看运行摘要。** `plan` 列出所选范围。`reserve` 按版本核对既有草稿，只把缺件交给编译矩阵。选定包已经存在时跳过编译。尚无成功原件时不创建空草稿。
 2. **保留成功原件。** 各任务独立完成，`index` 列出成功包及缺件。`downloads` 核对工件来源、锁、回执和归档，首次成功时创建草稿。部分任务失败仍可归入其余成功包。可先从运行摘要下载单包工件，内含原始归档和回执。
 3. **补缺失项。** 保持同一工厂提交和修订号，选择缺失的 RID、平台组、缓存配置或 `all`。例如 Linux x64 已有，选择 `linux` 只编译 arm64。可附原 `reuse_lock`。工件过期时不能再引用它，同一提交仍可根据草稿核对已存原件。
-4. **处理冲突。** 两类写入按 `skia-version-<tag>` 排队。草稿记录共同输入摘要和已登记的文件大小、摘要。已登记的同名附件只能接受相同字节。上传中断先重跑原上传作业，保留原工件。外来附件、未完成上传、不同提交、不同锁或摘要冲突会使工作流停止。禁止手工改草稿正文或覆盖上传。
+4. **处理冲突。** 两类写入按 `skia-version-<tag>` 排队。草稿记录共同输入摘要和已登记的文件大小、摘要。已登记的同名附件只能接受相同字节。上传中断保留原工件，在 **Resume version uploads** 选类型、原修订号和原运行的 `index` 引用。恢复入口仅处理同仓库默认分支的手动构建与受管草稿。它核对原工厂提交、共同输入摘要、回执和实际字节，按草稿 ID 补传。草稿更新显式保留标签与目标提交。外来附件、未完成上传、不同提交、不同锁或摘要冲突会使工作流停止。禁止手工改草稿正文或覆盖上传。
 5. **公开齐全版本。** 最后一个缺件到达后，发布器从草稿逐件重取 18 个归档，检查完整 RID 和切片集合、缓存库存及元数据，生成两份公共文件。核对 20 个附件后公开原草稿，复核标签提交与附件摘要。若仅汇总中断，可再次选择已有包触发汇总。
 6. **更新或回退。** 发布后不再接受补件。相同上游提交的配方、构建器、补丁、工具链或附件变化需要递增 `revision` 并重建整版。更换上游提交时同步更新两类输入锁并从修订 1 开始。回退时重新选择已验证版本与对应批准索引。
 
@@ -82,7 +82,8 @@ gh workflow run platform.yml --ref main -f target=android-x64 -f mode=artifacts
 | [checks.yml](../.github/workflows/checks.yml) | 检查契约、台账、矩阵、组包与隔离发布演练。手动 `prepare=source-pins` 从消费方源码锁提取平台依赖信息，`prepare=sdk-pins` 核对 GN、Dawn、Apple、Windows 和 .NET 工作负载的来源 |
 | [platform.yml](../.github/workflows/platform.yml) | 全量构建、平台组或单 RID 的手动入口 |
 | [cache.yml](../.github/workflows/cache.yml) | 仅构建产品缓存，可按单配置补包 |
-| [publish.yml](../.github/workflows/publish.yml) | 两个入口复用的计划、草稿核对、编译、索引和发布作业。只有 `reserve` 和 `downloads` 具备当前仓库写权限 |
+| [publish.yml](../.github/workflows/publish.yml) | 两个入口复用的计划、草稿核对、编译、索引和发布作业。本流程仅 `reserve` 和 `downloads` 具备当前仓库写权限 |
+| [recover.yml](../.github/workflows/recover.yml) | 与版本发布共用写入队列，仅续传已存在的草稿。保留原构建提交，不执行下载代码，不重新编译 |
 | [patches.yml](../.github/workflows/patches.yml) | 对固定提交执行补丁检查、候选更新或锁定同步 |
 | [verify.yml](../.github/workflows/verify.yml) | 使用原索引独立验证指定目标、切片或配置 |
 | [candidate.yml](../.github/workflows/candidate.yml) | 根据独立签收结果汇总平台整版候选或单个缓存配置，只交接工件 |

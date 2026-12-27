@@ -16,7 +16,7 @@ class MatrixTests(unittest.TestCase):
             for action in re.findall(r"uses: (\S+)", text):
                 if not action.startswith("./"):
                     self.assertRegex(action, r"@[0-9a-f]{40}$")
-            if path.name not in {"platform.yml", "cache.yml", "publish.yml"}:
+            if path.name not in {"platform.yml", "cache.yml", "publish.yml", "recover.yml"}:
                 self.assertNotIn("contents: write", text)
             self.assertNotIn("pull_request_target", text)
             self.assertNotIn("run: ${{", text)
@@ -26,6 +26,10 @@ class MatrixTests(unittest.TestCase):
         jobs = publish["jobs"]
         writes = {k for k, v in jobs.items() if v.get("permissions", {}).get("contents") == "write"}
         self.assertEqual(writes, {"reserve", "downloads"})
+        recovery = yaml.load(Path(".github/workflows/recover.yml").read_text(), Loader=yaml.BaseLoader)
+        self.assertEqual(set(recovery["on"]), {"workflow_dispatch"})
+        self.assertEqual(recovery["jobs"]["resume"]["concurrency"], jobs["downloads"]["concurrency"])
+        self.assertIn("default_branch", recovery["jobs"]["resume"]["if"])
         for key in writes:
             self.assertIn("default_branch", jobs[key]["if"])
             self.assertEqual(jobs[key]["concurrency"],
@@ -40,7 +44,7 @@ class MatrixTests(unittest.TestCase):
 
     def test_dropdown(self):
         workflows = Path(".github/workflows")
-        names = {"platform", "checks", "cache", "patches", "verify", "candidate", "publish", "audit"}
+        names = {"platform", "checks", "cache", "patches", "verify", "candidate", "publish", "audit", "recover"}
         self.assertEqual({p.stem for p in workflows.glob("*.yml")}, names)
         for name, key, choices in (
             ("platform", "target", ["all", *matrix.GROUPS, *load_platforms()]),

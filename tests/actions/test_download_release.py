@@ -26,6 +26,7 @@ class ReleaseSelectionTests(unittest.TestCase):
         self.index_ref = "3/43/"+"c"*64
         self.key = "linux-x64"
         self.lock = matrix.batch("platform", 1)
+        self.sha = self.lock["factory_commit"]
         self.archive = self.root / self.key / downloads.inventory(self.lock["tag"])["platform", self.key]
         self.archive.parent.mkdir()
         self.archive.write_bytes(b"exact original package")
@@ -129,7 +130,7 @@ class VersionLifecycleTests(unittest.TestCase):
                        GITHUB_REF="refs/heads/main", GITHUB_STEP_SUMMARY=""),
             patch.object(downloads.VersionDraft, "listing", side_effect=self.listing),
             patch.object(downloads.artifacts, "api", side_effect=self.api),
-            patch.object(downloads.channel, "gh", side_effect=self.upload),
+            patch.object(downloads, "upload", side_effect=self.upload),
             patch.object(downloads, "download", side_effect=self.download),
             patch.object(downloads, "send", side_effect=self.send),
             patch.object(downloads, "summary"),
@@ -162,14 +163,16 @@ class VersionLifecycleTests(unittest.TestCase):
             self.assertFalse(self.doc)
             self.doc.update(id=1, html_url="https://example.org/release")
         else:
+            self.assertEqual(data["tag_name"], self.tag)
+            self.assertEqual(data["target_commitish"], self.lock["factory_commit"])
             self.assertEqual(path, "releases/1")
             self.assertTrue(self.doc["draft"])
         self.doc.update(data)
         return self.doc.copy()
 
-    def upload(self, command, op, tag, filename, option, repo):
-        self.assertEqual((command, op, tag, option), ("release", "upload", self.tag, "--repo"))
-        path = Path(filename)
+    def upload(self, repo, release_id, path):
+        self.assertEqual((repo, release_id), ("example/project", self.doc["id"]))
+        self.assertEqual(self.doc["tag_name"], self.tag)
         self.assertNotIn(path.name, self.files)
         self.files[path.name] = path.read_bytes()
         self.uploads += 1
@@ -182,9 +185,10 @@ class VersionLifecycleTests(unittest.TestCase):
         draft.open(create=True)
         path = self.root / draft.names["platform", "linux-x64"]
         path.write_bytes(b"original")
-        with patch.object(downloads.channel, "gh", side_effect=OSError("interrupted")):
+        with patch.object(downloads, "upload", side_effect=OSError("interrupted")):
             with self.assertRaises(OSError):
                 draft.append([path])
+        self.doc["tag_name"] = "untagged-123"
         resumed = downloads.VersionDraft(self.lock)
         self.assertFalse(resumed.open(create=True))
         resumed.append([path])

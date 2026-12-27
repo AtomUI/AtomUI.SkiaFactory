@@ -1,0 +1,61 @@
+name: Resume version uploads
+run-name: Resume ${{ inputs.kind }} · r${{ inputs.revision }}
+on:
+  workflow_dispatch:
+    inputs:
+      kind:
+        type: choice
+        options: [platform, cache]
+        required: true
+      index:
+        description: 已有草稿的原始构建索引 run_id/artifact_id/sha256
+        type: string
+        required: true
+      revision:
+        description: 草稿的发行修订号
+        type: string
+        default: '1'
+        required: true
+
+permissions:
+  contents: read
+
+env:
+  KIND: ${{ inputs.kind }}
+  REVISION: ${{ inputs.revision }}
+
+jobs:
+  plan:
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.select.outputs.tag }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - id: select
+        run: python -B -m scripts.actions plan
+
+  resume:
+    needs: plan
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    concurrency:
+      group: skia-version-${{ needs.plan.outputs.tag }}
+      queue: max
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - env:
+          STAGE: recover
+          INDEX_REF: ${{ inputs.index }}
+          GH_TOKEN: ${{ github.token }}
+        run: python -B -m scripts.actions.download_release
