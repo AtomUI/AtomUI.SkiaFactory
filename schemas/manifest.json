@@ -99,6 +99,55 @@
         ],
         "additionalProperties": false
       }
+    },
+    "consumer_commit": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}([0-9a-f]{24})?$"
+    },
+    "caches": {
+      "type": "object",
+      "minProperties": 5,
+      "maxProperties": 5,
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "variant": {
+            "enum": [
+              "regular",
+              "tsan"
+            ]
+          },
+          "manifest_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "skia_abi": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        },
+        "required": [
+          "name",
+          "size",
+          "sha256",
+          "variant",
+          "manifest_sha256",
+          "skia_abi"
+        ],
+        "additionalProperties": false
+      }
     }
   },
   "required": [

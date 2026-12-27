@@ -9,7 +9,7 @@ on:
         default: all
         options: [all, linux-x64, linux-x64-tsan, windows-x64, macos-arm64, macos-x64]
       mode:
-        description: 只检查计划、打包或打包后验证
+        description: package 归入版本草稿，plan 预览，verify 另做设备验证，artifacts 仅保留工件
         type: choice
         default: package
         options: [package, plan, verify, artifacts]
@@ -28,7 +28,7 @@ permissions:
 
 jobs:
   package:
-    uses: ./.github/workflows/platform.yml
+    uses: ./.github/workflows/publish.yml
     secrets:
       ACCESS_TOKEN: ${{ secrets.ACCESS_TOKEN }}
     with:

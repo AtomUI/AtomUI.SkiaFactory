@@ -63,6 +63,10 @@ def fetch(ref, role, directory, kind):
     meta = api(f"actions/artifacts/{artifact_id}")
     source = {"candidate": "candidate", "verification": "verify", "patches": "patches"}.get(role, kind)
     workflows = {source, kind} if role == "verification" else {source}
+    if kind == "cache" and role in ("lock", "package", "index", "verification"):
+        workflows.add("platform")  # The all-platform dispatch also builds caches.
+    if role == "lock":
+        workflows = {"platform", "cache"}
     require(
         run["event"] == "workflow_dispatch"
         and str(run["id"]) == run_id
@@ -92,8 +96,14 @@ def fetch(ref, role, directory, kind):
     require(digest(path) == expected, f"{role} digest mismatch")
     data = read(path)
     if role != "patches":
+        if role == "lock":
+            require(data["kind"] in ("platform","cache"), "unexpected lock family")
+            kind = data["kind"]
+        suffix = data.get("key", kind)
+        if role in ("package", "verification"):
+            suffix = f"{kind}-{suffix}"
         require(
-            data["kind"] == kind and data["producer"] == run["head_sha"] and match[1] == data.get("key", kind),
+            data["kind"] == kind and data["producer"] == run["head_sha"] and match[1] == suffix,
             "artifact kind, name or producer mismatch",
         )
     return data
@@ -120,7 +130,13 @@ def record(role, key, path):
 def index(kind, target, lock):
     root = workspace()
     links, missing = [], []
-    for row in select(target, kind):
+    requested = os.environ.get("REQUESTED")
+    rows = select(target, kind)
+    if requested:
+        keys = json.loads(requested)
+        rows = [r for r in rows if r["key"] in keys]
+        require(keys == [r["key"] for r in rows], "invalid pending selection")
+    for row in rows:
         key = row["key"]
         path = root / f"links/{key}.json"
         if not path.exists():

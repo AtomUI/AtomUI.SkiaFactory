@@ -16,14 +16,14 @@ from tools.download import inspect_archive
 def fetch_release(root, rid, ref):
     run_id, _, _ = parse_ref(ref)
     index = artifacts.fetch(ref,"index",root/"index","platform")
-    require(not index["missing"] and parse_ref(index["lock"])[0] == run_id, "incomplete input set")
+    require(parse_ref(index["lock"])[0] == run_id, "incomplete input set")
     rows = {r["key"]:r for r in index["packages"]}
-    require(set(rows) == {"linux-x64","linux-arm64"}, "expected the Linux group")
-    tag = f"build-platform-linux-{run_id}"
+    require(rid in rows, "missing requested Linux package")
+    lock = artifacts.fetch(index["lock"],"lock",root/"lock","platform")
+    tag = lock["tag"]
+    name = archive_name(tag,load_platforms()[rid])
     remote = artifacts.api("releases/tags/"+tag)
     require(not remote["draft"] and remote["target_commitish"] == index["producer"], "unrelated release")
-    lock = artifacts.fetch(index["lock"],"lock",root/"lock","platform")
-    name = archive_name(lock["tag"],load_platforms()[rid])
     item, = [a for a in remote["assets"] if a["name"] == name]
     require(item["digest"] == "sha256:" + rows[rid]["sha256"], "different published digest")
     archive = root / name

@@ -94,15 +94,6 @@ def main(command, *args):
         from . import candidate
 
         candidate.assemble_candidate(kind, env["PROFILE"], env["INDEXES"].split(","), env["PROOFS"].split(","))
-    elif command in ("preflight", "publish", "audit", "policy"):
-        from . import candidate, channel
-
-        if command == "policy":
-            channel.policy()
-        elif command == "publish":
-            channel.publish(candidate.reviewed(kind), env["OPERATION"])
-        else:
-            getattr(channel, command)(candidate.reviewed(kind))
     else:
         raise ValueError("unknown workflow command")
 

@@ -299,7 +299,13 @@ def inventory(source, profile, root, info, add):
     for name in public_headers(source, headers):
         add(headers["root"] + "/" + name, source / name)
     if "modules/skcms/skcms.h" in headers.get("other", []):
-        add("licenses/skcms/LICENSE", source / "modules/skcms/LICENSE")
+        # At m148 skcms ships inside Skia, with a BSD notice and upstream revision.
+        module = source / "modules/skcms"
+        add("licenses/skcms/README.chromium", module / "README.chromium")
+        info["dependencies"].append({
+            "name": "skcms", "version": (module / "version.sha1").read_text().strip(),
+            "source": profile["skia"]["archive_url"], "license": "licenses/skia.txt",
+        })
     if "vulkan_license" in profile:
         license_spec = profile["vulkan_license"]
         revision = re.search(r"/([a-f0-9]{40})\.tar\.gz$", license_spec["source"])

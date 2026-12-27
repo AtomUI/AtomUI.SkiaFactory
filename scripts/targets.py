@@ -5,6 +5,14 @@ import json
 from pathlib import Path
 import re
 
+CACHES = {
+    "linux-x64": ("VC-LNX64", "regular"),
+    "linux-x64-tsan": ("VC-TSAN", "tsan"),
+    "windows-x64": ("VC-WNX64", "regular"),
+    "macos-arm64": ("VC-MCA64", "regular"),
+    "macos-x64": ("VC-MCX64", "regular"),
+}
+
 _MANIFESTS = Path(__file__).resolve().parents[1] / "manifests"
 _TAG = re.compile(r"m[1-9][0-9]*-[0-9a-f]{10}(?:-r(?:[2-9]|[1-9][0-9]+))?")
 

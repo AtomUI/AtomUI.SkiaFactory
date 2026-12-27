@@ -75,7 +75,8 @@ def produce(row, batch, root, destination):
 
     observed = bindings(installed, facts)
     shutil.copyfile(record, destination / record.name)
-    bundle = destination / (manifest["tag"] + ".tar.gz")
+    from .version_release import cache_name
+    bundle = destination / cache_name(batch["tag"], row["key"])
     with tarfile.open(bundle, "w:gz", compresslevel=1) as tar:
         for item in sorted(sealed.rglob("*")):
             if item.is_file():

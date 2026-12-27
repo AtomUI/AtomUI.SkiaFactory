@@ -77,7 +77,7 @@ jobs:
       - id: upload
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: skia-verification-${{ matrix.target }}-${{ github.run_id }}-${{ github.run_attempt }}
+          name: skia-verification-${{ inputs.kind }}-${{ matrix.target }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ env.SF_WORK }}/verification
           if-no-files-found: error
       - env:

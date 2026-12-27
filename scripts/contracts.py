@@ -9,7 +9,7 @@ import re
 from jsonschema import Draft202012Validator, ValidationError
 from referencing import Registry, Resource
 
-from scripts.targets import load_platforms, validate_archive_name, validate_targets
+from scripts.targets import CACHES, load_platforms, validate_archive_name, validate_targets
 
 SCHEMAS = Path(__file__).resolve().parents[1] / "schemas"
 KINDS = ("manifest", "build-info", "verification")
@@ -137,6 +137,15 @@ def validate(kind, record):
         return
     if set(record["assets"]) != set(platforms):
         raise ValueError("manifest must contain exactly the platform catalog RIDs")
+    if ("caches" in record) != ("consumer_commit" in record):
+        raise ValueError("cache catalog and consumer commit must be provided together")
+    if "caches" in record:
+        if record["caches"].keys() != CACHES.keys():
+            raise ValueError("incomplete cache catalog")
+        for key, entry in record["caches"].items():
+            if (entry["name"] != f"vcpkg-{record['tag']}-{key}.tar.gz"
+                    or entry["variant"] != CACHES[key][1]):
+                raise ValueError(f"wrong cache binding: {key}")
     for rid, item in record["assets"].items():
         package = platforms[rid]
         validate_archive_name(record["tag"], package, item["name"])

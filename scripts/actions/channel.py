@@ -120,40 +120,6 @@ class GitHub:
         return remote
 
 
-def preflight(candidate):
-    transport = GitHub(candidate)
-    current = transport.lookup(candidate.repository, candidate.tag)
-    require(
-        not current or current.status == "draft" and set(current.assets) <= set(current.expected),
-        "occupied tag or conflicting attachments",
-    )
-    present = set(current.assets) if current else set()
-    summary(
-        f"### {candidate.repository} · {candidate.tag}\n\nBuilder {candidate.commit} · "
-        f"manifest {os.environ['MANIFEST']}\n"
-    )
-    for asset in candidate.assets:
-        state = "matched" if asset.attachment in present else "to upload or recheck after approval"
-        summary(f"- {asset.name} · {asset.attachment.sha256} · {state}")
-
-
-def publish(candidate, operation):
-    require(
-        os.environ.get("GITHUB_EVENT_NAME") == "workflow_dispatch"
-        and os.environ.get("GITHUB_WORKFLOW_REF", "").startswith(
-            f"{candidate.repository}/.github/workflows/publish.yml@refs/heads/"
-        ),
-        "unexpected release entry",
-    )
-    require(
-        os.environ["GITHUB_REF"] == "refs/heads/" + artifacts.api("")["default_branch"],
-        "release requires the default branch",
-    )
-    transport = GitHub(candidate, operation)
-    result = release.publish(transport, candidate, transport.permit)
-    summary(f"{candidate.tag} · {result.status} · {len(result.assets)} assets")
-
-
 def audit(candidate):
     report = {
         "repository": candidate.repository,

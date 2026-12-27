@@ -16,23 +16,27 @@ class MatrixTests(unittest.TestCase):
             for action in re.findall(r"uses: (\S+)", text):
                 if not action.startswith("./"):
                     self.assertRegex(action, r"@[0-9a-f]{40}$")
-            if path.name == "platform.yml":
-                doc = yaml.load(text, Loader=yaml.BaseLoader)
-                writes = {k for k,v in doc["jobs"].items() if v.get("permissions",{}).get("contents") == "write"}
-                self.assertEqual(writes, {"downloads"})
-                self.assertEqual(doc["jobs"]["downloads"]["needs"], ["plan","package","index"])
-                self.assertIn("default_branch",doc["jobs"]["downloads"]["if"])
-            elif path.name == "cache.yml":
-                doc = yaml.load(text, Loader=yaml.BaseLoader)
-                self.assertEqual(set(doc["jobs"]), {"package"})
-                self.assertEqual(doc["jobs"]["package"]["uses"], "./.github/workflows/platform.yml")
-            elif path.name != "publish.yml":
+            if path.name not in {"platform.yml", "cache.yml", "publish.yml"}:
                 self.assertNotIn("contents: write", text)
             self.assertNotIn("pull_request_target", text)
             self.assertNotIn("run: ${{", text)
         publish = yaml.load(Path(".github/workflows/publish.yml").read_text(), Loader=yaml.BaseLoader)
-        self.assertEqual(publish["jobs"]["release"]["environment"], "skia-release")
-        self.assertEqual(publish["jobs"]["release"]["needs"], "preflight")
+        self.assertEqual(set(publish["on"]), {"workflow_call"})
+        self.assertEqual(publish["permissions"], {"contents": "read"})
+        jobs = publish["jobs"]
+        writes = {k for k, v in jobs.items() if v.get("permissions", {}).get("contents") == "write"}
+        self.assertEqual(writes, {"reserve", "downloads"})
+        for key in writes:
+            self.assertIn("default_branch", jobs[key]["if"])
+            self.assertEqual(jobs[key]["concurrency"],
+                             {"group": "skia-version-${{ needs.plan.outputs.tag }}", "queue": "max"})
+        self.assertIn("inputs.mode == 'package'", jobs["reserve"]["if"])
+        self.assertIn("needs.reserve.result == 'success'", jobs["downloads"]["if"])
+        self.assertNotIn("needs.package.result == 'success'", jobs["downloads"]["if"])
+        self.assertEqual(jobs["package"]["strategy"]["fail-fast"], "false")
+        self.assertIn("needs.reserve.outputs.matrix", jobs["package"]["strategy"]["matrix"])
+        self.assertIn("skia-package-${{ inputs.kind }}-", str(jobs["package"]))
+        self.assertEqual(jobs["downloads"]["needs"], ["plan", "reserve", "package", "index"])
 
     def test_dropdown(self):
         workflows = Path(".github/workflows")
@@ -47,13 +51,16 @@ class MatrixTests(unittest.TestCase):
             self.assertEqual(inputs[key]["options"], choices)
             self.assertEqual(inputs[key]["default"], "all")
             self.assertEqual(inputs["mode"]["default"], "package")
-            package = doc["jobs"]["package"]
+            self.assertEqual(inputs["mode"]["options"], ["package", "plan", "verify", "artifacts"])
+            for job in doc["jobs"].values():
+                self.assertEqual(job["uses"], "./.github/workflows/publish.yml")
             if name == "platform":
-                self.assertEqual(package["strategy"]["fail-fast"], "false")
+                self.assertEqual(doc["jobs"]["caches"]["if"], "inputs.target == 'all'")
+                self.assertEqual(doc["jobs"]["caches"]["with"]["kind"], "cache")
+                self.assertEqual(doc["jobs"]["platform"]["with"]["target"], "${{ inputs.target }}")
             else:
-                self.assertEqual(package["uses"], "./.github/workflows/platform.yml")
-                self.assertEqual(package["with"]["kind"], "cache")
-                self.assertEqual(package["with"]["target"], "${{ inputs.profile }}")
+                self.assertEqual(doc["jobs"]["package"]["with"]["kind"], "cache")
+                self.assertEqual(doc["jobs"]["package"]["with"]["target"], "${{ inputs.profile }}")
 
     def test_selection(self):
         catalog = load_platforms()

@@ -2,7 +2,7 @@
 
 import re
 
-from scripts.targets import load_platforms
+from scripts.targets import CACHES, load_platforms
 from tools import progress
 
 from .common import (
@@ -19,13 +19,6 @@ from .common import (
 )
 
 GROUPS = {"linux": "linux", "windows": "windows", "macos": "macos", "android": "android", "wasm": "browser"}
-CACHES = {
-    "linux-x64": ("VC-LNX64", "regular"),
-    "linux-x64-tsan": ("VC-TSAN", "tsan"),
-    "windows-x64": ("VC-WNX64", "regular"),
-    "macos-arm64": ("VC-MCA64", "regular"),
-    "macos-x64": ("VC-MCX64", "regular"),
-}
 
 
 def revision(value):
@@ -147,7 +140,7 @@ def plan(kind, target, mode, rev, reuse=""):
         from .artifacts import fetch
 
         prior = fetch(reuse, "lock", workspace() / "previous", kind)
-        require(lock == prior, "batch differs from original factory, source, recipe or revision")
+        require(lock == dict(prior, kind=kind), "batch differs from original factory, source, recipe or revision")
     summary(
         f"## {kind} · {target} · {mode} · {len(rows)} packages · "
         f"{sum(len(r['targets']) for r in rows)} targets\n\n"
