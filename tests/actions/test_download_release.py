@@ -274,9 +274,9 @@ class VersionLifecycleTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "unexpected cache manifest"):
             sync(base, dict(approval, variant="regular"), target, fetch=fetch)
         self.assertEqual((target / "active" / (key + ".tsan")).read_text().strip(), installed.name)
-        self.files[name] = b"truncated"
-        with self.assertRaisesRegex(ValueError, "incorrect download digest"):
-            sync(base, approval, self.root / "fresh", fetch=fetch)
+        with patch.dict(self.files, {name: b"truncated"}):
+            with self.assertRaisesRegex(ValueError, "incorrect download digest"):
+                sync(base, approval, self.root / "fresh", fetch=fetch)
 
     def test_unexpected_bundle_members(self):
         key = "linux-x64"

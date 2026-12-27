@@ -53,6 +53,9 @@ def notes(repo, lock, files):
         "",
         f"Skia milestone **{lock['milestone']}** · [google/skia@{lock['sha'][:10]}]"
         f"(https://github.com/google/skia/commit/{lock['sha']})",
+        "",
+        "Platform SDKs use the standalone GN recipe. Product caches include the consumer patches. "
+        "The tables list build targets. Device validation is recorded separately.",
         "", "## Downloads",
     ]
     for title, keys in {**GROUPS, "vcpkg Binary Packages": tuple(CACHES)}.items():
