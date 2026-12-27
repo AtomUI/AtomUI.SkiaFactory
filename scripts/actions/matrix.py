@@ -94,8 +94,8 @@ def issues(row, kind):
                 require(
                     spec["variant"] == row["variant"]
                     and spec["profile"] == row["key"]
-                    and spec["recipe"]
-                    and spec["lock_sha256"],
+                    and spec["recipe"]["milestone"] == baseline()[0]["milestone"]
+                    and spec["lock_sha256"] == digest(ROOT / "manifests/atomvm/patches.lock.json"),
                     "cache profile/variant mismatch",
                 )
         except (KeyError, TypeError, ValueError) as exc:
@@ -103,40 +103,46 @@ def issues(row, kind):
     return missing
 
 
+def baseline():
+    from scripts.resolve import recipe_digest
+    source = read(ROOT / "manifests/skia.json")
+    consumer = read(ROOT / "manifests/atomvm/source.json")
+    lock = read(ROOT / "manifests/atomvm/patches.lock.json")
+    upstream = lock["skia_source"]
+    for key in ("milestone", "commit", "archive_url", "archive_sha256", "dawn_commit"):
+        require(source[key] == upstream[key], f"platform and consumer Skia {key} differ")
+    require(source["repository"].removesuffix(".git") == upstream["repository"].removesuffix(".git")
+            and source["recipe_sha256"] == recipe_digest(source)
+            and source["recipe"] == "manifests/toolchains.json"
+            and source["recipe_file_sha256"] == digest(ROOT / source["recipe"]),
+            "changed Skia source or recipe")
+    require(all(lock[key] == consumer[key] for key in ("repository", "commit"))
+            and lock["source_sha256"] == digest(ROOT / "manifests/atomvm/source.json"),
+            "mismatched consumer source")
+    return source, lock
+
+
 def batch(kind, rev):
-    # Hash every reviewed recipe, even for a single selection. No SDK or source downloads here.
-    files = ["manifests/toolchains.json"]
-    if kind == "platform":
-        files.extend(["manifests/platforms.json", "manifests/skia.json"])
-    if kind == "cache":
-        files.extend(["manifests/atomvm/source.json", "manifests/atomvm/patches.lock.json", "manifests/atomvm/ci-tools.json"])
-    files.extend(row["profile"] for row in select(kind=kind))
+    """Freeze both families so separate dispatches have the same version identity."""
+    require(kind in ("platform", "cache") and type(rev) is int and rev > 0, "invalid batch")
+    source, lock = baseline()
+    files = ["manifests/toolchains.json", "manifests/platforms.json", "manifests/skia.json",
+             "manifests/atomvm/source.json", "manifests/atomvm/patches.lock.json", "manifests/atomvm/ci-tools.json"]
+    files.extend(row["profile"] for family in ("platform", "cache") for row in select(kind=family))
     inventory = {p: digest(ROOT / p) if (ROOT / p).is_file() else None for p in files}
     builder = commit()
-    result = {
-        "kind": kind,
-        "producer": builder,
-        "factory_commit": builder,
-        "revision": rev,
-        "inputs": inventory,
-        "recipe_sha256": fingerprint(inventory),
-    }
-    if kind == "platform":
-        source = read(ROOT / "manifests/skia.json")
-        suffix = f"-r{rev}" if rev > 1 else ""
-        result.update(
-            tag=f"m{source['milestone']}-{source['commit'][:10]}{suffix}",
-            sha=source["commit"],
-            milestone=source["milestone"],
-            repository=source["repository"],
-        )
-    return result
+    suffix = f"-r{rev}" if rev > 1 else ""
+    return dict(kind=kind, producer=builder, factory_commit=builder, revision=rev, inputs=inventory,
+                recipe_sha256=fingerprint(inventory), tag=f"m{source['milestone']}-{source['commit'][:10]}{suffix}",
+                sha=source["commit"], milestone=source["milestone"], repository=source["repository"],
+                consumer_commit=lock["commit"], patches=len(lock["patches"]["skia"]))
 
 
 def plan(kind, target, mode, rev, reuse=""):
-    require(mode in ("plan", "package", "verify"), "unknown mode")
+    require(mode in ("plan", "package", "verify", "artifacts"), "unknown mode")
     rows = select(target, kind)
     lock = batch(kind, revision(rev))
+    output("tag", lock["tag"])
     if reuse:
         from .artifacts import fetch
 

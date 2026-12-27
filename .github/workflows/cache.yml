@@ -12,7 +12,7 @@ on:
         description: 只检查计划、打包或打包后验证
         type: choice
         default: package
-        options: [package, plan, verify]
+        options: [package, plan, verify, artifacts]
       revision:
         description: 发行修订号（正整数）
         type: string

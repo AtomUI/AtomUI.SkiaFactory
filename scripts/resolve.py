@@ -133,7 +133,7 @@ def freeze(lock, archive, root, builder_commit, refs=None, ref=None, *, preparin
     if not re.fullmatch(r"(?:[0-9a-f]{40}|[0-9a-f]{64})", builder_commit):
         raise ValueError("missing or invalid builder commit")
     identity = {"builder_commit": builder_commit, "resolver_sha256": digest(Path(__file__))}
-    template = lock.get("purpose") == "development_reference" and identity.keys().isdisjoint(lock)
+    template = lock.get("purpose") in {"development_reference", "release_baseline"} and identity.keys().isdisjoint(lock)
     if not (preparing or template) and not identity.keys() <= lock.keys():
         raise ValueError("frozen record is missing builder identity")
     for name, actual in identity.items():

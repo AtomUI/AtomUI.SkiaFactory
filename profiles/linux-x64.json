@@ -11,18 +11,18 @@
     "llvm_version": "23.1.5"
   },
   "skia": {
-    "milestone": 160,
-    "commit": "8545bf8ac90e133321053bad6cce3f8c33788984",
-    "archive_url": "https://codeload.github.com/google/skia/tar.gz/8545bf8ac90e133321053bad6cce3f8c33788984",
-    "archive_sha256": "158f93b857495a0fb1aa2b55755f276f70cf3d4b4deab9b585164f999c11b1b7",
+    "milestone": 148,
+    "commit": "e7c90ecca9444fe09598f1630ab7cee2c0ee027a",
+    "archive_url": "https://codeload.github.com/google/skia/tar.gz/e7c90ecca9444fe09598f1630ab7cee2c0ee027a",
+    "archive_sha256": "7b5158952ebc4e2ce8de19f036b7613e266705003469579d9e98070ead62fc3b",
     "patches": []
   },
   "source_identity": {
-    "DEPS": "6d3fc9f71a1a0a20e83a415b8974f1b85d1fe27d5b58d3d7e5644697f828f4bb",
-    "BUILD.gn": "2f5fe568f7b1852a3592e54cf10ccfcd2ed70a790e77ea460df80a1df9c96be6",
+    "DEPS": "d65ff929f8a373ea16b21d45d5489557d51389ba6583a5c9959d5487c02ce965",
+    "BUILD.gn": "a6339f05324b266aed20121a408c8ccc9f10b8e0c7e1fe0e972bcfd032f8742b",
     "gn/rm.py": "05debdbf09c9035e4f8939fc6fa221f63734d309c037a541eef77ce7f133fdbf",
     "bin/fetch-gn": "63dde68f1a40ccdb25c7570e2567fffdf2d9014b2827db96b894d08458cc3d68",
-    "include/core/SkMilestone.h": "c329c32e0411448bd341cc1b607f99114d044b48cda5cb71c396409de02839bc",
+    "include/core/SkMilestone.h": "1a1c4eb14a29448d54f11a6808615078bc55b7879335302b6008e5abafcb2bc2",
     "include/third_party/vulkan/vulkan/vulkan_core.h": "c115dc56f21dd0489fe2cfe00ab80ba5880ad601418f0c7d5e399812e8a7a21b"
   },
   "gn_tool": {
@@ -110,10 +110,10 @@
       ]
     },
     "freetype": {
-      "revision": "d68990db70d9066096c2a6af805af631a6af9ab2",
-      "url": "https://chromium.googlesource.com/chromium/src/third_party/freetype2/+archive/d68990db70d9066096c2a6af805af631a6af9ab2.tar.gz",
+      "revision": "264b5fbf5b912b39f98d038bf75d39be0a73f21b",
+      "url": "https://chromium.googlesource.com/chromium/src/third_party/freetype2/+archive/264b5fbf5b912b39f98d038bf75d39be0a73f21b.tar.gz",
       "archive_format": "gitiles-tar",
-      "sha256": "6d035854f68f05d18748aeaaf2206c5545ab4d8396f0371691ac5319eae1caa8",
+      "sha256": "ba55fa5068f4f97b7870477680e69189c7c40cabda778cfc054e0aabaa3ac2b7",
       "licenses": [
         "LICENSE.TXT",
         "docs/FTL.TXT",
@@ -134,10 +134,10 @@
       ]
     },
     "icu": {
-      "revision": "d578f2e8b7bd5938e21cfb6bf15c079e0aa5b738",
-      "url": "https://chromium.googlesource.com/chromium/deps/icu/+archive/d578f2e8b7bd5938e21cfb6bf15c079e0aa5b738.tar.gz",
+      "revision": "364118a1d9da24bb5b770ac3d762ac144d6da5a4",
+      "url": "https://chromium.googlesource.com/chromium/deps/icu/+archive/364118a1d9da24bb5b770ac3d762ac144d6da5a4.tar.gz",
       "archive_format": "gitiles-tar",
-      "sha256": "93c1ef5444293fb5320b60e574fa43641ede51256e9a7a30500efd2695d5ee39",
+      "sha256": "fcd87bc537e72fcb0b2e33ada0a43d57308e48ca3675676904f0bbd24dd14762",
       "licenses": [
         "LICENSE",
         "license.html",
@@ -189,10 +189,10 @@
       ]
     },
     "vulkanmemoryallocator": {
-      "revision": "eb744ea7a2b17040121b4bbb4d6f9e8a77e3cae7",
-      "url": "https://chromium.googlesource.com/external/github.com/GPUOpen-LibrariesAndSDKs/VulkanMemoryAllocator/+archive/eb744ea7a2b17040121b4bbb4d6f9e8a77e3cae7.tar.gz",
+      "revision": "a6bfc237255a6bac1513f7c1ebde6d8aed6b5191",
+      "url": "https://chromium.googlesource.com/external/github.com/GPUOpen-LibrariesAndSDKs/VulkanMemoryAllocator/+archive/a6bfc237255a6bac1513f7c1ebde6d8aed6b5191.tar.gz",
       "archive_format": "gitiles-tar",
-      "sha256": "6509edb12ea14a7f5891071397a251be4818fef41b3ad09a872f2352ce4a5f27",
+      "sha256": "29baaf10804acf36488d32f3b82cf24a54d6cc3be696c0ba90ab7ba458c54941",
       "licenses": [
         "LICENSE.txt"
       ]
@@ -435,7 +435,6 @@
       "SK_ENABLE_SKOTTIE",
       "SK_ENABLE_SKOTTIE_SKSLEFFECT",
       "SK_ENABLE_SVG",
-      "SK_ENABLE_YUVA_PACKED_422",
       "SK_FONTMGR_ANDROID_AVAILABLE",
       "SK_FONTMGR_FREETYPE_DIRECTORY_AVAILABLE",
       "SK_FONTMGR_FREETYPE_EMBEDDED_AVAILABLE",
@@ -476,7 +475,7 @@
     ]
   },
   "vulkan_license": {
-    "source": "https://chromium.googlesource.com/external/github.com/KhronosGroup/Vulkan-Headers/+archive/d277a0a3cda9c682708c93279f0c72cd6b0ae3f3.tar.gz",
+    "source": "https://chromium.googlesource.com/external/github.com/KhronosGroup/Vulkan-Headers/+archive/afe9eb980aa928a66d1c9c06f38c55dd59868720.tar.gz",
     "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
   },
   "samples": {
