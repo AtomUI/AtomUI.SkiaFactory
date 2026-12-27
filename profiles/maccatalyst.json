@@ -51,7 +51,11 @@
       "target_args": {
         "target_cpu": "arm64",
         "extra_cflags": [
-          "--target=arm64-apple-ios15.0-macabi"
+          "--target=arm64-apple-ios15.0-macabi",
+          "-iframework",
+          "$SDK/System/iOSSupport/System/Library/Frameworks",
+          "-isystem",
+          "$SDK/System/iOSSupport/usr/include"
         ],
         "extra_asmflags": [
           "--target=arm64-apple-ios15.0-macabi"
@@ -67,7 +71,11 @@
       "target_args": {
         "target_cpu": "x64",
         "extra_cflags": [
-          "--target=x86_64-apple-ios15.0-macabi"
+          "--target=x86_64-apple-ios15.0-macabi",
+          "-iframework",
+          "$SDK/System/iOSSupport/System/Library/Frameworks",
+          "-isystem",
+          "$SDK/System/iOSSupport/usr/include"
         ],
         "extra_asmflags": [
           "--target=x86_64-apple-ios15.0-macabi"

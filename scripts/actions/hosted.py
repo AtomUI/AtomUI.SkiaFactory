@@ -119,6 +119,12 @@ def apple_sdk(item):
     sdk = Path(xcrun("--show-sdk-path")).resolve(strict=True)
     require(sdk.is_relative_to(developer.resolve()) and xcrun("--show-sdk-version") == item["sdk"],
             f"unexpected SDK for {item['target']}: {sdk}")
+    if item["rid"] == "maccatalyst":
+        support = sdk / "System/iOSSupport"
+        require((support / "System/Library/Frameworks/UIKit.framework").is_dir(),
+                "selected macOS SDK does not supply Mac Catalyst UIKit")
+        item["target_args"] = {**item["target_args"], "extra_cflags": [
+            flag.replace("$SDK/", str(sdk) + "/") for flag in item["target_args"]["extra_cflags"]]}
     paths = {key: Path(xcrun("--find", exe)) for key, exe in
              (("cc", "clang"), ("cxx", "clang++"), ("ar", "libtool"))}
     files = [sdk / "SDKSettings.plist", sdk / "usr/include/stdlib.h", *paths.values()]

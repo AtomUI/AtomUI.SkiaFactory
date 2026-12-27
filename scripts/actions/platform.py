@@ -437,7 +437,12 @@ def make_spec(profile, batch, root, source, records):
             key = line.partition(" = ")[0]
             if key in {"ar", "cc", "cxx", "win_vc", "win_sdk", "clang_win", "xcode_sysroot", "skia_emsdk_dir"}:
                 line = f'{key} = "$TOOL_{key.upper()}"'
-            sdk = folder if item.get("family") else (folder / "sysroot" if "sysroot" in item else sdk_path(item))
+            if item.get("xcode"):
+                sdk = Path(os.environ["DEVELOPER_DIR"])
+            elif item.get("family"):
+                sdk = folder
+            else:
+                sdk = folder / "sysroot" if "sysroot" in item else sdk_path(item)
             lines.append(build.scrub(line, {"$SDK": sdk.resolve(), "$SOURCE": source, "$BUILD": folder / "build"}))
         args.write_text("\n".join(lines) + "\n", encoding="utf-8")
         add(package.output_directory(info, entry) + "/args.gn", args)
