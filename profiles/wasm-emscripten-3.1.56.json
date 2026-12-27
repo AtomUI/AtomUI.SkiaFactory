@@ -68,9 +68,10 @@
       "sha256": "8934b20f1769d15f2110574dd05e19149ff9af364e00e3b5e5c6edcbc120f8bb"
     }
   },
-  "run_note": "Activate Emscripten 3.1.56. Run bash build.sh in examples/minimal, serve that directory over HTTP and open index.html. Expect a red canvas and SKIA_PROBE WebGL2 ff0000ff followed by the renderer name.",
+  "run_note": "Activate Emscripten 3.1.56. Run bash build.sh in examples/minimal, serve that directory over HTTP and open index.html. Expect a red canvas and SKIA_PROBE WebGL2 ff0000ff followed by the renderer name. The .NET 10 workload needs the two LLVM SjLj helpers in workload_sjlj.c. Compile this file once with the same emcc flags as jump.c and link the object into your application. Do not reuse it with the 6.0.3 workload.",
   "samples": {
-    "build.sh": "0e7b6d89b64eb22d606ebb931ef2ef8c20a98bd7a240e4c013f3d8ec4f3b302f"
+    "build.sh": "995a6303e78212a6f6ceb02c5af17503ac66ae6ffa29bdb62467f283b0fd5dec",
+    "workload_sjlj.c": "fa64a56e71346da694a5e62be2d142d8521e3745689af1ab2cd88a8a2b9cf131"
   },
   "common_samples": {
     "browser/jump.c": "2c629d4483da4dcc055188132405189d72136c45c1905d361388fb50ee1968b5",

@@ -61,6 +61,13 @@ def link(root, rid):
     subprocess.run(["bash", "build.sh"], cwd=sample, env=env, check=True, timeout=600)
     require((sample / "drawing.js").stat().st_size and (sample / "drawing.wasm").read_bytes()[:4] == b"\0asm",
             "sample did not produce a WebAssembly application")
+    # Exercise the actual non-local jump even when no browser is attached.
+    (sample / "check.c").write_text("int jump_probe(void); int main(void){return jump_probe()!=7;}\n")
+    helpers = ["workload_sjlj.o"] if "workload_sjlj.c" in spec["samples"] else []
+    subprocess.run(["emcc", *spec["target_args"]["extra_cflags"], "check.c", "jump.o", *helpers,
+                    "-sENVIRONMENT=node", "-sEXIT_RUNTIME=1", "-o", "check.js"], cwd=sample, env=env,
+                   check=True, timeout=180)
+    subprocess.run(["node", "check.js"], cwd=sample, env=env, check=True, timeout=30)
     print(f"{rid} linked with the original {info['sha256']} archive")
 
 
