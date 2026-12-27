@@ -12,7 +12,7 @@ from unittest.mock import patch
 import zipfile
 
 from scripts import cache_catalog, package
-from scripts.actions import download_release as downloads, matrix, version_release
+from scripts.actions import download_release as downloads, matrix
 from scripts.actions.common import digest, fingerprint, read, write
 
 
@@ -34,11 +34,12 @@ class ReleaseSelectionTests(unittest.TestCase):
             "index": {"producer": self.sha, "lock": self.lock_ref, "packages": [self.item], "missing": []},
             "lock": self.lock,
             "package": dict(self.item, producer=self.sha, lock=self.lock_ref, tag=self.lock["tag"],
-                            name=self.archive.name, size=self.archive.stat().st_size),
+                            name=self.archive.name, size=self.archive.stat().st_size, build_info_sha256="a"*64),
         }
 
     def collect(self, selection, requested=None):
         with patch.object(downloads.artifacts, "fetch", side_effect=lambda _, kind, *args: self.inputs[kind]), \
+             patch.object(downloads, "sdk_entry", return_value={"build_info_sha256": "a"*64}), \
              patch.object(downloads, "commit", return_value=self.sha):
             return downloads.collect(self.root, "platform", selection, self.index_ref, "3", self.lock,
                                      requested or [self.key])
@@ -202,6 +203,8 @@ class VersionLifecycleTests(unittest.TestCase):
         self.assertEqual(self.tag, "m148-e7c90ecca9")
         self.assertEqual(matrix.batch("cache", 2)["tag"], self.tag + "-r2")
         draft = self.draft
+        self.assertFalse(draft.open(probe=True))
+        self.assertEqual(self.creates, 0)
         self.assertFalse(draft.open(create=True))
         _, raw = runpy.run_path("tests/contracts/package/test_contracts.py")["fixture"]()
         sdk, caches = [], []
@@ -236,9 +239,49 @@ class VersionLifecycleTests(unittest.TestCase):
         audit = self.root / "audit"
         audit.mkdir()
         trusted = sha256(self.files["manifest.json"]).hexdigest()
+        self.check_cache_restore(manifest, trusted)
         downloads.audit(self.tag, trusted, audit)
         self.assertTrue(read(audit / "audit.json")["verified"])
         self.files["SHA256SUMS"] += b"unexpected\n"
         with self.assertRaisesRegex(ValueError, "incorrect SHA256SUMS"):
             downloads.audit(self.tag, trusted, audit)
         self.assertFalse(read(audit / "audit.json")["verified"])
+
+    def check_cache_restore(self, manifest, trusted):
+        from tools.cache_sync import sync
+
+        key = "linux-x64-tsan"
+        row = manifest["caches"][key]
+        repo = "example/project"
+        name = row["name"]
+        with tarfile.open(self.root / name) as tar:
+            embedded = json.load(tar.extractfile("release-manifest.json"))
+        variant = embedded["variants"][row["variant"]]
+        approval = dict(repository=repo, tag=self.tag, profile=key, variant=row["variant"],
+                        version_manifest_sha256=trusted, manifest_sha256=row["manifest_sha256"],
+                        cache_manifest_sha256=variant["cache_manifest"]["sha256"])
+        base = f"https://example.org/{repo}/releases/download"
+        requests = []
+
+        def fetch(url):
+            requests.append(url)
+            return BytesIO(self.files[url.split("/")[-1]])
+
+        target = self.root / "restore"
+        installed = sync(base, approval, target, fetch=fetch)
+        self.assertEqual(requests, [f"{base}/{self.tag}/{n}" for n in ("manifest.json", name)])
+        self.assertEqual({p.stem for p in installed.glob("*/*.zip")}, {row["skia_abi"]})
+        with self.assertRaisesRegex(ValueError, "unexpected cache manifest"):
+            sync(base, dict(approval, variant="regular"), target, fetch=fetch)
+        self.assertEqual((target / "active" / (key + ".tsan")).read_text().strip(), installed.name)
+        self.files[name] = b"truncated"
+        with self.assertRaisesRegex(ValueError, "incorrect download digest"):
+            sync(base, approval, self.root / "fresh", fetch=fetch)
+
+    def test_unexpected_bundle_members(self):
+        key = "linux-x64"
+        path = self.root / self.draft.names["cache", key]
+        with tarfile.open(path, "w:gz") as tar:
+            tar.addfile(tarfile.TarInfo("../outside"), BytesIO())
+        with self.assertRaisesRegex(ValueError, "unexpected cache payload"):
+            downloads.cache_entry(path, self.lock, key)

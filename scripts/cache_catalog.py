@@ -3,12 +3,15 @@
 from collections.abc import Mapping
 from pathlib import Path
 import re
+import shutil
+import tarfile
 
 from jsonschema import Draft202012Validator
 from jsonschema.exceptions import ValidationError
 
 from scripts.cache_recipe import _identity
 from scripts.contracts import decode
+from scripts.targets import CACHES
 from tools.download import digest, safe_parts
 
 _SCHEMAS = Path(__file__).resolve().parents[1] / "schemas" / "cache"
@@ -194,3 +197,50 @@ def validate_release(doc):
             raise ValueError("unmapped release assets")
     except (AttributeError, KeyError, TypeError) as error:
         raise ValueError("invalid cache release format") from error
+
+
+def inspect_bundle(path, lock, key, repo, folder):
+    """Check one version attachment in a private directory. Only write flat regular files."""
+    def require(ok, message):
+        if not ok:
+            raise ValueError(message)
+
+    meta = {"release-manifest.json", "cache-manifest.json", "dependency-sbom.json"}
+    zips = {}
+    seen = set()
+    with tarfile.open(path, "r:gz") as tar:
+        for item in tar:
+            name = item.name
+            require(item.isfile() and name not in seen, f"invalid cache member: {name}")
+            seen.add(name)
+            if name in meta:
+                require(item.size <= 32 * 1024 * 1024, "oversized cache metadata")
+            else:
+                require(re.fullmatch("[a-f0-9]{2}/[a-f0-9]{64}[.]zip", name), "unexpected cache payload")
+            output = folder / Path(name).name
+            with tar.extractfile(item) as stream, output.open("xb") as target:
+                shutil.copyfileobj(stream, target)
+            if name not in meta:
+                zips[name] = (output.stat().st_size, digest(output))
+    require(meta <= seen, "missing cache metadata")
+    release_path = folder / "release-manifest.json"
+    doc = decode(release_path.read_text(encoding="utf-8"))
+    validate_release(doc)
+    variant = CACHES[key][1]
+    require(doc["repository"] == repo and doc["profile"] == key and list(doc["variants"]) == [variant]
+            and doc["recipe_commit"] == lock["consumer_commit"] and doc["builder_commit"] == lock["factory_commit"]
+            and doc["revision"] == lock["revision"], f"foreign cache: {key}")
+    group = doc["variants"][variant]
+    for field, name in (("cache_manifest", "cache-manifest.json"), ("sbom", "dependency-sbom.json")):
+        require(digest(folder / name) == group[field]["sha256"]
+                and (folder / name).stat().st_size == group[field]["size"], "cache metadata differs")
+    manifest, packages = load_metadata(folder / "cache-manifest.json", folder / "dependency-sbom.json")
+    require(manifest["variant"] == variant and manifest["input_digest"] == group["input_digest"]
+            and manifest["features"] == group["features"], "cache identity mismatch")
+    require(zips == {row["path"]: (row["size"], row["sha256"]) for row in packages.values()}
+            == {name: (doc["assets"][abi]["size"], doc["assets"][abi]["sha256"])
+                for name, abi in group["packages"].items()}, "cache ZIP set or bytes differ")
+    skia, = [row for row in packages.values() if row["name"] == "skia"]
+    require(skia["version"] == str(lock["milestone"]), "wrong cached Skia milestone")
+    return dict(name=f"vcpkg-{lock['tag']}-{key}.tar.gz", size=path.stat().st_size, sha256=digest(path), variant=variant,
+                manifest_sha256=digest(release_path), skia_abi=skia["abi"])

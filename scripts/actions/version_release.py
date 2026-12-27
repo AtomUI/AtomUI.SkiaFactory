@@ -1,7 +1,5 @@
 """The inventory and the rendered download page for one immutable Skia revision."""
-import hashlib
-import re
-import tarfile
+import os
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -107,45 +105,8 @@ def sdk_entry(path, lock, rid):
 
 
 def cache_entry(path, lock, key):
-    """Inspect embedded metadata and hash the original ZIPs without extracting executable content."""
-    with TemporaryDirectory(dir=path.parent) as temp, tarfile.open(path, "r:gz") as tar:
-        folder = Path(temp)
-        meta = {"release-manifest.json", "cache-manifest.json", "dependency-sbom.json"}
-        zips = {}
-        seen = set()
-        for item in tar:
-            name = item.name
-            require(item.isfile() and name not in seen, f"invalid cache member: {name}")
-            seen.add(name)
-            with tar.extractfile(item) as stream:
-                if name in meta:
-                    require(item.size <= 32 * 1024 * 1024, "oversized cache metadata")
-                    (folder / name).write_bytes(stream.read())
-                else:
-                    require(re.fullmatch("[a-f0-9]{2}/[a-f0-9]{64}[.]zip", name), "unexpected cache payload")
-                    zips[name] = (item.size, hashlib.file_digest(stream, "sha256").hexdigest())
-        require(meta <= seen, "missing cache metadata")
-        release_path = folder / "release-manifest.json"
-        doc = read(release_path)
-        cache_catalog.validate_release(doc)
-        variant = CACHES[key][1]
-        require(doc["profile"] == key and list(doc["variants"]) == [variant]
-                and doc["recipe_commit"] == lock["consumer_commit"] and doc["builder_commit"] == lock["factory_commit"]
-                and doc["revision"] == lock["revision"], f"foreign cache: {key}")
-        group = doc["variants"][variant]
-        for field, name in (("cache_manifest", "cache-manifest.json"), ("sbom", "dependency-sbom.json")):
-            require(digest(folder / name) == group[field]["sha256"]
-                    and (folder / name).stat().st_size == group[field]["size"], "cache metadata differs")
-        manifest, packages = cache_catalog.load_metadata(folder / "cache-manifest.json", folder / "dependency-sbom.json")
-        require(manifest["variant"] == variant and manifest["input_digest"] == group["input_digest"]
-                and manifest["features"] == group["features"], "cache identity mismatch")
-        require(zips == {row["path"]: (row["size"], row["sha256"]) for row in packages.values()}
-                == {name: (doc["assets"][abi]["size"], doc["assets"][abi]["sha256"])
-                    for name, abi in group["packages"].items()}, "cache ZIP set or bytes differ")
-        skia, = [row for row in packages.values() if row["name"] == "skia"]
-        require(skia["version"] == str(lock["milestone"]), "wrong cached Skia milestone")
-        return dict(name=path.name, size=path.stat().st_size, sha256=digest(path), variant=variant,
-                    manifest_sha256=digest(release_path), skia_abi=skia["abi"])
+    with TemporaryDirectory(dir=path.parent) as temp:
+        return cache_catalog.inspect_bundle(path, lock, key, os.environ["GITHUB_REPOSITORY"], Path(temp))
 
 
 def metadata(folder, lock, entries):

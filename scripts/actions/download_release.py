@@ -47,6 +47,12 @@ def collect(root, kind, selection, index_ref, run_id, lock, requested):
             primary = path
         require(primary.stat().st_size == r["size"] and digest(primary) == r["sha256"] == item["sha256"],
                 f"bad archive for {key}")
+        if kind == "cache":
+            require(cache_entry(path, lock, key)["manifest_sha256"] == r["sha256"],
+                    f"cache bundle does not contain the original release manifest: {key}")
+        else:
+            require(sdk_entry(path, lock, key)["build_info_sha256"] == r["build_info_sha256"],
+                    f"wrong SDK metadata for {key}")
         files.append(path)
     return files
 
@@ -111,16 +117,26 @@ class VersionDraft:
         marker = encode({"lock": self.key, "files": self.intent})
         return f"<!-- skiafactory {marker} -->\n\n" + notes(self.repo, self.lock, self.intent)
 
-    def open(self, *, create=False):
+    def open(self, *, create=False, probe=False):
         require(os.environ["GITHUB_EVENT_NAME"] == "workflow_dispatch"
                 and os.environ["GITHUB_REF"] == "refs/heads/" + artifacts.api("")["default_branch"]
                 and self.lock["factory_commit"] == commit(), "only a default-branch dispatch can stage downloads")
         versions = [r for r in self.listing("releases?per_page=100") if r["tag_name"] == self.tag]
         require(not self.refs(), "published or occupied tag; use the next revision")
         if not versions:
+            if probe:
+                return {}
             require(create, "version draft missing; restart the build plan")
-            versions = [send(self.repo, "releases", "POST", tag_name=self.tag, name=self.title, draft=True,
-                             target_commitish=commit(), body=self.body())]
+            new = send(self.repo, "releases", "POST", tag_name=self.tag, name=self.title, draft=True,
+                       target_commitish=commit(), body=self.body())
+            # gh release upload resolves drafts through the releases list, which can lag the POST.
+            for delay in (0, 1, 2, 4, 8, 16):
+                if delay:
+                    time.sleep(delay)
+                versions = [r for r in self.listing("releases?per_page=100") if r["tag_name"] == self.tag]
+                if versions:
+                    break
+            require(len(versions) == 1 and versions[0]["id"] == new["id"], "new draft not visible or ambiguous")
         require(len(versions) == 1, "ambiguous version draft")
         doc, = versions
         require(doc["draft"] and doc["tag_name"] == self.tag and doc["target_commitish"] == commit()
@@ -139,7 +155,7 @@ class VersionDraft:
 
     def match(self, assets):
         for name, item in assets.items():
-            require(self.intent.get(name) == {"size":item["size"], "sha256":item["digest"][7:]},
+            require(self.intent.get(name) == {"size": item["size"], "sha256": item["digest"][7:]},
                     f"untracked or conflicting attachment: {name}")
 
     def append(self, paths):
@@ -158,7 +174,7 @@ class VersionDraft:
         for path in paths:
             if path.name not in assets:
                 channel.gh("release", "upload", self.tag, str(path), "--repo", self.repo)
-        for delay in (0,1,2,4,8,16):
+        for delay in (0, 1, 2, 4, 8, 16):
             if delay:
                 time.sleep(delay)
             current = self.assets()
@@ -177,10 +193,10 @@ class VersionDraft:
         entries = {}
         with TemporaryDirectory(dir=root) as scratch:
             folder = Path(scratch)
-            for (kind,key), name in self.names.items():
+            for (kind, key), name in self.names.items():
                 path = folder / name
                 download(assets[name], path)
-                entries[kind,key] = (sdk_entry if kind == "platform" else cache_entry)(path,self.lock,key)
+                entries[kind, key] = (sdk_entry if kind == "platform" else cache_entry)(path, self.lock, key)
                 path.unlink()
             completed = self.append(metadata(folder, self.lock, entries))
         require(completed.keys() == self.expected | METADATA, "incomplete release set")
@@ -189,7 +205,7 @@ class VersionDraft:
                 and latest["body"].splitlines()[0] == self.body().splitlines()[0] and not self.refs(),
                 "draft changed during assembly")
         public = send(self.repo, f"releases/{self.id}", "PATCH", draft=False, name=self.title,
-                      body=notes(self.repo,self.lock,self.intent))
+                      body=notes(self.repo, self.lock, self.intent))
         require(not public["draft"] and public["tag_name"] == self.tag, "failed to publish version")
         for delay in (0, 1, 2, 4, 8, 16):
             if delay:
@@ -259,21 +275,21 @@ def main():
     draft = VersionDraft(lock)
     root = workspace()
     if env["STAGE"] == "reserve":
-        existing = draft.open(create=True)
+        existing = draft.open(probe=True)
         rows = json.loads(env["PLAN_MATRIX"])["include"]
-        pending = [row for row in rows if draft.names[kind,row["key"]] not in existing]
-        output("matrix", {"include":pending})
-        output("count",len(pending))
-        output("requested",[row["key"] for row in pending])
+        pending = [row for row in rows if draft.names[kind, row["key"]] not in existing]
+        output("matrix", {"include": pending})
+        output("count", len(pending))
+        output("requested", [row["key"] for row in pending])
         summary(f"### {draft.title} · {len(existing.keys() & draft.expected)}/18 staged · {len(pending)} selected")
         if not pending:
-            draft.finalize(existing,root)
+            draft.finalize(existing, root)
     else:
         require(env["STAGE"] == "append", "unknown release stage")
         files = collect(root, kind, env["SELECTION"], env["INDEX_REF"], env["GITHUB_RUN_ID"],
                         lock, json.loads(env["REQUESTED"]))
-        draft.open()
-        draft.finalize(draft.append(files),root)
+        draft.open(create=True)
+        draft.finalize(draft.append(files), root)
 
 
 if __name__ == "__main__":

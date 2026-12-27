@@ -24,6 +24,7 @@ def checks():
         "download",
         "toolchains",
         "cache/patches",
+        "cache/sync",
     ):
         tests = unittest.TestLoader().discover(str(ROOT / "tests" / suite))
         result = unittest.TextTestRunner().run(tests)

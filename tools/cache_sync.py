@@ -6,9 +6,10 @@ import shutil
 import tempfile
 from urllib.parse import quote, urlsplit
 
-from scripts.cache_catalog import component, load_metadata, validate_release
+from scripts.cache_catalog import component, inspect_bundle, load_metadata, validate_release
 from scripts.cache_recipe import tree_digest
-from scripts.contracts import decode
+from scripts.contracts import decode, validate
+from scripts.targets import validate_tag
 from tools.download import PROJECT, check_base_url, digest, download, installation_lock, verified_file
 
 _HASH = re.compile(r"[0-9a-f]{64}")
@@ -64,9 +65,12 @@ def _verify_installed(directory, downloads):
 def sync(base_url, approval, root, *, fetch=download, offline=False, local_inputs=None):
     """Synchronize an approved release variant and atomically select it."""
     required = {"repository", "tag", "profile", "variant", "manifest_sha256", "cache_manifest_sha256"}
+    unified = str(approval.get("tag", "")).startswith("m")
+    if unified:
+        required.add("version_manifest_sha256")
     if set(approval) != required:
         raise ValueError("complete approved cache identity required")
-    for key in ("manifest_sha256", "cache_manifest_sha256"):
+    for key in (k for k in required if k.endswith("_sha256")):
         if not _HASH.fullmatch(approval[key]):
             raise ValueError(f"invalid approval digest {key}")
     profile, variant = (component(approval[key]) for key in ("profile", "variant"))
@@ -80,10 +84,48 @@ def sync(base_url, approval, root, *, fetch=download, offline=False, local_input
         raise ValueError("cache root must be outside the repository and usable by vcpkg")
     root.mkdir(parents=True, exist_ok=True)
     with installation_lock(root):
+        if unified:
+            return _sync_version(base_url, tag, profile, variant, approval, root, fetch, offline, local_inputs)
         return _sync(base_url, tag, profile, variant, approval, root, fetch, offline, local_inputs)
 
 
-def _sync(base_url, tag, profile, variant, approval, root, fetch, offline, local_inputs):
+def _sync_version(base_url, tag, profile, variant, approval, root, fetch, offline, local_inputs):
+    """Materialize one approved cache, without requesting private per-ABI release URLs."""
+    validate_tag(tag)
+    base = base_url.rstrip("/") + "/" + tag + "/"
+    blobs = _directory(root / "blobs")
+
+    def obtain(name, sha, size=None):
+        def get(url):
+            if offline:
+                raise ValueError("required attachment is missing from offline cache")
+            return fetch(url)
+
+        target = blobs / (sha + ".blob")
+        verified_file(target, get, base + name, sha, size)
+        return target
+
+    catalog = obtain("manifest.json", approval["version_manifest_sha256"])
+    doc = decode(catalog.read_text(encoding="utf-8"))
+    validate("manifest", doc)
+    if doc["tag"] != tag or profile not in doc.get("caches", {}):
+        raise ValueError("version does not contain approved cache")
+    entry = doc["caches"][profile]
+    if entry["manifest_sha256"] != approval["manifest_sha256"] or entry["variant"] != variant:
+        raise ValueError("unexpected cache manifest or variant")
+    archive = obtain(entry["name"], entry["sha256"], entry["size"])
+    revision = int(tag.rsplit("-r", 1)[1]) if "-r" in tag else 1
+    with tempfile.TemporaryDirectory(dir=root) as temp:
+        folder = Path(temp)
+        observed = inspect_bundle(archive, dict(doc, revision=revision), profile, approval["repository"], folder)
+        if entry != observed:
+            raise ValueError("cache bundle differs from approved version")
+        manifest = decode((folder / "release-manifest.json").read_text(encoding="utf-8"))
+        return _sync(base_url, manifest["tag"], profile, variant, approval, root, fetch, offline,
+                     local_inputs, embedded=folder)
+
+
+def _sync(base_url, tag, profile, variant, approval, root, fetch, offline, local_inputs, *, embedded=None):
     blob_root = _directory(root / "blobs")
     installed = _directory(root / "installed")
     active = _directory(root / "active")
@@ -95,6 +137,13 @@ def _sync(base_url, tag, profile, variant, approval, root, fetch, offline, local
         return fetch(url)
 
     def fetch_blob(asset):
+        if embedded is not None:
+            name = asset["name"].removeprefix(variant + "-")
+            path = embedded / name
+            if path.parent != embedded or digest(path) != asset["sha256"] or (
+                    "size" in asset and path.stat().st_size != asset["size"]):
+                raise ValueError("cache member differs from approval")
+            return path
         target = blob_root / (asset["sha256"] + ".blob")
         verified_file(target, get, base + quote(asset["name"]), asset["sha256"], asset.get("size"))
         return target

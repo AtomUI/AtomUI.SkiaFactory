@@ -100,10 +100,14 @@ def load_platforms(path=_MANIFESTS / "platforms.json",
     return platforms
 
 
-def archive_name(tag, package):
-    """Generate the filename from a frozen release tag and a validated package."""
+def validate_tag(tag):
     if not _TAG.fullmatch(tag):
         raise ValueError(f"invalid release tag {tag!r}")
+
+
+def archive_name(tag, package):
+    """Generate the filename from a frozen release tag and a validated package."""
+    validate_tag(tag)
     return f"skia-{tag}-{package['target_name']}.tar.gz"
 
 

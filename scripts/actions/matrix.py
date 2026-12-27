@@ -142,7 +142,7 @@ def plan(kind, target, mode, rev, reuse=""):
         prior = fetch(reuse, "lock", workspace() / "previous", kind)
         require(lock == dict(prior, kind=kind), "batch differs from original factory, source, recipe or revision")
     summary(
-        f"## {kind} · {target} · {mode} · {len(rows)} packages · "
+        f"## {kind} · {target} · {mode} · {lock['tag']} · {len(rows)} packages · "
         f"{sum(len(r['targets']) for r in rows)} targets\n\n"
         "| Task | Package | Targets | Runner | Tools | Profile | Missing inputs |\n"
         "| --- | --- | --- | --- | --- | --- | --- |"
