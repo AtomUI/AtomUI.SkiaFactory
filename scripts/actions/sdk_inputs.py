@@ -17,7 +17,7 @@ from .source_inputs import dependencies
 
 def pins():
     profile = read(ROOT / "profiles/linux-x64.json")
-    for platform in ("mac-arm64", "windows-amd64"):
+    for platform in ("mac-amd64", "mac-arm64", "windows-amd64"):
         base = profile["gn_tool"]
         url = base["url"].replace("linux-amd64", platform)
         with urlopen(url, timeout=90) as response:
@@ -58,6 +58,10 @@ if __name__ == "__main__":
         print("SDK", [p.name for p in (vs.parents[2]/"Windows Kits/10/Include").glob("*")])
     elif toolchains.host_key().startswith("macos"):
         print("Xcode", [x.name for x in Path("/Applications").glob("Xcode*.app")])
-        subprocess.run(["xcodebuild", "-showsdks"], check=True)
+        for version in ("16.4", "26.6"):
+            dev = Path("/Applications") / f"Xcode_{version}.app/Contents/Developer"
+            if dev.is_dir():
+                subprocess.run(["xcodebuild", "-showsdks"], check=True,
+                               env=dict(os.environ, DEVELOPER_DIR=str(dev)))
     else:
         pins()
