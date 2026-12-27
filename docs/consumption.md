@@ -52,6 +52,6 @@ target_link_libraries(app PRIVATE SkiaFactory::skia)
 - **Windows** 使用实际目标的 MSVC 开发环境和静态 Release CRT（`/MT`）。CMake 样例把 `resources/icudtl.dat` 复制到程序目录。应用分发时也要携带该文件。
 - **macOS** 按包选择 `CMAKE_OSX_ARCHITECTURES=arm64` 或 `x86_64`。桌面 CMake 样例会核对蓝色背景和绿色前景像素。
 - **iOS、tvOS、Mac Catalyst** 在 `examples/minimal/` 打开 `Drawing.xcodeproj`。选择与归档匹配的设备、模拟器或 Catalyst 运行目标。真机需选择签名团队。工程引用随包静态 XCFramework，不依赖构建机路径。
-- **WebAssembly** 在匹配的 Emscripten 环境中进入 `examples/minimal/`，执行 `bash build.sh`，通过 HTTP 访问 `index.html`。样例检查 setjmp、异常处理、Skia Ganesh 的 WebGL 2 绘制和红色像素读回。3.1.56 使用旧版异常指令，6.0.3 使用标准异常指令。两者不能混合链接。
+- **WebAssembly** 在匹配的 Emscripten 环境中进入 `examples/minimal/`，执行 `bash build.sh`，通过 HTTP 访问 `index.html`。样例检查 setjmp、异常处理、Skia Ganesh 的 WebGL 2 绘制和红色像素读回。3.1.56 使用旧版异常指令，6.0.3 使用标准异常指令。两者不能混合链接。使用 .NET 10 的 3.1.56 工具包时，按 `build.sh` 一同编译 `workload_sjlj.c`。它补齐[该工作负载缺少的两个 setjmp 入口](https://github.com/dotnet/runtime/issues/129266)，只用于此版本。
 
 从历史 `build-*` 下载迁移时，将旧的逐批地址替换为同一版本的清单和直链。重新核对最低系统、工具链和 ABI，使用同一份 m148 归档内的头文件及静态库重新构建。缓存批准索引还需固定[版本总清单摘要](cache.md#2-组装发行与批准)。

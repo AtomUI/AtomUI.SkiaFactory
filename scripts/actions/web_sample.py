@@ -1,9 +1,12 @@
 """Link a packaged browser sample against only its matching .NET workload on Actions."""
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import os
 from pathlib import Path
 import shutil
 import subprocess
 import sys
+from threading import Thread
 
 from scripts import package, wasm
 from scripts.targets import archive_name, load_platforms
@@ -26,6 +29,29 @@ def fetch(root, rid, ref):
     archive = root / "input" / expected
     require(receipt["lock"] == index["lock"] and receipt["key"] == rid and receipt["name"] == expected
             and receipt["sha256"] == entry["sha256"] == digest(archive), "foreign WebAssembly package")
+
+
+def render(root, sample, env):
+    """Let the browser load the packaged JS/Wasm and report the actual renderer."""
+    chrome = shutil.which("google-chrome")
+    require(chrome, "no Chrome on the hosted browser runner")
+    serve = partial(SimpleHTTPRequestHandler, directory=str(sample))
+    with ThreadingHTTPServer(("127.0.0.1", 0), serve) as server:
+        worker = Thread(target=server.serve_forever, daemon=True)
+        worker.start()
+        try:
+            command = [chrome, "--headless", "--use-angle=swiftshader", "--enable-unsafe-swiftshader",
+                       "--disable-dev-shm-usage", f"--user-data-dir={root / 'chrome-profile'}",
+                       "--virtual-time-budget=45000", "--dump-dom",
+                       f"http://127.0.0.1:{server.server_port}/index.html"]
+            result = subprocess.run(command, env=env, text=True, stdout=subprocess.PIPE, timeout=120, check=True)
+        finally:
+            server.shutdown()
+            worker.join()
+    observed = result.stdout.partition('<pre id="status">')[2].partition("</pre>")[0]
+    print("Browser observation:", observed[:250])
+    require(observed.startswith("SKIA_PROBE WebGL2 ff0000ff ") and observed.split()[-1] != "ff0000ff",
+            "browser did not report a WebGL 2 draw and readback")
 
 
 def link(root, rid):
@@ -68,6 +94,7 @@ def link(root, rid):
                     "-sENVIRONMENT=node", "-sEXIT_RUNTIME=1", "-o", "check.js"], cwd=sample, env=env,
                    check=True, timeout=180)
     subprocess.run(["node", "check.js"], cwd=sample, env=env, check=True, timeout=30)
+    render(root, sample, env)
     print(f"{rid} linked with the original {info['sha256']} archive")
 
 

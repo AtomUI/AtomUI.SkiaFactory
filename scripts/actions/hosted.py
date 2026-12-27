@@ -61,6 +61,12 @@ def expand(spec):
     headers["excluded_directories"] = [path for path in headers["excluded_directories"]
                                        if not (apple and "/mtl/" in path or windows and "/dawn/" in path
                                                or web and "/ganesh/" in path)]
+    if apple:
+        headers["other"].extend(["include/ports/SkFontMgr_mac_ct.h", "include/ports/SkTypeface_mac.h"])
+        features["coretext"] = True
+    if windows:
+        headers["other"].append("include/ports/SkTypeface_win.h")
+        features["directwrite"] = True
     skip = {"SK_R32_SHIFT=16", "SK_VULKAN", "SK_ENABLE_AVX512_OPTS"}
     libraries = common["libraries"]
     common["dependencies"].pop("vulkanmemoryallocator")

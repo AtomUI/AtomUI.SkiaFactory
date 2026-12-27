@@ -63,7 +63,7 @@
     "rtti": false,
     "crt": "/MT"
   },
-  "run_note": "Configure CMake with the x64 developer environment and the static Release CRT. The sample exits with code 0 after checking two CPU pixels. D3D11 and D3D12 require separate hardware validation.",
+  "run_note": "Configure CMake with the x64 developer environment and the static Release CRT. Keep resources/icudtl.dat alongside your executable. The CMake sample copies it automatically and exits with code 0 after checking two CPU pixels. D3D11 and D3D12 require separate hardware validation.",
   "samples": {
     "main.cpp": "d42b12ea359de7db768ad41ad15cbec3f34d80bb0fc1529079f81ccfd03c0ee1"
   },

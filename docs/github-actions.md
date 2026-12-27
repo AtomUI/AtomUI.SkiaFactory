@@ -160,7 +160,11 @@ gh workflow run platform.yml --ref main -f target=android-x64 -f mode=artifacts
 | 组装 | `candidate.yml` 的 `indexes` 和 `proofs` 分别填写一份或多份索引、逐目标 `verification.json` 引用，多项用英文逗号分隔。缓存还需填写单个 `profile` |
 | 发布后回读 | `audit.yml` 的 `tag` 填公开版本标签，`manifest` 可填可信的 `manifest.json` 摘要。回读不依赖 Actions 工件保留期 |
 
-### 6.3 渠道验证
+### 6.3 浏览器样例链接
+
+在 `checks.yml` 中选择 `prepare=wasm-link`，`index_ref` 填入同时包含两份 WebAssembly 原件的索引引用。作业分别从归档提取随包样例，按各自的 SDK 最终链接并执行 setjmp 探针，在 Chrome 中通过 SwiftShader 运行 WebGL 2 绘制并核对读回像素。`prepare=wasm-sample` 另在隔离目录用当前提交的样例连接原 SDK，供修订样例时定位问题。后者不能用作原归档的样例签收证据。软件渲染结果只覆盖实际浏览器路径，不能据此声明硬件 GPU 通过。
+
+### 6.4 渠道验证
 
 [发布器](../scripts/actions/download_release.py)按版本核对标签、工厂提交、20 个附件和清单映射。`audit.yml` 重取全部原件并重算摘要。启用 GitHub 不可变发行时还会调用 `gh release verify` 和 `gh release verify-asset`。报告的 `immutable` 表示实际渠道状态。没有渠道证明时，文件一致性不能代替来源证明。产品采用需要按[阶段判定](developments/v1/deliverables.md#4-阶段判定)复核。
 
