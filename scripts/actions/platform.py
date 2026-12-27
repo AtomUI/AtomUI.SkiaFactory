@@ -435,18 +435,22 @@ def make_spec(profile, batch, root, source, records):
         target = item["target"]
         folder = root / target
         args = folder / "portable.gn"
+        if item.get("xcode"):
+            sdk = Path(os.environ["DEVELOPER_DIR"])
+        elif item.get("family"):
+            sdk = folder
+        else:
+            sdk = folder / "sysroot" if "sysroot" in item else sdk_path(item)
+        roots = {"$SDK": sdk.resolve(), "$SOURCE": source, "$BUILD": folder / "build"}
+        if rid == "maccatalyst":
+            from .hosted import catalyst_roots
+            roots.update(catalyst_roots(Path(os.environ["SDKROOT"])))
         lines = []
         for line in (folder / "build/args.gn").read_text(encoding="utf-8").splitlines():
             key = line.partition(" = ")[0]
             if key in {"ar", "cc", "cxx", "win_vc", "win_sdk", "clang_win", "xcode_sysroot", "skia_emsdk_dir"}:
                 line = f'{key} = "$TOOL_{key.upper()}"'
-            if item.get("xcode"):
-                sdk = Path(os.environ["DEVELOPER_DIR"])
-            elif item.get("family"):
-                sdk = folder
-            else:
-                sdk = folder / "sysroot" if "sysroot" in item else sdk_path(item)
-            lines.append(build.scrub(line, {"$SDK": sdk.resolve(), "$SOURCE": source, "$BUILD": folder / "build"}))
+            lines.append(build.scrub(line, roots))
         args.write_text("\n".join(lines) + "\n", encoding="utf-8")
         add(package.output_directory(info, entry) + "/args.gn", args)
     if profile.get("family") == "apple_mobile":

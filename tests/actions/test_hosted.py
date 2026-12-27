@@ -63,7 +63,7 @@ class HostedTests(unittest.TestCase):
         for key in ("ios", "tvos", "maccatalyst"):
             row, = matrix.select(key)
             profile = platform.load_profile(row)
-            with TemporaryDirectory() as tmp, patch.dict(os.environ, DEVELOPER_DIR=tmp), \
+            with TemporaryDirectory() as tmp, patch.dict(os.environ, DEVELOPER_DIR=tmp, SDKROOT=tmp), \
                     patch.object(platform, "inventory"), \
                     patch.object(package_apple, "frameworks", return_value=["libskia.xcframework"]):
                 root = Path(tmp)
@@ -80,6 +80,25 @@ class HostedTests(unittest.TestCase):
                 for target in row["targets"]:
                     name = f"out/Release-{key}/{target}/args.gn"
                     self.assertEqual((root / spec["files"][name]["source"]).read_text().strip(), "# " + target)
+
+    def test_catalyst_overlay_is_relocatable_and_real_host_paths_still_fail(self):
+        from scripts.actions.hosted import catalyst_roots
+        from scripts.contracts import _usage
+
+        dev = Path("/Applications/Xcode.app/Contents/Developer")
+        sdk = dev / "Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk"
+        headers = sdk / "System/iOSSupport/usr/include"
+        args = ["-isystem", build.scrub(str(headers), {"$SDK": dev})]
+        record = dict(usage={"compile": [], "link": []},
+                      build={"compile": {"test.o": args}, "overrides": {}})
+        with self.assertRaisesRegex(ValueError, "unredacted"):
+            _usage(record)
+        args[1] = build.scrub(str(headers), {"$SDK": dev, **catalyst_roots(sdk)})
+        self.assertEqual(args[1], "$CATALYST_HEADERS")
+        _usage(record)
+        args[1] = "/usr/include"
+        with self.assertRaisesRegex(ValueError, "unredacted"):
+            _usage(record)
 
     def test_dawn_and_static_crt(self):
         source = read(ROOT / "manifests/skia.json")

@@ -107,6 +107,12 @@ def freeze_sdk(item, base, files, **extra):
     return dict(item, sdk_combinations=[row], **extra)
 
 
+def catalyst_roots(sdk):
+    support = sdk / "System/iOSSupport"
+    return {"$CATALYST_HEADERS": support / "usr/include",
+            "$CATALYST_FRAMEWORKS": support / "System/Library/Frameworks"}
+
+
 def apple_sdk(item):
     developer = Path("/Applications") / f"Xcode_{item['xcode']}.app/Contents/Developer"
     os.environ["DEVELOPER_DIR"] = str(developer)
@@ -123,6 +129,7 @@ def apple_sdk(item):
         support = sdk / "System/iOSSupport"
         require((support / "System/Library/Frameworks/UIKit.framework").is_dir(),
                 "selected macOS SDK does not supply Mac Catalyst UIKit")
+        item["extra_roots"] = {key: str(value) for key, value in catalyst_roots(sdk).items()}
         item["target_args"] = {**item["target_args"], "extra_cflags": [
             flag.replace("$SDK/", str(sdk) + "/") for flag in item["target_args"]["extra_cflags"]]}
     paths = {key: Path(xcrun("--find", exe)) for key, exe in
