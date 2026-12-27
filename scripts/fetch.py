@@ -3,11 +3,12 @@
 import hashlib
 import os
 import re
+import socket
 import tarfile
 import tempfile
 import time
 from pathlib import Path
-from urllib.error import HTTPError
+from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit
 from urllib.request import urlopen
 
@@ -24,7 +25,13 @@ def open_asset(asset, opener):
                 raise
             error.close()
             print(f"HTTP {error.code} for asset {asset['sha256']}, retrying in {delay}s", flush=True)
-            time.sleep(delay)
+        except (URLError, ConnectionError, TimeoutError) as error:
+            reason = getattr(error, "reason", error)
+            if delay is None or not isinstance(reason, (socket.gaierror, ConnectionError, TimeoutError)):
+                raise
+            print(f"{type(reason).__name__} at {urlsplit(asset['url']).hostname} "
+                  f"for asset {asset['sha256']}, retrying in {delay}s", flush=True)
+        time.sleep(delay)
 
 
 def verify(path, asset):

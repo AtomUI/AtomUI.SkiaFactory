@@ -53,6 +53,22 @@ class AssetTests(unittest.TestCase):
         delay.assert_called_once_with(2)
         self.assertFalse(list(self.root.iterdir()))
 
+    def test_retry_same_pinned_url_on_transient_dns_failure(self):
+        import socket
+        from unittest.mock import Mock, patch
+        from urllib.error import URLError
+
+        asset = self.asset(b"verified")
+        dns = URLError(socket.gaierror("unavailable"))
+        opener = Mock(side_effect=[dns, io.BytesIO(b"verified")])
+        with patch("scripts.fetch.time.sleep"):
+            self.assertEqual(obtain(asset, self.root, opener=opener).read_bytes(), b"verified")
+        self.assertEqual([call.args[0] for call in opener.call_args_list], [asset["url"]] * 2)
+        with patch("scripts.fetch.time.sleep"), self.assertRaises(URLError):
+            fail = Mock(side_effect=dns)
+            obtain(self.asset(b"absent"), self.root, opener=fail)
+        self.assertEqual(fail.call_count, 4)
+
     def test_isolated_workspaces_cleanup(self):
         with workspace(self.root, "linux-x64", "Release", "normal") as first:
             with workspace(self.root, "linux-x64", "Release", "normal") as second:
