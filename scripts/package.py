@@ -208,7 +208,7 @@ def inspect_archive(path):
             members[name.casefold()] = member
         def read(name):
             member = members.get(name.casefold())
-            if member is None or member.name != prefix + "/" + name or member.size > 16 * 1024 * 1024:
+            if member is None or member.name != prefix + "/" + name or member.size > (48 if name == "build-info.json" else 16) * 1024 * 1024:
                 raise ValueError(f"missing or invalid archive metadata {name}")
             with tar.extractfile(member) as stream:
                 return stream.read()

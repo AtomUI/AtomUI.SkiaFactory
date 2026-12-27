@@ -15,7 +15,7 @@ from tools.download import check_base_url, digest, inspect_archive, validate_ins
 
 IDENTITY = {"schema_version", "tag", "factory_commit", "repository", "sha", "milestone", "recipe_sha256"}
 PROJECT = Path(__file__).resolve().parents[1]
-MAX_METADATA_BYTES = 16 * 1024 * 1024
+MAX_METADATA_BYTES = 48 * 1024 * 1024  # Up to three independent compile command inventories.
 
 
 def _verify_coverage(rid, targets, records):

@@ -1,4 +1,5 @@
 """Checks for the expanded platform matrix. No runner credentials are required."""
+import os
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
@@ -56,6 +57,29 @@ class HostedTests(unittest.TestCase):
             self.assertEqual(len(set(item["triple"] for item in platform.slices(profile))), len(row["targets"]))
             with self.assertRaises(ValueError):
                 platform.validate_profile(row, dict(profile, slices=profile["slices"][:-1]))
+
+    def test_every_apple_slice_gets_its_own_gn_arguments(self):
+        batch = matrix.batch("platform", 1)
+        for key in ("ios", "tvos", "maccatalyst"):
+            row, = matrix.select(key)
+            profile = platform.load_profile(row)
+            with TemporaryDirectory() as tmp, patch.dict(os.environ, DEVELOPER_DIR=tmp), \
+                    patch.object(platform, "inventory"), \
+                    patch.object(package_apple, "frameworks", return_value=["libskia.xcframework"]):
+                root = Path(tmp)
+                (root / "samples").mkdir()
+                records = {}
+                for target in row["targets"]:
+                    folder = root / target / "build"
+                    folder.mkdir(parents=True)
+                    (folder / "args.gn").write_text(f'# {target}')
+                    records[target] = dict(target={"id": target}, build={})
+                spec = platform.make_spec(profile, batch, root, root / "src", records)
+                paths = {name for name in spec["files"] if name.endswith("args.gn")}
+                self.assertEqual(paths, {f"out/Release-{key}/{target}/args.gn" for target in row["targets"]})
+                for target in row["targets"]:
+                    name = f"out/Release-{key}/{target}/args.gn"
+                    self.assertEqual((root / spec["files"][name]["source"]).read_text().strip(), "# " + target)
 
     def test_dawn_and_static_crt(self):
         source = read(ROOT / "manifests/skia.json")

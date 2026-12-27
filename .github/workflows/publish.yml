@@ -105,7 +105,9 @@ jobs:
     timeout-minutes: 360
     strategy:
       fail-fast: false
-      max-parallel: 4
+      # The hosted pool queues hardware independently. Waiting for Apple
+      # capacity must not consume all slots ahead of the WebAssembly jobs.
+      max-parallel: ${{ inputs.kind == 'platform' && 13 || 4 }}
       matrix: ${{ fromJSON(needs.reserve.outputs.matrix || needs.plan.outputs.matrix) }}
     env:
       KEY: ${{ matrix.key }}

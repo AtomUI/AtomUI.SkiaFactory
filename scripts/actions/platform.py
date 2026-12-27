@@ -430,6 +430,9 @@ def make_spec(profile, batch, root, source, records):
             "usage": dict(item["usage"], libraries=libraries),
         }
         info["targets"].append(entry)
+    # All slice names must be known before deriving even the first output path.
+    for item, entry in zip(items, info["targets"], strict=True):
+        target = item["target"]
         folder = root / target
         args = folder / "portable.gn"
         lines = []
