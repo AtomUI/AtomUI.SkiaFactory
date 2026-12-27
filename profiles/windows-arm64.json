@@ -1,0 +1,73 @@
+{
+  "family": "windows",
+  "rid": "win-arm64",
+  "arch": "arm64",
+  "target": "windows-arm64",
+  "host": "windows-x64",
+  "compiler_family": "llvm",
+  "sdk": "10.0.26100.0",
+  "toolset": "14.52.37025",
+  "gn_sdk_arg": "win_sdk",
+  "gn_patch": {
+    "path": "profiles/gn/windows.patch",
+    "sha256": "ee02ef18d9f857fad9020d28ea6acfb6b30550320376b6cf593ec3eee94058bb"
+  },
+  "minimum": "10.0",
+  "triple": "aarch64-pc-windows-msvc",
+  "instruction_set": "arm64 native SIMD",
+  "target_args": {
+    "target_cpu": "arm64",
+    "extra_cflags": [
+      "/MT"
+    ]
+  },
+  "defines": [
+    "SK_DAWN",
+    "SK_DAWN_HAS_D3D11",
+    "SK_DAWN_HAS_D3D12",
+    "SK_TYPEFACE_FACTORY_DIRECTWRITE",
+    "SK_FONTMGR_DIRECTWRITE_AVAILABLE",
+    "SK_FONTMGR_GDI_AVAILABLE",
+    "_HAS_EXCEPTIONS=0"
+  ],
+  "requires": [
+    "Windows 10+",
+    "MSVC 14.52.37025",
+    "Windows SDK 10.0.26100.0",
+    "Release /MT"
+  ],
+  "compile": [
+    "/std:c++20",
+    "/MT"
+  ],
+  "link": [
+    "/WHOLEARCHIVE:dawn_combined.lib",
+    "onecore.lib",
+    "user32.lib",
+    "delayimp.lib",
+    "dxguid.lib",
+    "dwrite.lib",
+    "gdi32.lib",
+    "ole32.lib",
+    "oleaut32.lib",
+    "advapi32.lib",
+    "windowscodecs.lib",
+    "d3d11.lib",
+    "d3d12.lib",
+    "dxgi.lib"
+  ],
+  "abi": {
+    "standard_library": "msvc-stl",
+    "mode": "MSVC arm64",
+    "exceptions": false,
+    "rtti": false,
+    "crt": "/MT"
+  },
+  "run_note": "Configure CMake with the arm64 developer environment and the static Release CRT. The sample exits with code 0 after checking two CPU pixels. D3D11 and D3D12 require separate hardware validation.",
+  "samples": {
+    "main.cpp": "5205b9a4eb1cfd036b72db7b2e11beb897add4603413621041613248023a54bc"
+  },
+  "common_samples": {
+    "linux-x64/drawing.hpp": "7026ee28a740d31d76ec9058241217a1fd7aac371d2a068df6aa7878b71c55ea"
+  }
+}

@@ -1,0 +1,32 @@
+--- a/third_party/dawn/build_dawn.py
++++ b/third_party/dawn/build_dawn.py
+@@ -122,4 +122,7 @@
+   if target_os == "Windows":
+     win_cfgs, win_cxx, win_ld = get_windows_settings(args)
++    triple = "aarch64-pc-windows-msvc" if args.target_cpu == "arm64" else "x86_64-pc-windows-msvc"
++    win_cfgs += [f"-DCMAKE_C_COMPILER_TARGET={triple}", f"-DCMAKE_CXX_COMPILER_TARGET={triple}"]
++    win_cxx += [f"--target={triple}"]
+     configure_cmd += win_cfgs
+     cxx_flags += win_cxx
+@@ -168,8 +171,7 @@
+
+   print(" ".join(configure_cmd))
+-  print("with environment", env)
+   subprocess.run(configure_cmd, check=True, env=env)
+
+-  build_cmd = [ninja_exe, "-C", build_dir, "-dkeepdepfile"] + build_targets
++  build_cmd = [ninja_exe, "-C", build_dir, "-j2", "-dkeepdepfile"] + build_targets
+   subprocess.run(build_cmd, check=True, env=env)
+
+--- a/third_party/dawn/cmake_utils.py
++++ b/third_party/dawn/cmake_utils.py
+@@ -266,7 +266,7 @@
+   # Explicitly tell CMake where to find the Resource Compiler, Manifest Tool, and Archiver.
+   rc_exe_path = os.path.join(args.win_sdk, "bin", args.win_sdk_version,
+-                             args.target_cpu, "rc.exe")
++                             "x64", "rc.exe")
+   win_cfgs.append(f"-DCMAKE_RC_COMPILER={rc_exe_path.replace(os.sep, '/')}")
+   mt_exe_path = os.path.join(args.win_sdk, "bin", args.win_sdk_version,
+-                             args.target_cpu, "mt.exe")
++                             "x64", "mt.exe")
+   win_cfgs.append(f"-DCMAKE_MT={mt_exe_path.replace(os.sep, '/')}")

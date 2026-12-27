@@ -175,7 +175,7 @@ def inspect_tool(path, name, spec, host):
                 raise ValueError(f"LLVM component {component} version mismatch: {reported.strip()}")
             components[component] = str(binary)
             component_sha256[component] = digest(binary)
-        resource = Path(subprocess.check_output([str(path), "-print-resource-dir"], text=True, timeout=20).strip())
+        resource = Path(subprocess.check_output([str(path), *(["--driver-mode=gcc"] if exe else []), "-print-resource-dir"], text=True, timeout=20).strip())
         if not (resource / "include/stddef.h").is_file():
             raise ValueError("LLVM resource headers missing")
         if host.startswith("linux-"):

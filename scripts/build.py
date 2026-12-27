@@ -224,7 +224,7 @@ def build(profile, source, output, tools, *, jobs=2, compile_timeout=600):
         identity = hashlib.sha256(json.dumps(files, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
         if identity != sdk["files_sha256"]:
             raise ValueError("SDK file inventory does not match its frozen digest")
-    roots.update(profile.get("extra_roots", {}))
+    roots.update({k: Path(v) for k, v in profile.get("extra_roots", {}).items()})
     executables = {}
     tool_hashes = {}
     for name in ("gn", "ninja", "cc", "cxx", "ar"):

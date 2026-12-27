@@ -408,6 +408,12 @@ def make_spec(profile, batch, root, source, records):
         libraries = [prefix + "/" + name for name in profile["libraries"]]
         for name, dest in zip(profile["libraries"], libraries):
             add(dest, root / profile["target"] / "build" / name)
+    if profile.get("family") == "windows":
+        from .windows_sdk import add_dawn_headers
+        build_dir = root / profile["target"] / "build"
+        add_dawn_headers(source, build_dir, add)
+        libraries.append(prefix + "/dawn_combined.lib")
+        add(libraries[-1], build_dir / "dawn_combined.lib")
     for item in items:
         target = item["target"]
         record = records[target]
