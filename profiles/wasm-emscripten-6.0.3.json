@@ -11,7 +11,7 @@
   "gn_sdk_arg": "skia_emsdk_dir",
   "gn_patch": {
     "path": "profiles/gn/wasm.patch",
-    "sha256": "a99a1c1e69c08ed8490ef4ae7ee02a719c4d74ba31493fb65a16d25184f4a663"
+    "sha256": "968d06339f7d77ed21b6f0a24696d14c7e97038f7c0a1a54ebb622615dc28e2f"
   },
   "target_args": {
     "extra_cflags": [

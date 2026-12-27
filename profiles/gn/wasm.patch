@@ -10,3 +10,16 @@
        ]
        cflags = common
        ldflags = common
+--- a/gn/toolchain/BUILD.gn
++++ b/gn/toolchain/BUILD.gn
+@@ -470,8 +470,4 @@
+     }
+     link = cxx
+-
+-    if (!is_canvaskit) {
+-      deps = [ "//gn/toolchain/emsdk:activate(//gn/toolchain:$host_toolchain)" ]
+-    }
+-  }
+-}
++  }
++}
