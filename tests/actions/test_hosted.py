@@ -63,7 +63,7 @@ class HostedTests(unittest.TestCase):
         for key in ("ios", "tvos", "maccatalyst"):
             row, = matrix.select(key)
             profile = platform.load_profile(row)
-            with TemporaryDirectory() as tmp, patch.dict(os.environ, DEVELOPER_DIR=tmp, SDKROOT=tmp), \
+            with TemporaryDirectory() as tmp, patch.dict(os.environ, {}, clear=True), \
                     patch.object(platform, "inventory"), \
                     patch.object(package_apple, "frameworks", return_value=["libskia.xcframework"]):
                 root = Path(tmp)
@@ -73,6 +73,7 @@ class HostedTests(unittest.TestCase):
                     folder = root / target / "build"
                     folder.mkdir(parents=True)
                     (folder / "args.gn").write_text(f'# {target}')
+                    platform.export_gn({"sdk_combinations": [{"path": tmp}]}, root / "src", folder.parent)
                     records[target] = dict(target={"id": target}, build={})
                 spec = platform.make_spec(profile, batch, root, root / "src", records)
                 paths = {name for name in spec["files"] if name.endswith("args.gn")}
@@ -99,6 +100,22 @@ class HostedTests(unittest.TestCase):
         args[1] = "/usr/include"
         with self.assertRaisesRegex(ValueError, "unredacted"):
             _usage(record)
+
+    def test_catalyst_export_uses_only_the_slice_roots(self):
+        from scripts.actions.hosted import catalyst_roots
+        with TemporaryDirectory() as tmp, patch.dict(os.environ, {}, clear=True):
+            root = Path(tmp)
+            (root / "build").mkdir()
+            sdk = root / "MacOSX.sdk"
+            roots = catalyst_roots(sdk)
+            (root / "build/args.gn").write_text(
+                f'xcode_sysroot = "{sdk}"\nextra_cflags = ["-isystem", "{roots["$CATALYST_HEADERS"]}"]\n')
+            platform.export_gn({"sdk_combinations": [{"path": tmp}], "extra_roots": roots},
+                               root / "src", root)
+            text = (root / "portable.gn").read_text()
+            self.assertIn("$CATALYST_HEADERS", text)
+            self.assertNotIn("/usr/include", text)
+            self.assertNotIn(tmp, text)
 
     def test_dawn_and_static_crt(self):
         source = read(ROOT / "manifests/skia.json")

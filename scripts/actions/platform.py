@@ -222,6 +222,20 @@ def tools_for(item, root, cache):
     return table
 
 
+def export_gn(item, source, folder):
+    """Normalize the flags while this slice's verified SDK and tool roots are in scope."""
+    sdk = Path(item["sdk_combinations"][0]["path"]).resolve(strict=True)
+    roots = {"$SDK": sdk, "$SOURCE": source, "$BUILD": folder / "build"}
+    roots.update({name: Path(value) for name, value in item.get("extra_roots", {}).items()})
+    lines = []
+    for line in (folder / "build/args.gn").read_text(encoding="utf-8").splitlines():
+        key = line.partition(" = ")[0]
+        if key in {"ar", "cc", "cxx", "win_vc", "win_sdk", "clang_win", "xcode_sysroot", "skia_emsdk_dir"}:
+            line = f'{key} = "$TOOL_{key.upper()}"'
+        lines.append(build.scrub(line, roots))
+    (folder / "portable.gn").write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
 def compile_slices(row, profile, batch, root):
     jobs = resources(root)
     cache = Path(os.environ.get("SF_ASSET_CACHE", root / "cache"))
@@ -284,6 +298,7 @@ def compile_slices(row, profile, batch, root):
                 for name in item["libraries"]:
                     arch = subprocess.check_output(["xcrun", "lipo", "-archs", folder/"build"/name], text=True)
                     require(arch.strip() == item["triple"].split("-")[0], f"wrong macOS architecture: {name}")
+        export_gn(item, source, folder)
         records[target] = record
         write(folder / "build-record.json", record)
     return source, records
@@ -431,28 +446,9 @@ def make_spec(profile, batch, root, source, records):
         }
         info["targets"].append(entry)
     # All slice names must be known before deriving even the first output path.
-    for item, entry in zip(items, info["targets"], strict=True):
-        target = item["target"]
-        folder = root / target
-        args = folder / "portable.gn"
-        if item.get("xcode"):
-            sdk = Path(os.environ["DEVELOPER_DIR"])
-        elif item.get("family"):
-            sdk = folder
-        else:
-            sdk = folder / "sysroot" if "sysroot" in item else sdk_path(item)
-        roots = {"$SDK": sdk.resolve(), "$SOURCE": source, "$BUILD": folder / "build"}
-        if rid == "maccatalyst":
-            from .hosted import catalyst_roots
-            roots.update(catalyst_roots(Path(os.environ["SDKROOT"])))
-        lines = []
-        for line in (folder / "build/args.gn").read_text(encoding="utf-8").splitlines():
-            key = line.partition(" = ")[0]
-            if key in {"ar", "cc", "cxx", "win_vc", "win_sdk", "clang_win", "xcode_sysroot", "skia_emsdk_dir"}:
-                line = f'{key} = "$TOOL_{key.upper()}"'
-            lines.append(build.scrub(line, roots))
-        args.write_text("\n".join(lines) + "\n", encoding="utf-8")
-        add(package.output_directory(info, entry) + "/args.gn", args)
+    for entry in info["targets"]:
+        folder = root / entry["target"]["id"]
+        add(package.output_directory(info, entry) + "/args.gn", folder / "portable.gn")
     if profile.get("family") == "apple_mobile":
         from scripts.package_apple import sample_project
         template = (ROOT / "tests/consumer/apple/project.pbxproj.in").read_text(encoding="utf-8")
