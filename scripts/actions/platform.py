@@ -225,19 +225,7 @@ def tools_for(item, root, cache):
 def compile_slices(row, profile, batch, root):
     jobs = resources(root)
     cache = Path(os.environ.get("SF_ASSET_CACHE", root / "cache"))
-    source_lock = read(ROOT / "manifests/skia.json")
-    archive = fetch.obtain_skia(source_lock, cache)
-    lock = resolve.freeze(source_lock, archive, ROOT, batch["factory_commit"])
-    if profile.get("gn_patch"):
-        lock["patches"] = [*lock["patches"], profile["gn_patch"]]
-        lock["recipe_sha256"] = resolve.recipe_digest(lock)
-    source = workspace.prepare_source(archive, lock, ROOT, root)
-    for name, asset in profile["dependencies"].items():
-        require(Path(name).name == name and name not in (".", ".."), "invalid dependency")
-        folder = source / "third_party/externals" / name
-        folder.mkdir(parents=True)
-        with tarfile.open(fetch.obtain(asset, cache)) as dep:
-            dep.extractall(folder, filter="data")
+    prepared = []
     records = {}
     for item in slices(profile):
         target = item["target"]
@@ -253,6 +241,22 @@ def compile_slices(row, profile, batch, root):
         if item.get("family") == "windows":
             from .windows_sdk import configure
             configure(item, tools, folder, cache)
+        prepared.append((item, tools, folder))
+    source_lock = read(ROOT / "manifests/skia.json")
+    archive = fetch.obtain_skia(source_lock, cache)
+    lock = resolve.freeze(source_lock, archive, ROOT, batch["factory_commit"])
+    if profile.get("gn_patch"):
+        lock["patches"] = [*lock["patches"], profile["gn_patch"]]
+        lock["recipe_sha256"] = resolve.recipe_digest(lock)
+    source = workspace.prepare_source(archive, lock, ROOT, root)
+    for name, asset in profile["dependencies"].items():
+        require(Path(name).name == name and name not in (".", ".."), "invalid dependency")
+        folder = source / "third_party/externals" / name
+        folder.mkdir(parents=True)
+        with tarfile.open(fetch.obtain(asset, cache)) as dep:
+            dep.extractall(folder, filter="data")
+    for item, tools, folder in prepared:
+        target = item["target"]
         record = build.build(item, source, folder / "build", tools, jobs=jobs, compile_timeout=18000)
         if record["target"]["os"] in ("linux", "android"):
             for library in item["libraries"]:

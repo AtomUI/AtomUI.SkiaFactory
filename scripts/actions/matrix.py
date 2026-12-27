@@ -1,5 +1,6 @@
 """Derive scheduling and immutable batch identities from the checked-out factory."""
 
+import os
 import re
 
 from scripts.targets import CACHES, load_platforms
@@ -159,6 +160,13 @@ def plan(kind, target, mode, rev, reuse=""):
         elif kind == "cache":
             runner = {"macos-arm64":"macos-26", "macos-x64":"macos-26-intel",
                       "windows-x64":"windows-2025-vs2026"}[row["key"]]
+            key = "SKIA_CACHE_" + row["key"].replace("-", "_").upper()
+            if label := os.environ.get(key):
+                require(re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,62}", label), "invalid cache runner label")
+                require(os.environ.get("GITHUB_EVENT_NAME") == "workflow_dispatch" and
+                        os.environ.get("GITHUB_REF") == "refs/heads/" + os.environ.get("DEFAULT_BRANCH", ""),
+                        "custom cache runner requires the default branch")
+                runner = label
         elif row["host"] == "macos":
             runner = "macos-15"
         elif row["host"] == "windows":

@@ -46,6 +46,10 @@ jobs:
       - id: select
         env:
           REUSE_LOCK: ${{ inputs.reuse_lock }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          SKIA_CACHE_WINDOWS_X64: ${{ vars.SKIA_CACHE_WINDOWS_X64 }}
+          SKIA_CACHE_MACOS_X64: ${{ vars.SKIA_CACHE_MACOS_X64 }}
+          SKIA_CACHE_MACOS_ARM64: ${{ vars.SKIA_CACHE_MACOS_ARM64 }}
           GH_TOKEN: ${{ github.token }}
         run: python -B -m scripts.actions plan
       - id: upload
@@ -130,7 +134,11 @@ jobs:
         shell: pwsh
         run: |
           $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio/Installer/vswhere.exe'
-          $install = & $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          $vs = (Get-Content -Raw (Join-Path $env:SF_MIRROR "tools/dev_env/manifest.json") | ConvertFrom-Json).profiles.'windows-x64-msvc'.vs
+          $vsInstance = & $vswhere -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -format json | ConvertFrom-Json |
+            Where-Object { $_.catalog.productDisplayVersion -eq $vs } | Select-Object -First 1
+          $install = $vsInstance.installationPath
+          if (-not $install) { $install = & $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath }
           if (-not $install) { throw 'Visual Studio x64 toolset unavailable' }
           $init = Join-Path $install 'Common7/Tools/VsDevCmd.bat'
           $variables = & cmd.exe /d /s /c "`"$init`" -no_logo -arch=x64 -host_arch=x64 && set"

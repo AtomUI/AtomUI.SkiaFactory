@@ -1,5 +1,6 @@
 """Resolve the standalone MSVC ABI and inspect the complete COFF archives."""
 import os
+import subprocess
 from pathlib import Path
 
 from scripts import toolchains
@@ -19,8 +20,6 @@ def prepare_windows(item, root, cache):
     files = [sdk/"Include"/version/"um/windows.h", sdk/"Include"/version/"ucrt/stdio.h", *libs]
     require(all(p.is_file() for p in (msvc/"include/vector", msvc/"lib"/arch/"libcmt.lib")),
             f"missing MSVC {item['toolset']} for {arch}")
-    for file in libs + [msvc/"lib"/arch/"libcmt.lib"]:
-        check_machine(file, arch)
     return freeze_sdk(item, sdk, files, vc=vc)
 
 
@@ -33,6 +32,21 @@ def configure(item, tools, folder, cache):
     item["extra_roots"] = {"$VC": str(item["vc"]), "$LLVM": str(clang.parent)}
     item["build_env"] = dict(PATH=os.pathsep.join([str(ninja), str(Path(cmake["path"]).parent),
                                                    str(clang), os.environ["PATH"]]))
+    # SDK import libraries may contain hybrid ARM64X stubs and MSVC LTCG
+    # records. Check the target by linking actual CRT and Win32 references.
+    sdk = Path(item["sdk_combinations"][0]["path"])
+    msvc = item["vc"] / "Tools/MSVC" / item["toolset"]
+    include, lib = sdk / "Include" / item["sdk"], sdk / "Lib" / item["sdk"]
+    arch = item["arch"]
+    probe = folder / "target.cpp"
+    probe.write_text('#include <windows.h>\n#include <cstdio>\nint main(){return printf("%lu", GetCurrentProcessId());}\n')
+    headers = [msvc / "include", *(include / n for n in ("um", "shared", "ucrt"))]
+    libs = [d / arch for d in (lib / "um", lib / "ucrt", msvc / "lib")]
+    subprocess.run([tools["cc"]["path"], "--target=" + item["triple"], "/nologo", "/c", "/MT", "/X",
+                    *["/I" + str(path) for path in headers], probe], cwd=folder, check=True)
+    subprocess.run([tools["ar"]["path"], "/machine:" + arch, "/out:target.exe", "target.obj", "kernel32.lib",
+                    *["/libpath:" + str(path) for path in libs]], cwd=folder, check=True)
+    toolchains.check_arch(folder / "target.exe", "windows-" + arch)
     item["vc"] = str(item["vc"])
 
 
