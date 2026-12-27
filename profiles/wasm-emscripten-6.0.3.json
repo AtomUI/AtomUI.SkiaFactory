@@ -78,6 +78,6 @@
   "common_samples": {
     "browser/jump.c": "2c629d4483da4dcc055188132405189d72136c45c1905d361388fb50ee1968b5",
     "web/index.html": "009b9d0e14da9d49318f6782141fbf6bb7e737d5c7b3b25d77afcc157bf2a47b",
-    "web/main.cpp": "294f2a9542f57fa598143430287f168970c5da2b045ea4c65f2e0ab32f6e3f3c"
+    "web/main.cpp": "2bcaf7a5e74c0c4c2e2c8eed32ac71412fab7fe0867c3da4a5d88d9fbf3864ea"
   }
 }

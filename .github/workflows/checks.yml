@@ -9,7 +9,7 @@ on:
         description: Select a source preparation job
         type: choice
         default: none
-        options: [none, vulkan-loader, linux-arm64, linux-release, android, source-pins, sdk-pins, wasm-link]
+        options: [none, vulkan-loader, linux-arm64, linux-release, android, source-pins, sdk-pins, wasm-link, wasm-sample]
       index_ref:
         description: Batch index for Linux readback or WebAssembly linking
         type: string
@@ -256,7 +256,7 @@ jobs:
           done
 
   wasm-link:
-    if: inputs.prepare == 'wasm-link'
+    if: inputs.prepare == 'wasm-link' || inputs.prepare == 'wasm-sample'
     permissions:
       contents: read
       actions: read
@@ -268,6 +268,7 @@ jobs:
         version: ['3.1.56', '6.0.3']
     env:
       VERSION: ${{ matrix.version }}
+      PREPARE: ${{ inputs.prepare }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:

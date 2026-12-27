@@ -1,6 +1,7 @@
 """Link a packaged browser sample against only its matching .NET workload on Actions."""
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 
@@ -8,7 +9,7 @@ from scripts import package, wasm
 from scripts.targets import archive_name, load_platforms
 from tools.download import inspect_archive
 from . import artifacts, matrix, platform
-from .common import digest, parse_ref, read, require, workspace
+from .common import ROOT, digest, parse_ref, read, require, workspace
 from .web_sdk import prepare_web
 
 
@@ -38,6 +39,18 @@ def link(root, rid):
     inspect_archive(archive, top, root, extracting=True)
     sample = root / top / "examples/minimal"
     expected = {**spec["samples"], **{Path(name).name: sha for name, sha in spec["common_samples"].items()}}
+    if os.environ.get("PREPARE") == "wasm-sample":
+        # Development only. Test the proposed example outside the original extraction.
+        print("Checking proposed sample sources against the previous SDK. Not an archive acceptance result.")
+        proposed = root / "proposed/examples/minimal"
+        proposed.mkdir(parents=True)
+        for folder in ("include", "out"):
+            (proposed.parents[1] / folder).symlink_to(root / top / folder, target_is_directory=True)
+        for name in spec["common_samples"]:
+            shutil.copyfile(ROOT / "tests/consumer" / name, proposed / Path(name).name)
+        for name in spec["samples"]:
+            shutil.copyfile(ROOT / "tests/consumer" / row["targets"][0] / name, proposed / name)
+        sample = proposed
     for name, sha in expected.items():
         require(digest(sample / name) == sha, f"sample input differs: {name}")
     item = prepare_web(spec, root, root / "downloads")
