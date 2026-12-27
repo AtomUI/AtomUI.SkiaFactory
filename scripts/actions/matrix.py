@@ -168,7 +168,7 @@ def plan(kind, target, mode, rev, reuse=""):
                         "custom cache runner requires the default branch")
                 runner = label
         elif row["host"] == "macos":
-            runner = "macos-15"
+            runner = "macos-15-intel" if not missing and read(ROOT / row["profile"])["host"] == "macos-x64" else "macos-15"
         elif row["host"] == "windows":
             runner = "windows-2025-vs2026"
         elif row["key"].startswith("browser-"):

@@ -1,7 +1,7 @@
 {
   "rid": "maccatalyst",
   "family": "apple_mobile",
-  "host": "macos-arm64",
+  "host": "macos-x64",
   "compiler_family": "apple_clang",
   "xcode": "16.4",
   "gn_sdk_arg": "xcode_sysroot",
