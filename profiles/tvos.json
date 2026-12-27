@@ -1,0 +1,107 @@
+{
+  "rid": "tvos",
+  "family": "apple_mobile",
+  "host": "macos-arm64",
+  "compiler_family": "apple_clang",
+  "xcode": "16.4",
+  "gn_sdk_arg": "xcode_sysroot",
+  "requires": [
+    "Xcode 16.4",
+    "Apple SDK libc++"
+  ],
+  "instruction_set": "Apple native SIMD",
+  "compile": [
+    "-std=c++20",
+    "-stdlib=libc++"
+  ],
+  "link": [
+    "-lc++",
+    "-lobjc"
+  ],
+  "frameworks": [
+    "Foundation",
+    "CoreFoundation",
+    "CoreText",
+    "CoreGraphics",
+    "Metal",
+    "QuartzCore",
+    "CoreVideo",
+    "ImageIO",
+    "IOSurface",
+    "UIKit"
+  ],
+  "abi": {
+    "standard_library": "libc++",
+    "mode": "Apple Itanium C++ ABI",
+    "exceptions": false,
+    "rtti": false
+  },
+  "defines": [
+    "SK_METAL",
+    "SK_FONTMGR_CORETEXT_AVAILABLE",
+    "SK_TYPEFACE_FACTORY_CORETEXT"
+  ],
+  "slices": [
+    {
+      "target": "tvos-arm64",
+      "sdk_name": "appletvos",
+      "sdk": "18.5",
+      "minimum": "15.0",
+      "triple": "arm64-apple-tvos15.0",
+      "target_args": {
+        "target_cpu": "arm64",
+        "extra_cflags": [
+          "--target=arm64-apple-tvos15.0"
+        ],
+        "extra_asmflags": [
+          "--target=arm64-apple-tvos15.0"
+        ]
+      }
+    },
+    {
+      "target": "tvos-simulator-arm64",
+      "sdk_name": "appletvsimulator",
+      "sdk": "18.5",
+      "minimum": "15.0",
+      "triple": "arm64-apple-tvos15.0-simulator",
+      "target_args": {
+        "target_cpu": "arm64",
+        "extra_cflags": [
+          "--target=arm64-apple-tvos15.0-simulator"
+        ],
+        "extra_asmflags": [
+          "--target=arm64-apple-tvos15.0-simulator"
+        ]
+      }
+    },
+    {
+      "target": "tvos-simulator-x64",
+      "sdk_name": "appletvsimulator",
+      "sdk": "18.5",
+      "minimum": "15.0",
+      "triple": "x86_64-apple-tvos15.0-simulator",
+      "target_args": {
+        "target_cpu": "x64",
+        "extra_cflags": [
+          "--target=x86_64-apple-tvos15.0-simulator"
+        ],
+        "extra_asmflags": [
+          "--target=x86_64-apple-tvos15.0-simulator"
+        ]
+      }
+    }
+  ],
+  "gn_patch": {
+    "path": "profiles/gn/apple.patch",
+    "sha256": "5eeb6b571ce95d2b4c98f4c7a0a20629fdb735756f3926e19e92a1def3d35710"
+  },
+  "run_note": "The example checks a green center against a blue background. Select the Drawing scheme and a matching tvos destination. For physical devices select a signing team.",
+  "samples": {
+    "Target.xcconfig": "c38a8aba80a145096f86d4a9b9a995de813a9fa193d533a3af0acb37068b3311"
+  },
+  "common_samples": {
+    "linux-x64/drawing.hpp": "7026ee28a740d31d76ec9058241217a1fd7aac371d2a068df6aa7878b71c55ea",
+    "apple/main.mm": "326373d0d216c94f9376d6f20e67721a5bcd5c5cf9cdcdc40e0f3aa2586d1c3e",
+    "apple/project.pbxproj.in": "4131e83e00fa804604d1aea8d8ef0558493ad7000426748480f082d85497981a"
+  }
+}

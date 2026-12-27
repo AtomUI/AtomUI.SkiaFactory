@@ -1,0 +1,142 @@
+{
+  "gn": {
+    "macos-arm64": {
+      "revision": "b2afae122eeb6ce09c52d63f67dc53fc517dbdc8",
+      "url": "https://chrome-infra-packages.appspot.com/dl/gn/gn/mac-arm64/+/git_revision:b2afae122eeb6ce09c52d63f67dc53fc517dbdc8",
+      "archive_sha256": "cbb260f2cf999f7d74da96b3828a061299c6337354dd6db642e778828576025c",
+      "executable_sha256": "76c4542d5ad22fc944a5d50f4db5f2ad2ff3792ac48afb08d4415f0da41ce570",
+      "version": "2175"
+    },
+    "windows-x64": {
+      "revision": "b2afae122eeb6ce09c52d63f67dc53fc517dbdc8",
+      "url": "https://chrome-infra-packages.appspot.com/dl/gn/gn/windows-amd64/+/git_revision:b2afae122eeb6ce09c52d63f67dc53fc517dbdc8",
+      "archive_sha256": "7249f55d6f22b55affa68aaf19d2f597c39946299216e12d78eac6cc1469f8a1",
+      "executable_sha256": "cf28c1ea5c5c6c2ec1c2e4e12b360f276595ceea8de6a35368dfd1f9b39b527d",
+      "version": "2175"
+    }
+  },
+  "dawn": {
+    "dawn": {
+      "revision": "d641a1d08b2048314c6e245b66614f6deb4aacc7",
+      "url": "https://dawn.googlesource.com/dawn/+archive/d641a1d08b2048314c6e245b66614f6deb4aacc7.tar.gz",
+      "archive_format": "gitiles-tar",
+      "sha256": "c9b704b91aaac012ceb9326ca1d54f63e3db882618878d7c06da0296f7fdefc7",
+      "licenses": [
+        "LICENSE"
+      ]
+    },
+    "abseil-cpp": {
+      "revision": "2a7d49fc392cad55159d68d98aa3648bc89795d3",
+      "url": "https://chromium.googlesource.com/chromium/src/third_party/abseil-cpp/+archive/2a7d49fc392cad55159d68d98aa3648bc89795d3.tar.gz",
+      "archive_format": "gitiles-tar",
+      "sha256": "3d3cf5306a24230c0cea343e92d0d125b742f3a6ad6bdb7e251b4adc5b3d4d36",
+      "licenses": [
+        "LICENSE"
+      ]
+    },
+    "egl-registry": {
+      "revision": "b055c9b483e70ecd57b3cf7204db21f5a06f9ffe",
+      "url": "https://skia.googlesource.com/external/github.com/KhronosGroup/EGL-Registry/+archive/b055c9b483e70ecd57b3cf7204db21f5a06f9ffe.tar.gz",
+      "archive_format": "gitiles-tar",
+      "sha256": "a8fe742fd8bc3f7433f4d2a43da5748124d4720fcda5a5ff179a62e14ee9ebdd",
+      "licenses": [
+        "api/EGL/egl.h"
+      ]
+    },
+    "glslang": {
+      "revision": "1d47ffa8ac4374a19b302021e216a20f22a3de92",
+      "url": "https://chromium.googlesource.com/external/github.com/KhronosGroup/glslang/+archive/1d47ffa8ac4374a19b302021e216a20f22a3de92.tar.gz",
+      "archive_format": "gitiles-tar",
+      "sha256": "69bd37cbdc35c33bc28012894206ca018794bf2b84a7675b947236e11d572785",
+      "licenses": [
+        "LICENSE.txt"
+      ]
+    },
+    "jinja2": {
+      "revision": "c3027d884967773057bf74b957e3fea87e5df4d7",
+      "url": "https://chromium.googlesource.com/chromium/src/third_party/jinja2/+archive/c3027d884967773057bf74b957e3fea87e5df4d7.tar.gz",
+      "archive_format": "gitiles-tar",
+      "sha256": "ab81cf457572ff546f2b22b60c817307175bf918f34e7112f85a72d93a5f46ae",
+      "licenses": [
+        "LICENSE.rst"
+      ]
+    },
+    "markupsafe": {
+      "revision": "4256084ae14175d38a3ff7d739dca83ae49ccec6",
+      "url": "https://chromium.googlesource.com/chromium/src/third_party/markupsafe/+archive/4256084ae14175d38a3ff7d739dca83ae49ccec6.tar.gz",
+      "archive_format": "gitiles-tar",
+      "sha256": "9bcedf1f9429c9dd849c985813965c7ea42952f57a607b33fe93bb949925e70c",
+      "licenses": [
+        "LICENSE"
+      ]
+    },
+    "opengl-registry": {
+      "revision": "14b80ebeab022b2c78f84a573f01028c96075553",
+      "url": "https://skia.googlesource.com/external/github.com/KhronosGroup/OpenGL-Registry/+archive/14b80ebeab022b2c78f84a573f01028c96075553.tar.gz",
+      "archive_format": "gitiles-tar",
+      "sha256": "38a21de8a8d2a74e5c96305e68f453e309a65bdfb5cd7229d6eeab537416f93e",
+      "licenses": [
+        "api/GL/glcorearb.h"
+      ]
+    },
+    "spirv-headers": {
+      "revision": "6dd7ba990830f7c15ac1345ff3b43ef6ffdad216",
+      "url": "https://skia.googlesource.com/external/github.com/KhronosGroup/SPIRV-Headers/+archive/6dd7ba990830f7c15ac1345ff3b43ef6ffdad216.tar.gz",
+      "archive_format": "gitiles-tar",
+      "sha256": "a2df89b3ee3369584de38f7902a9421d37b14b67021c7efe47cee6a1d656ae88",
+      "licenses": [
+        "LICENSE",
+        "LICENSES/CC-BY-4.0.txt",
+        "LICENSES/MIT.txt"
+      ]
+    },
+    "spirv-tools": {
+      "revision": "2d14d2e76aa7de72404b17078eda15c20a6a0389",
+      "url": "https://skia.googlesource.com/external/github.com/KhronosGroup/SPIRV-Tools/+archive/2d14d2e76aa7de72404b17078eda15c20a6a0389.tar.gz",
+      "archive_format": "gitiles-tar",
+      "sha256": "2bac74305352a45cd9809b841510f476087a44e268253e4be6b6e3b4a71ffe43",
+      "licenses": [
+        "LICENSE"
+      ]
+    },
+    "vulkan-headers": {
+      "revision": "afe9eb980aa928a66d1c9c06f38c55dd59868720",
+      "url": "https://chromium.googlesource.com/external/github.com/KhronosGroup/Vulkan-Headers/+archive/afe9eb980aa928a66d1c9c06f38c55dd59868720.tar.gz",
+      "archive_format": "gitiles-tar",
+      "sha256": "4f574595a5628dfd1adb8a431581275e1f47ed1be02e47d80ffad4c6adbf6e4e",
+      "licenses": [
+        "LICENSE.md",
+        "LICENSES/Apache-2.0.txt",
+        "LICENSES/MIT.txt"
+      ]
+    },
+    "vulkan-utility-libraries": {
+      "revision": "48b1fd1a65e436bae806cb6180c9338846b9de97",
+      "url": "https://chromium.googlesource.com/external/github.com/KhronosGroup/Vulkan-Utility-Libraries/+archive/48b1fd1a65e436bae806cb6180c9338846b9de97.tar.gz",
+      "archive_format": "gitiles-tar",
+      "sha256": "3db010ccb4771e126c2f747631b2610aa98fd68bab65f35a714f5e35e6d2c461",
+      "licenses": [
+        "LICENSE.md",
+        "LICENSES/Apache-2.0.txt"
+      ]
+    },
+    "webgpu-headers": {
+      "revision": "706853a9da45b8e89b7ea005aa267294d115f8ce",
+      "url": "https://chromium.googlesource.com/external/github.com/webgpu-native/webgpu-headers/+archive/706853a9da45b8e89b7ea005aa267294d115f8ce.tar.gz",
+      "archive_format": "gitiles-tar",
+      "sha256": "be709441d9db48fef3f4ba38d0e0074cff72f572cddae017babbdfd51c0ea262",
+      "licenses": [
+        "LICENSE"
+      ]
+    },
+    "swiftshader": {
+      "revision": "89556131bf9d48af3c5c9fbb9a3322e706da89a3",
+      "url": "https://swiftshader.googlesource.com/SwiftShader/+archive/89556131bf9d48af3c5c9fbb9a3322e706da89a3.tar.gz",
+      "archive_format": "gitiles-tar",
+      "sha256": "9be3ecc1c6bd12a9587468d0c17d00e0a3d3ef22c372e6be7eed6ee165deb003",
+      "licenses": [
+        "LICENSE.txt"
+      ]
+    }
+  }
+}

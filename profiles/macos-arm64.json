@@ -1,0 +1,63 @@
+{
+  "rid": "osx-arm64",
+  "family": "macos",
+  "host": "macos-arm64",
+  "compiler_family": "llvm",
+  "xcode": "16.4",
+  "gn_sdk_arg": "xcode_sysroot",
+  "requires": [
+    "Xcode 16.4",
+    "Apple SDK libc++"
+  ],
+  "instruction_set": "Apple native SIMD",
+  "compile": [
+    "-std=c++20",
+    "-stdlib=libc++"
+  ],
+  "link": [
+    "-lc++",
+    "-lobjc"
+  ],
+  "frameworks": [
+    "Foundation",
+    "CoreFoundation",
+    "CoreText",
+    "CoreGraphics",
+    "Metal",
+    "QuartzCore",
+    "CoreVideo",
+    "ImageIO",
+    "IOSurface",
+    "AppKit",
+    "ApplicationServices"
+  ],
+  "abi": {
+    "standard_library": "libc++",
+    "mode": "Apple Itanium C++ ABI",
+    "exceptions": false,
+    "rtti": false
+  },
+  "defines": [
+    "SK_METAL",
+    "SK_FONTMGR_CORETEXT_AVAILABLE",
+    "SK_TYPEFACE_FACTORY_CORETEXT"
+  ],
+  "target": "macos-arm64",
+  "sdk_name": "macosx",
+  "sdk": "15.5",
+  "minimum": "11.0",
+  "triple": "arm64-apple-macos11",
+  "target_args": {
+    "target_cpu": "arm64",
+    "extra_cflags": [],
+    "extra_asmflags": []
+  },
+  "arch": "arm64",
+  "run_note": "The example checks a green center against a blue background. Configure CMake for arm64 with the macOS SDK.",
+  "samples": {
+    "main.cpp": "cfb919547a2d93f6f03c98901a140fd0a49983720b6cf661d2e2457ca42ef457"
+  },
+  "common_samples": {
+    "linux-x64/drawing.hpp": "7026ee28a740d31d76ec9058241217a1fd7aac371d2a068df6aa7878b71c55ea"
+  }
+}

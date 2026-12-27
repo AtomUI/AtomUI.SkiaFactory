@@ -16,6 +16,9 @@ from .common import ROOT, digest, fingerprint, read, require, write
 
 def load_profile(row):
     profile = read(ROOT / row["profile"])
+    if "family" in profile:
+        from .hosted import expand
+        return expand(profile)
     if "shared_profile" not in profile:
         return profile
     require(profile["shared_profile"] == "linux-x64" and row["key"] in {"linux-arm64","android-arm64","android-x64"},
@@ -62,6 +65,10 @@ def validate_profile(row, profile):
     require(profile["samples"] and profile["headers"]["directories"], "missing samples or headers")
     samples = ROOT / "tests/consumer" / profile.get("shared_profile", Path(row["profile"]).stem)
     build.check_sources(samples, profile["samples"])
+    if profile.get("common_samples"):
+        build.check_sources(ROOT / "tests/consumer", profile["common_samples"])
+    if profile.get("gn_patch"):
+        require(digest(ROOT / profile["gn_patch"]["path"]) == profile["gn_patch"]["sha256"], "GN patch mismatch")
     require(profile.get("run_note") or row["key"].startswith("linux-"), "missing sample instructions")
     if "run_note" in profile:
         package.validate_run_note(profile["run_note"])
@@ -95,11 +102,11 @@ def validate_profile(row, profile):
                 item["minimum"]
                 and item["triple"]
                 and item["sdk"]
-                and item["sdk_inventory"]["files"]
+                and (item.get("family") or item["sdk_inventory"]["files"])
                 and item["gn_sdk_arg"],
                 "missing SDK or target",
             )
-            if item["compiler_family"] != "llvm":
+            if item["compiler_family"] != "llvm" and not item.get("family"):
                 require(all(item["sdk_tools"][t]["sha256"] for t in ("cc", "cxx", "ar")), "incomplete SDK tools")
         if item["target"].startswith("wasm-"):
             require(wasm.select_profile(item["sdk"]).target == item["target"], "wrong .NET SDK band")
@@ -138,6 +145,9 @@ def sdk_path(item):
 
 
 def prepare_sdk(item, root, cache):
+    if "family" in item:
+        from .hosted import prepare
+        return prepare(item, root, cache)
     if "sysroot" not in item:
         sdk = sdk_path(item)
         combination = {
@@ -197,7 +207,12 @@ def tools_for(item, root, cache):
     }
     if item["compiler_family"] == "llvm":
         llvm = toolchains.prepare_tool(manifest, "llvm", cache, root)
-        return build.native_tool_table(binary, spec, table["ninja"]["path"], llvm["path"])
+        table = build.native_tool_table(binary, spec, table["ninja"]["path"], llvm["path"])
+        if item.get("family") == "macos":
+            table["ar"] = item["native_tools"]["ar"]
+        return table
+    if item.get("native_tools"):
+        return {**table, **item["native_tools"]}
     for key in ("cc", "cxx", "ar"):
         entry = item["sdk_tools"][key]
         base = Path(item["sdk_combinations"][0]["path"])
@@ -213,6 +228,9 @@ def compile_slices(row, profile, batch, root):
     source_lock = read(ROOT / "manifests/skia.json")
     archive = fetch.obtain_skia(source_lock, cache)
     lock = resolve.freeze(source_lock, archive, ROOT, batch["factory_commit"])
+    if profile.get("gn_patch"):
+        lock["patches"] = [*lock["patches"], profile["gn_patch"]]
+        lock["recipe_sha256"] = resolve.recipe_digest(lock)
     source = workspace.prepare_source(archive, lock, ROOT, root)
     for name, asset in profile["dependencies"].items():
         require(Path(name).name == name and name not in (".", ".."), "invalid dependency")
@@ -232,6 +250,9 @@ def compile_slices(row, profile, batch, root):
             profile_sdk = wasm.select_profile(item["sdk"])
             wasm.plan(profile_sdk, sdk, folder / "preflight")
             require(tools["cc"]["version"] == profile_sdk.version, "wrong Emscripten compiler")
+        if item.get("family") == "windows":
+            from .windows_sdk import configure
+            configure(item, tools, folder, cache)
         record = build.build(item, source, folder / "build", tools, jobs=jobs, compile_timeout=18000)
         if record["target"]["os"] in ("linux", "android"):
             for library in item["libraries"]:
@@ -248,6 +269,17 @@ def compile_slices(row, profile, batch, root):
         )
         if target.startswith("wasm-"):
             record["target"]["toolchain"]["emscripten"] = tools["cc"]["version"]
+        if item.get("family"):
+            record["target"]["toolchain"]["sdk_sha256"] = item["sdk_combinations"][0]["files_sha256"]
+            if item.get("xcode"):
+                record["target"]["toolchain"]["xcode"] = item["xcode"]
+            if item["family"] == "windows":
+                from .windows_sdk import check_objects
+                check_objects(item, folder / "build", record)
+            elif item["family"] == "macos":
+                for name in item["libraries"]:
+                    arch = subprocess.check_output(["xcrun", "lipo", "-archs", folder/"build"/name], text=True)
+                    require(arch.strip() == item["triple"].split("-")[0], f"wrong macOS architecture: {name}")
         records[target] = record
         write(folder / "build-record.json", record)
     return source, records
@@ -328,6 +360,16 @@ def inventory(source, profile, root, info, add):
         )
     samples = ROOT / "tests/consumer" / profile.get("shared_profile", info["target_name"])
     build.check_sources(samples, profile["samples"])
+    if profile.get("common_samples"):
+        shared = ROOT / "tests/consumer"
+        build.check_sources(shared, profile["common_samples"])
+        for name in profile["common_samples"]:
+            if name.endswith(".in"):
+                continue
+            target = root / "samples" / Path(name).name
+            target.parent.mkdir(exist_ok=True)
+            shutil.copyfile(shared / name, target)
+            add("examples/minimal/" + target.name, target)
     for name in profile["samples"]:
         dest = "vulkan/vulkan.cpp" if name == "vulkan.cpp" else name
         path = root / "samples" / dest
@@ -346,7 +388,7 @@ def make_spec(profile, batch, root, source, records):
         rid=rid,
         target_name=catalog["target_name"],
         dependencies=[],
-        patches=profile["skia"]["patches"],
+        patches=profile["skia"]["patches"] + ([profile["gn_patch"]] if profile.get("gn_patch") else []),
         targets=[],
     )
     files = {}
@@ -382,12 +424,18 @@ def make_spec(profile, batch, root, source, records):
         lines = []
         for line in (folder / "build/args.gn").read_text(encoding="utf-8").splitlines():
             key = line.partition(" = ")[0]
-            if key in {"ar", "cc", "cxx"}:
+            if key in {"ar", "cc", "cxx", "win_vc", "win_sdk", "clang_win", "xcode_sysroot", "skia_emsdk_dir"}:
                 line = f'{key} = "$TOOL_{key.upper()}"'
-            sdk = folder / "sysroot" if "sysroot" in item else sdk_path(item)
+            sdk = folder if item.get("family") else (folder / "sysroot" if "sysroot" in item else sdk_path(item))
             lines.append(build.scrub(line, {"$SDK": sdk.resolve(), "$SOURCE": source, "$BUILD": folder / "build"}))
         args.write_text("\n".join(lines) + "\n", encoding="utf-8")
         add(package.output_directory(info, entry) + "/args.gn", args)
+    if profile.get("family") == "apple_mobile":
+        from scripts.package_apple import sample_project
+        template = (ROOT / "tests/consumer/apple/project.pbxproj.in").read_text(encoding="utf-8")
+        project = root / "samples/project.pbxproj"
+        project.write_text(sample_project(template, info["targets"][0]["usage"]), encoding="utf-8")
+        add("examples/minimal/Drawing.xcodeproj/project.pbxproj", project)
     note = profile.get("run_note")
     if not note and rid.startswith("linux-"):
         note = (

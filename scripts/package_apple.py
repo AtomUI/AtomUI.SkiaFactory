@@ -88,3 +88,22 @@ def frameworks(root, items, records, prefix, add, *, headers=None):
                 add(f"{prefix}/{path.relative_to(root).as_posix()}", path)
         names.append(f"{prefix}/{bundle.name}")
     return names
+
+
+def sample_project(template, usage):
+    """Reference each delivered XCFramework directly, including transitive static libraries."""
+    import json
+    objects, references, libraries = [], [], []
+    for n, path in enumerate(usage["libraries"], 1):
+        ref, link = f"B{n:023X}", f"C{n:023X}"
+        references.append(ref)
+        libraries.append(link)
+        objects.append(f'{ref} = {{isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; '
+                       f'path = {json.dumps("../../" + path)}; sourceTree = SOURCE_ROOT; }};')
+        objects.append(f'{link} = {{isa = PBXBuildFile; fileRef = {ref}; }};')
+    frameworks = [arg for name in usage["frameworks"] for arg in ("-framework", name)]
+    return (template.replace("@REFERENCES@", ", ".join(references))
+            .replace("@LIBRARIES@", ", ".join(libraries))
+            .replace("@DEFINES@", ", ".join(map(json.dumps, usage["defines"])))
+            .replace("@FRAMEWORKS@", ", ".join(map(json.dumps, frameworks)))
+            .replace("@OBJECTS@", "\n  ".join(objects)))

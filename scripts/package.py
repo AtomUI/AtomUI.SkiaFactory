@@ -83,7 +83,7 @@ def layout_allowed(name, info):
         return len(path.parts) >= 2
     if name.startswith("examples/minimal/"):
         allowed = {".c", ".cc", ".cpp", ".h", ".hpp", ".mm", ".m", ".sh", ".cmake", ".txt", ".md",
-                   ".xcscheme", ".pbxproj", ".plist", ".json", ".js", ".css", ".html"}
+                   ".xcconfig", ".xcscheme", ".pbxproj", ".plist", ".json", ".js", ".css", ".html"}
         return (path.name != "CMakeCache.txt" and path.suffix in allowed and
                 not any(part.startswith(".") or part in {"CMakeFiles", "build"} for part in path.parts))
     if name.startswith("out/Release-" + info["target_name"] + "/"):
@@ -202,7 +202,7 @@ def inspect_archive(path):
             members[name.casefold()] = member
         def read(name):
             member = members.get(name.casefold())
-            if member is None or member.name != prefix + "/" + name or member.size > 8 * 1024 * 1024:
+            if member is None or member.name != prefix + "/" + name or member.size > 16 * 1024 * 1024:
                 raise ValueError(f"missing or invalid archive metadata {name}")
             with tar.extractfile(member) as stream:
                 return stream.read()

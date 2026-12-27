@@ -121,6 +121,8 @@ def batch(kind, rev):
     source, lock = baseline()
     files = ["manifests/toolchains.json", "manifests/platforms.json", "manifests/skia.json",
              "manifests/atomvm/source.json", "manifests/atomvm/patches.lock.json", "manifests/atomvm/ci-tools.json"]
+    files.extend(["profiles/hosted.json", *sorted(p.relative_to(ROOT).as_posix()
+                                                   for p in (ROOT / "profiles/gn").glob("*.patch"))])
     files.extend(row["profile"] for family in ("platform", "cache") for row in select(kind=family))
     inventory = {p: digest(ROOT / p) if (ROOT / p).is_file() else None for p in files}
     builder = commit()
@@ -157,6 +159,12 @@ def plan(kind, target, mode, rev, reuse=""):
         elif kind == "cache":
             runner = {"macos-arm64":"macos-26", "macos-x64":"macos-26-intel",
                       "windows-x64":"windows-2025-vs2026"}[row["key"]]
+        elif row["host"] == "macos":
+            runner = "macos-15"
+        elif row["host"] == "windows":
+            runner = "windows-2025-vs2026"
+        elif row["key"].startswith("browser-"):
+            runner = "ubuntu-24.04"
         summary(
             f"| {row['task']} | {row['key']} | {', '.join(row['targets'])} | {runner} "
             f"| {', '.join(row['tools'])} | {row['profile']} | {', '.join(missing) or '—'} |"

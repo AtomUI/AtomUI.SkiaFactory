@@ -224,6 +224,7 @@ def build(profile, source, output, tools, *, jobs=2, compile_timeout=600):
         identity = hashlib.sha256(json.dumps(files, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
         if identity != sdk["files_sha256"]:
             raise ValueError("SDK file inventory does not match its frozen digest")
+    roots.update(profile.get("extra_roots", {}))
     executables = {}
     tool_hashes = {}
     for name in ("gn", "ninja", "cc", "cxx", "ar"):
@@ -245,7 +246,7 @@ def build(profile, source, output, tools, *, jobs=2, compile_timeout=600):
     for name in ("cc", "cxx", "ar"):
         if name in arguments and arguments[name] != executables[name]:
             raise ValueError(f"GN attempted to override verified {name}")
-        arguments[name] = executables[name]
+        arguments[name] = Path(executables[name]).as_posix()
     if sdk:
         sdk_arg = profile.get("gn_sdk_arg")
         if not sdk_arg and "--sysroot=$SDK" in arguments.get("extra_cflags", []):
@@ -257,7 +258,7 @@ def build(profile, source, output, tools, *, jobs=2, compile_timeout=600):
         elif sdk_arg in arguments and arguments[sdk_arg] != str(sdk_path):
             raise ValueError("GN SDK path conflicts with the verified SDK")
         else:
-            arguments[sdk_arg] = str(sdk_path)
+            arguments[sdk_arg] = Path(profile.get("sdk_root", sdk_path)).as_posix()
     for key, expected in platform_settings.items():
         if arguments.get(key, expected) != expected:
             raise ValueError(f"GN {key} does not match the requested target")
@@ -284,8 +285,15 @@ def build(profile, source, output, tools, *, jobs=2, compile_timeout=600):
     env.update(CC=executables["cc"], CXX=executables["cxx"], AR=executables["ar"],
                TMP=str(output), TEMP=str(output), TMPDIR=str(output))
 
+    env.update(profile.get("build_env", {}))
+    if profile.get("family") in ("apple_mobile", "macos"):
+        env["PATH"] = str(Path(executables["ar"]).parent) + os.pathsep + env["PATH"]
     def run(*argv):
-        return subprocess.check_output(argv, cwd=source, env=env, text=True, timeout=600)
+        proc = subprocess.run(argv, cwd=source, env=env, text=True, stdout=subprocess.PIPE, timeout=600)
+        if proc.returncode:
+            print(proc.stdout[-3500:], file=sys.stderr)
+            raise ValueError(f"{Path(argv[0]).name} {argv[1]} failed ({proc.returncode})")
+        return proc.stdout
 
     arg_text = "\n".join(f"{key} = {gn_value(value)}" for key, value in sorted(arguments.items()))
     run(executables["gn"], "gen", str(output), f"--args={arg_text}", "--fail-on-unused-args")
@@ -301,6 +309,10 @@ def build(profile, source, output, tools, *, jobs=2, compile_timeout=600):
         if missing:
             raise ValueError(f"{target['id']}: public macros missing in Ninja commands: {sorted(missing)}")
     verified_archive = {"$TOOL_AR", executables["ar"]}
+    if profile.get("family") in ("apple_mobile", "macos"):
+        if shutil.which("libtool", path=env["PATH"]) != executables["ar"]:
+            raise ValueError("Xcode libtool does not match selected SDK")
+        verified_archive.add("libtool")
     python = Path(sys.executable).resolve()
     python_spec = tool_policy["tools"]["python"]
     inspect_tool(python, "python", python_spec, profile["host"])
