@@ -245,3 +245,12 @@ jobs:
           "$DOTNET_ROOT/dotnet" workload install wasm-tools --skip-manifest-update
           find "$DOTNET_ROOT/packs" \( -name 'emcc' -o -name 'emar' -o -name 'clang' -o -name 'node' -o -name '.emscripten' -o -name 'wasm-opt' -o -name 'emscripten-version.txt' \) -print
           find "$DOTNET_ROOT/packs" -name 'emscripten-version.txt' -exec cat {} \;
+
+          for pack in "$DOTNET_ROOT"/packs/Microsoft.NET.Runtime.Emscripten.*.linux-x64; do
+            id=$(basename "$pack" | tr '[:upper:]' '[:lower:]')
+            version=$(ls "$pack")
+            url="https://api.nuget.org/v3-flatcontainer/$id/$version/$id.$version.nupkg"
+            curl -fsSL --retry 3 "$url" -o pack.nupkg
+            echo "NUGET $url $(sha256sum pack.nupkg)"
+            find "$pack" -name '.emscripten' -exec head -45 {} \;
+          done
