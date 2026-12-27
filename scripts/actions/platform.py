@@ -416,6 +416,7 @@ def make_spec(profile, batch, root, source, records):
         from .windows_sdk import add_dawn_headers
         build_dir = root / profile["target"] / "build"
         add_dawn_headers(source, build_dir, add)
+        add("resources/icudtl.dat", build_dir / "icudtl.dat")
         libraries.append(prefix + "/dawn_combined.lib")
         add(libraries[-1], build_dir / "dawn_combined.lib")
     for item in items:

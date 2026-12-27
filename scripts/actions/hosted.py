@@ -54,11 +54,11 @@ def expand(spec):
         common["dependencies"].update(pins["dawn"])
         features.update(d3d11=True, d3d12=True)
         usage["includes"] += ["include/dawn"]
-        libraries = [name[3:-2] + ".lib" for name in libraries]
+        usage["resources"] = ["resources/icudtl.dat"]
+        keep_prefix = {"libjpeg", "libjpeg12", "libjpeg16", "libwebp", "libwebp_sse41", "libpng"}
+        libraries = [(name[:-2] if name[:-2] in keep_prefix else name[3:-2]) + ".lib" for name in libraries]
     if web:
         libraries = [name[:-2] + ".wasm.a" for name in libraries]
-    if spec.get("arch") != "x64":
-        libraries = [name for name in libraries if "webp_sse41" not in name]
     common["libraries"] = libraries
     usage["defines"] = [d for d in usage["defines"] if d not in skip] + spec["defines"]
     common["settings"].update(instruction_set=spec["instruction_set"], pic=apple,

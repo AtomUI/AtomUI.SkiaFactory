@@ -172,6 +172,12 @@ def render(info, note):
     if info["targets"][0]["target"]["os"] in SYSTEMS:
         files["lib/cmake/SkiaFactory/SkiaFactoryConfig.cmake"] = cmake_config(info["targets"][0]).encode()
         files["examples/minimal/CMakeLists.txt"] = (TEMPLATES / "CMakeLists.txt.in").read_bytes()
+        if "resources/icudtl.dat" in info["targets"][0]["usage"]["resources"]:
+            files["examples/minimal/CMakeLists.txt"] += (
+                b'set_property(TARGET consumer PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded")\n'
+                b'add_custom_command(TARGET consumer POST_BUILD COMMAND "${CMAKE_COMMAND}" -E copy_if_different '
+                b'"${CMAKE_CURRENT_LIST_DIR}/../../resources/icudtl.dat" "$<TARGET_FILE_DIR:consumer>" VERBATIM)\n'
+            )
     return files
 
 

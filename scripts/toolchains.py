@@ -168,7 +168,14 @@ def inspect_tool(path, name, spec, host):
         for component in names:
             binary = path.parent / (component + exe)
             check_arch(binary, host)
-            reported = subprocess.check_output([str(binary), "--version"], stderr=subprocess.STDOUT,
+            # llvm-lib is the MSVC-compatible entry point of llvm-ar. It treats
+            # --version as a filename, so only use the byte-identical ar driver.
+            probe = binary
+            if component == "llvm-lib":
+                probe = binary.with_name("llvm-ar.exe")
+                if digest(probe) != digest(binary):
+                    raise ValueError("llvm-lib differs from the verified LLVM archiver")
+            reported = subprocess.check_output([str(probe), "--version"], stderr=subprocess.STDOUT,
                                                text=True, timeout=20)
             match = re.search(r"\b\d+\.\d+\.\d+\b", reported)
             if not match or match[0] != expected:
