@@ -9,9 +9,9 @@ on:
         description: Select a source preparation job
         type: choice
         default: none
-        options: [none, vulkan-loader, linux-arm64, linux-release, android, source-pins, sdk-pins]
+        options: [none, vulkan-loader, linux-arm64, linux-release, android, source-pins, sdk-pins, wasm-link]
       index_ref:
-        description: Linux batch index for a release readback
+        description: Batch index for Linux readback or WebAssembly linking
         type: string
 
 permissions:
@@ -254,3 +254,27 @@ jobs:
             echo "NUGET $url $(sha256sum pack.nupkg)"
             find "$pack" -name '.emscripten' -exec head -45 {} \;
           done
+
+  wasm-link:
+    if: inputs.prepare == 'wasm-link'
+    permissions:
+      contents: read
+      actions: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ['3.1.56', '6.0.3']
+    env:
+      VERSION: ${{ matrix.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          INDEX_REF: ${{ inputs.index_ref }}
+        run: python -B -m scripts.actions.web_sample fetch
+      - run: python -B -m scripts.actions.web_sample link
