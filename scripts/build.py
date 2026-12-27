@@ -237,7 +237,16 @@ def build(profile, source, output, tools, *, jobs=2, compile_timeout=600):
         tool_hashes[name] = {"sha256": record["sha256"], "version": record["version"]}
     if profile.get("compiler_family") == "llvm":
         expected = tool_policy["tools"]["llvm"]["exact"]
-        if any(tools[name]["version"] != expected for name in ("cc", "cxx", "ar")):
+        llvm_tools = ("cc", "cxx", "ar")
+        if target["os"] == "macos" and profile.get("family") == "macos":
+            # Skia's Apple GN toolchain explicitly uses Xcode libtool, even
+            # when the C and C++ drivers come from the LLVM distribution.
+            apple_ar = profile["native_tools"]["ar"]
+            if (tools["ar"] != apple_ar or Path(apple_ar["path"]).name != "libtool"
+                    or not Path(apple_ar["path"]).resolve().is_relative_to(roots["$SDK"])):
+                raise ValueError("macOS archive tool must belong to the selected Xcode installation")
+            llvm_tools = ("cc", "cxx")
+        if any(tools[name]["version"] != expected for name in llvm_tools):
             raise ValueError("compiler or archiver does not match the pinned LLVM version")
     check_sources(source, profile["source_identity"])
     arguments = {**profile["common_args"], **profile["target_args"]}
