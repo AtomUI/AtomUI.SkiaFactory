@@ -1,0 +1,83 @@
+{
+  "family": "browser",
+  "rid": "browser-wasm-emscripten-6.0.3",
+  "target": "wasm-emscripten-6.0.3",
+  "host": "linux-x64",
+  "compiler_family": "emcc",
+  "sdk": "11.0.100",
+  "minimum": "WebGL 2",
+  "triple": "wasm32-unknown-emscripten",
+  "instruction_set": "wasm32 SIMD128, single-threaded",
+  "gn_sdk_arg": "skia_emsdk_dir",
+  "gn_patch": {
+    "path": "profiles/gn/wasm.patch",
+    "sha256": "a99a1c1e69c08ed8490ef4ae7ee02a719c4d74ba31493fb65a16d25184f4a663"
+  },
+  "target_args": {
+    "extra_cflags": [
+      "-msimd128",
+      "-sSUPPORT_LONGJMP=wasm",
+      "-sWASM_LEGACY_EXCEPTIONS=0"
+    ],
+    "extra_cflags_cc": [
+      "-fwasm-exceptions"
+    ]
+  },
+  "defines": [
+    "SK_GL",
+    "SK_GANESH",
+    "SK_ASSUME_WEBGL=1",
+    "SK_FORCE_8_BYTE_ALIGNMENT",
+    "SKVX_DISABLE_SIMD"
+  ],
+  "requires": [
+    "Emscripten 6.0.3",
+    "standard Wasm exceptions",
+    "WebGL 2"
+  ],
+  "compile": [
+    "-msimd128",
+    "-sSUPPORT_LONGJMP=wasm",
+    "-sWASM_LEGACY_EXCEPTIONS=0",
+    "-std=c++20",
+    "-fwasm-exceptions"
+  ],
+  "link": [
+    "-msimd128",
+    "-sSUPPORT_LONGJMP=wasm",
+    "-sWASM_LEGACY_EXCEPTIONS=0",
+    "-sMIN_WEBGL_VERSION=2",
+    "-sMAX_WEBGL_VERSION=2",
+    "-sALLOW_MEMORY_GROWTH=1",
+    "-sEXIT_RUNTIME=1"
+  ],
+  "abi": {
+    "standard_library": "libc++",
+    "mode": "wasm32 standard exceptions",
+    "exceptions": true,
+    "rtti": false
+  },
+  "packs": {
+    "cache": {
+      "url": "https://api.nuget.org/v3-flatcontainer/microsoft.net.runtime.emscripten.6.0.2.cache.linux-x64/11.0.0/microsoft.net.runtime.emscripten.6.0.2.cache.linux-x64.11.0.0.nupkg",
+      "sha256": "bdf1e8b691e415febbb50271da5f65d3c055126ed6e79f787e9b85f245148c79"
+    },
+    "node": {
+      "url": "https://api.nuget.org/v3-flatcontainer/microsoft.net.runtime.emscripten.6.0.2.node.linux-x64/11.0.0/microsoft.net.runtime.emscripten.6.0.2.node.linux-x64.11.0.0.nupkg",
+      "sha256": "a45c0e45b54c03424c7b7e90f060ca36bcc8f9bd222f4b9449be62715e26188f"
+    },
+    "sdk": {
+      "url": "https://api.nuget.org/v3-flatcontainer/microsoft.net.runtime.emscripten.6.0.2.sdk.linux-x64/11.0.0/microsoft.net.runtime.emscripten.6.0.2.sdk.linux-x64.11.0.0.nupkg",
+      "sha256": "59fb5074aaa5a0873283f0cae333070894efab6e64d067d6adcfea0ff9fe2987"
+    }
+  },
+  "run_note": "Activate Emscripten 6.0.3. Run bash build.sh in examples/minimal, serve that directory over HTTP and open index.html. Expect a red canvas and SKIA_PROBE WebGL2 ff0000ff followed by the renderer name.",
+  "samples": {
+    "build.sh": "fbb69b0fad48e5123c5d8afe172364ecd24be1870865fa407c56abd3be878b6c"
+  },
+  "common_samples": {
+    "browser/jump.c": "2c629d4483da4dcc055188132405189d72136c45c1905d361388fb50ee1968b5",
+    "web/index.html": "009b9d0e14da9d49318f6782141fbf6bb7e737d5c7b3b25d77afcc157bf2a47b",
+    "web/main.cpp": "294f2a9542f57fa598143430287f168970c5da2b045ea4c65f2e0ab32f6e3f3c"
+  }
+}

@@ -1,0 +1,15 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Skia WebGL 2 sample</title>
+<canvas id="canvas" width="256" height="256"></canvas>
+<pre id="status">Starting WebGL 2…</pre>
+<script>
+const statusLine = document.getElementById('status');
+var Module = {
+  canvas: document.getElementById('canvas'),
+  print: line => { statusLine.textContent = line; console.log(line); },
+  onExit: code => { if (code) statusLine.textContent = 'Failed with code ' + code; },
+  onAbort: reason => { statusLine.textContent = 'Aborted: ' + reason; }
+};
+</script>
+<script src="drawing.js"></script>

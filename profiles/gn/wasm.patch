@@ -1,0 +1,12 @@
+--- a/gn/skia/BUILD.gn
++++ b/gn/skia/BUILD.gn
+@@ -777,8 +777,7 @@
+   } else {
+     config("wasm") {
+       common = [
+-        "--sysroot=$skia_emsdk_dir/upstream/emscripten/cache/sysroot",
+-        "-pthread",
++        "-msimd128",
+       ]
+       cflags = common
+       ldflags = common
