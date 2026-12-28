@@ -1,0 +1,6 @@
+cmake_minimum_required(VERSION 3.20)
+project(SkiaFactoryModuleCheck LANGUAGES CXX)
+find_package(SkiaFactory CONFIG REQUIRED)
+add_executable(skia-modules main.cpp)
+target_compile_features(skia-modules PRIVATE cxx_std_20)
+target_link_libraries(skia-modules PRIVATE SkiaFactory::skia)

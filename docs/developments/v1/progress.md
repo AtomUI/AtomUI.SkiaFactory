@@ -15,7 +15,7 @@
 | [BLD-04](tasks/BLD-04.md) | 包外消费与像素验证器 | M1 | 验证维护者 | 完成 | Codex-Consumer | sha256:d86ff328fe509d8d7b1b6a135585591d3f2edf51b5124da5fd04b5b3888df734 | Codex-Review | — |
 | [BLD-05](tasks/BLD-05.md) | Apple 多切片组装器 | M1 | Apple 构建维护者 | 待复核 | Codex | sha256:90bd420d9c821ffc0c1d936a2c75bd781c03c18075b437f6871744985d7a4649 | — | — |
 | [BLD-06](tasks/BLD-06.md) | 浏览器工具链隔离与探针 | M1 | Web 构建维护者 | 完成 | Codex-Web | sha256:09b2e5a8c73d7a88b74f184bd3f51178085402064668646667747e75d2326071 | Codex-Review | — |
-| [PKG-LNX64](tasks/PKG-LNX64.md) | Linux x64 开发包 | M2 | Linux 平台维护者 | 阻塞 | — | — | — | m160 已做模块探针，glibc 2.34 为候选下限。待确定首版源码、最低系统与功能配方，并在匹配的目标环境验证最终包。 |
+| [PKG-LNX64](tasks/PKG-LNX64.md) | Linux x64 开发包 | M2 | Linux 平台维护者 | 进行中 | Codex-Linux | 218c3888ed1b4575534c4841bbf0ad8618f6abab32941e0b86efafd9a034b985 | — | — |
 | [PKG-LNA64](tasks/PKG-LNA64.md) | Linux ARM64 开发包 | M2 | Linux 平台维护者 | 阻塞 | Codex | 0fa8f4ef879251b1588caf7ddfca2c16b90ea0fb23701cd4915e51aa4022fc7a | — | 托管 ARM64 节点已出包并通过 CPU 消费。签收还需可用的 ARM64 硬件 Vulkan 节点提交并读回同一归档。 |
 | [PKG-WNX64](tasks/PKG-WNX64.md) | Windows x64 开发包 | M2 | Windows 平台维护者 | 进行中 | Codex | — | — | — |
 | [PKG-WNA64](tasks/PKG-WNA64.md) | Windows ARM64 开发包 | M2 | Windows 平台维护者 | 进行中 | Codex | — | — | — |
