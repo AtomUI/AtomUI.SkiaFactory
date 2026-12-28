@@ -161,7 +161,15 @@ def prepare(row, root, result):
     observed = dict(sdk=profile_id, toolset=doc["cmake_tool"]["version"], crt=host["glibc"] if host else ("MSVC" if os.name=="nt" else "Darwin"),
                     stdlib="msvc-stl" if os.name=="nt" else "libc++",
                     system_dependencies=host["packages"] if host else {})
+    if row["key"] == "windows-x64":
+        verified = doc["windows_toolchain"]
+        require(verified["visual_studio"]["version"] == actual["vs"]
+                and verified["toolset"]["version"] == actual["toolset"]
+                and verified["sdk"] == {"version": actual["sdk"], "servicing": actual["servicing"]},
+                "effective Windows SDK or compiler differs from the isolated recipe")
+        actual.update(compiler="clang-cl " + verified["llvm"]["version"], arch="x64")
     if actual:
+        actual["compiler_sha256"] = digest(Path(env["CXX"]))
         observed["hosted_toolchain"] = actual
     patches = [dict(path=p["path"], sha256=p["sha256"]) for p in lock["patches"]["skia"]]
     require([p["path"] for p in patches] == lock["selections"]["product"], "wrong patch order")

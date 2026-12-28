@@ -133,6 +133,17 @@
             "type": "string",
             "pattern": "^[0-9a-f]{64}$"
           },
+          "toolchain": {
+            "type": "object",
+            "required": ["compiler", "compiler_sha256", "arch", "sdk"],
+            "propertyNames": {
+              "enum": ["arch", "compiler", "compiler_sha256", "sdk", "vs", "toolset", "servicing", "pins_sha256", "xcode", "minimum"]
+            },
+            "additionalProperties": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9._() -]+$"
+            }
+          },
           "skia_abi": {
             "type": "string",
             "pattern": "^[0-9a-f]{64}$"

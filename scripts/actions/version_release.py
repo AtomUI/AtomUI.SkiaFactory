@@ -66,7 +66,10 @@ def notes(repo, lock, files):
         column = "Variant" if cache else "Graphics backend"
         lines.extend(["", f"### {title}", ""])
         if cache:
-            lines.extend(["Debug and Release dependencies built with the consumer patch set.", ""])
+            lines.extend(["Debug and Release dependencies use the consumer patch set. "
+                          "Check `caches[profile].toolchain` and `skia_abi` in the manifest before restoring. "
+                          "Windows x64 uses the runner’s latest stable Visual Studio. "
+                          "Intel Mac uses Xcode’s Apple Clang.", ""])
         lines.extend([f"| Platform | Architecture | {column} | Download | Size |", "|---|---|---|---|---:|"])
         for key in keys:
             name = names["cache" if cache else "platform", key]
@@ -84,7 +87,7 @@ def notes(repo, lock, files):
     lines.extend([
         "", "## Build information", "",
         "| Property | Value |", "|---|---|",
-        f"| Desktop LLVM / Clang | {tools['llvm']['exact']} |",
+        f"| Desktop SDK LLVM / Clang | {tools['llvm']['exact']} |",
         f"| Android NDK | {tools['android_ndk']['exact']} |",
         f"| Apple SDKs | Xcode {read(ROOT / 'profiles/ios.json')['xcode']} |",
         "| Platform SDK | Release · Static |", "| vcpkg | Debug + Release |",

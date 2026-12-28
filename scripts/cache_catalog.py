@@ -121,6 +121,8 @@ def assemble(repository, recipe_commit, builder_commit, profile, revision, varia
         if lock["variant"] != variant or inputs["recipe_commit"] != recipe_commit:
             raise ValueError(f"recipe commit or variant mismatch: {variant}")
         entry = {key: lock[key] for key in ("input_digest", "features")}
+        if toolchain := inputs.get("environment", {}).get("hosted_toolchain"):
+            entry["toolchain"] = toolchain
         for field, path in (("cache_manifest", cache_manifest), ("sbom", sbom)):
             desc = _attachment(path, f"{variant}-{path.name}")
             entry[field] = desc
@@ -160,6 +162,27 @@ def _validate_attachment(a, name):
     safe_parts(name)
 
 
+def validate_toolchain(profile, info):
+    """Publish version and digest fields only. Never serialize host paths or the environment."""
+    common = {"arch", "compiler", "compiler_sha256", "sdk"}
+    specific = {
+        "windows-x64": {"vs", "toolset", "servicing", "pins_sha256"},
+        "macos-x64": {"xcode", "minimum"},
+    }
+    if profile not in specific or not isinstance(info, dict) or info.keys() != common | specific[profile]:
+        raise ValueError("unexpected cache toolchain fields")
+    windows = profile == "windows-x64"
+    if info["arch"] != ("x64" if windows else "x86_64"):
+        raise ValueError("incorrect cache toolchain architecture")
+    compiler = r"clang-cl [0-9.]+" if windows else r"Apple clang version [0-9.]+( \(clang-[a-zA-Z0-9.]+\))?"
+    if not re.fullmatch(compiler, info["compiler"]):
+        raise ValueError("incorrect cache compiler")
+    for field in info.keys() - {"arch", "compiler"}:
+        pattern = _HASH if field.endswith("_sha256") else re.compile(r"[0-9]+(?:\.[0-9]+){1,3}")
+        if not pattern.fullmatch(info[field]):
+            raise ValueError(f"invalid cache toolchain {field}")
+
+
 def validate_release(doc):
     required = {"schema_version", "repository", "tag", "profile", "revision", "recipe_commit",
                 "builder_commit", "variants", "assets"}
@@ -179,7 +202,7 @@ def validate_release(doc):
         for variant, entry in doc["variants"].items():
             component(variant)
             names = {"input_digest", "features", "packages", "cache_manifest", "sbom"}
-            if not (names <= set(entry) <= names | {"offline_inputs"}):
+            if not (names <= set(entry) <= names | {"offline_inputs", "toolchain"}):
                 raise ValueError("invalid cache variant fields")
             if (not _HASH.fullmatch(entry["input_digest"]) or not isinstance(entry["features"], list)
                     or not all(isinstance(x, str) and x for x in entry["features"])
@@ -187,6 +210,8 @@ def validate_release(doc):
                 raise ValueError("invalid cache variant identity")
             _validate_attachment(entry["cache_manifest"], variant + "-cache-manifest.json")
             _validate_attachment(entry["sbom"], variant + "-dependency-sbom.json")
+            if "toolchain" in entry:
+                validate_toolchain(doc["profile"], entry["toolchain"])
             if "offline_inputs" in entry:
                 verify_offline_spec(entry["offline_inputs"])
             for path, abi in entry["packages"].items():
@@ -243,4 +268,5 @@ def inspect_bundle(path, lock, key, repo, folder):
     skia, = [row for row in packages.values() if row["name"] == "skia"]
     require(skia["version"] == str(lock["milestone"]), "wrong cached Skia milestone")
     return dict(name=f"vcpkg-{lock['tag']}-{key}.tar.gz", size=path.stat().st_size, sha256=digest(path), variant=variant,
-                manifest_sha256=digest(release_path), skia_abi=skia["abi"])
+                manifest_sha256=digest(release_path), skia_abi=skia["abi"],
+                **({"toolchain": group["toolchain"]} if "toolchain" in group else {}))

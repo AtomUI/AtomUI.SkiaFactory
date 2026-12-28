@@ -101,6 +101,10 @@ def cache_fixture(path, key, lock):
     row = dict(name="skia", version=str(lock["milestone"]), triplet=key, abi=abi,
                path=archive.relative_to(base).as_posix(), **downloads.descriptor(archive))
     identity = dict(recipe_commit=lock["consumer_commit"], target_triplet=key, host_triplet=key)
+    if key == "windows-x64":
+        identity["environment"] = {"hosted_toolchain": dict(
+            compiler="clang-cl 23.1.5", arch="x64", compiler_sha256="f"*64, vs="18.13.0", toolset="14.52.37025",
+            sdk="10.0.26100.0", servicing="10.0.26100.1234", pins_sha256="a"*64)}
     common = dict(schema_version=1, variant=variant, features=[], input_digest=fingerprint(identity))
     component = dict(row, license_file="copyright", license_sha256="d"*64, control=[{"Package": "skia"}])
     sbom = write(base / "dependency-sbom.json", dict(common, packages=[component]))
@@ -237,6 +241,7 @@ class VersionLifecycleTests(unittest.TestCase):
         manifest = json.loads(self.files["manifest.json"])
         self.assertEqual(sum(len(a["targets"]) for a in manifest["assets"].values()), 18)
         self.assertEqual(len(manifest["caches"]), 5)
+        self.assertEqual(manifest["caches"]["windows-x64"]["toolchain"]["vs"], "18.13.0")
         self.assertEqual(len(self.files["SHA256SUMS"].splitlines()), 19)
         with self.assertRaisesRegex(ValueError, "occupied tag"):
             draft.open(create=True)
