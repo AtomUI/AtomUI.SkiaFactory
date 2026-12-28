@@ -59,7 +59,7 @@
 
 | 约束 | 适用范围 | 选择规则 |
 | --- | --- | --- |
-| `exact` | 桌面 LLVM、CMake、Ninja、NDK、vcpkg | 必须精确匹配。只在用到 CMake 或生成缓存时准备相应工具 |
+| `exact` | 使用上游 LLVM 的桌面配方、CMake、Ninja、NDK、vcpkg | 必须精确匹配。只在用到 CMake 或生成缓存时准备相应工具 |
 | `series` | 构建脚本的 Python | 使用节点预装的指定次版本系列，记录实际补丁版本。进度查询仍按实施计划的独立要求运行 |
 | `preferred` | Xcode | 优先选择指定预装版本。其他预装版本仅在平台配方已验证其 SDK、部署下限和目标切片后使用 |
 | `validated_profile` | Visual Studio 工具集、Windows SDK | 从预装组合中选择符合平台配方的一组，核对 STL、CRT、链接器和目标库。没有合格组合时报告缺口 |
@@ -74,7 +74,7 @@
 
 例如，在 x64 Windows 节点交叉编译 ARM64 时选择 x64 宿主工具和 ARM64 目标库。macOS 的 Intel 目标可由合格的 Apple Silicon 宿主交叉构建，仍需在 Intel 环境验收。没有对应宿主附件时只能使用已核验的本机工具或另选合格宿主，不得运行另一架构的工具来冒充原生构建。
 
-**缓存配方的精确要求始终生效。** vcpkg 缓存必须满足选定配方的工具、脚本、SDK、CRT 和完整 ABI 约束。通用包允许的另一套预装组合不能替代精确要求。工具身份有变化时重算受影响的 ABI，重新验证消费结果。若清单与配方冲突，先解决冲突再构建。
+**缓存先选择再冻结。** [Windows x64 配方](../profiles/cache/windows-x64.json)选择已安装的最新稳定版 VS，派生并核对精确的工具集和 SDK 版本。[Intel Mac 配方](../profiles/cache/macos-x64.json)指定 Xcode 自带的 Apple Clang。两个选择器只在对应配置生效。 vcpkg 缓存必须满足选定配方的工具、脚本、SDK、CRT 和完整 ABI 约束。通用包允许的另一套预装组合不能替代精确要求。工具身份有变化时重算受影响的 ABI，重新验证消费结果。若清单与配方冲突，先解决冲突再构建。
 
 ## 3. 工程实现
 

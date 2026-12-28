@@ -77,6 +77,8 @@ Web 项目使用与归档匹配的 Emscripten 版本，在浏览器中运行 Web
 在同一发行页的 [vcpkg 缓存](docs/cache.md)表中选择配置。交付范围包括 Windows x64、Linux x64、Linux x64 线程检查器（TSan）版、
 macOS arm64 和 macOS x64 共五种配置。每种配置都要分别验证 Debug 和 Release。
 
+Windows x64 缓存使用节点上最新的稳定版 Visual Studio，搭配 clang-cl 23.1.5。Intel Mac 缓存使用 Xcode 自带的 Apple Clang。工具链变化可能改变包 ABI。恢复前请比对 `manifest.json` 中的 `caches[profile].toolchain` 和 `skia_abi`。
+
 按项目批准的索引选择版本和变体，在空安装目录中使用 `--only-binarycaching` 从只读缓存恢复。
 缺包时恢复会停止。请按[缓存要求](docs/architecture.md#5-vcpkg-依赖缓存)核对 triplet、启用的功能和包 ABI。
 

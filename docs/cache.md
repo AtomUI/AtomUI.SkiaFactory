@@ -8,6 +8,14 @@
 
 归档内按 ABI 前两位分目录保存原始 ZIP，根目录附 `release-manifest.json`、`cache-manifest.json` 和 `dependency-sbom.json`。普通版与 TSan 分别核验。消费方按[双清单交接](atomvm-cache-handoff.md)核实安装库存。
 
+### 确认 Windows 和 Intel Mac 的工具链
+
+Windows x64 选用托管节点上最新的稳定版 Visual Studio。在隔离的构建目录中，工厂只更新 Windows 环境描述与 MSVC、SDK 版本声明。固定的消费方提交、只读快照和端口补丁均保留原样。消费方检查程序和 vcpkg 读取同一份派生配置，分别核对版本、实际工具和依赖输入。`toolchain` 中的 `vs`、`toolset`、`sdk`、`servicing` 分别记录 VS 版本、MSVC 工具集、SDK 目录和服务版本。`pins_sha256` 标识派生的 CMake 配置。
+
+Intel Mac 使用固定 Xcode 的 Apple Clang 在 x86_64 节点上构建，配套 SDK 和最低部署版本随配方核验。独立 macOS x64 SDK 仍可由 Apple Silicon 上的上游 LLVM 交叉构建。两种缓存都在 `toolchain` 中提供编译器版本与可执行文件摘要。
+
+首次使用时比对 `caches[profile].toolchain` 和包内 `release-manifest.json` 对应变体的 `toolchain`。下载版本与本机工程的工具链、配方或包 ABI 不一致时停止恢复。切换到匹配的已批准输入，再从空安装树恢复。
+
 ## 1. 准备候选
 
 1. 从固定提交取得配方、registry、宿主与目标 triplet、补丁及根 features。

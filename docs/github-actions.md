@@ -138,7 +138,15 @@ gh workflow run platform.yml --ref main -f target=android-x64 -f mode=artifacts
 
 自管节点提供 Git、Bash、`python`、符合清单的 Python 3.12、`jsonschema`、GitHub CLI 和对应 SDK。构建节点还需 `psutil==7.2.2`。`SF_JOBS` 限制 Ninja 并行数，默认 2。`SF_JOB_MIB` 按实测的单任务峰值设置，默认 1536 MiB。小内存 Apple Silicon 节点限制为一个编译任务并预留 1280 MiB，其余节点预留 4096 MiB，构建目录至少预留 8192 MiB 空间。工作目录在 `RUNNER_TEMP` 下按作业新建。只将可信分支和标签授权给 `skia-build` 和 `skia-verify` 环境。`skia-preflight` 只在托管节点报告缺项，不配置凭据。
 
-**产品缓存节点。** 默认使用上表的托管节点。仓库变量 `SKIA_CACHE_WINDOWS_X64`、`SKIA_CACHE_MACOS_X64`、`SKIA_CACHE_MACOS_ARM64` 可分别指定一个受审的 GitHub Actions 节点标签。仅限默认分支手动调度。变量只改变作业去向，消费方来源、工具版本、SDK 和 ABI 校验保持不变。Windows 产品缓存锁定 VS 18.9.3、MSVC 14.51.36231 与 SDK 10.0.26100.9169。两个 Mac 缓存分别需要同架构 LLVM 23.1.5、Xcode 26.6 和 SDK 26.5。将受审的 Intel 编译器目录加入该节点的 PATH。补包操作见[第 3 节](#3-补包与恢复)。
+**产品缓存节点。** 默认使用上表的托管节点。仓库变量 `SKIA_CACHE_WINDOWS_X64`、`SKIA_CACHE_MACOS_X64`、`SKIA_CACHE_MACOS_ARM64` 可分别指定一个受审的 GitHub Actions 节点标签。仅限默认分支手动调度。节点选择与[缓存配方](../profiles/cache/)分开，实际版本写入输入身份与缓存清单。补包操作见[第 3 节](#3-补包与恢复)。
+
+| vcpkg 配置 | 工具链选择 |
+| --- | --- |
+| `windows-x64` | `vswhere -latest` 选择当前节点具备 x64 C++ 工具的最新稳定版 Visual Studio。使用该实例的 MSVC STL、CRT 和 Windows SDK，编译器与链接器保持 clang-cl 与 lld-link 23.1.5。实际 VS、MSVC、SDK 目录和服务版本逐项核验 |
+| `macos-x64` | Intel 原生节点，使用 Xcode 26.6 提供的 Apple Clang、macOS SDK 26.5 和 SDK libc++，目标为 macOS 14.0 及以上 |
+| `macos-arm64` | Apple Silicon 节点，使用 LLVM 23.1.5、Xcode 26.6 和 macOS SDK 26.5 |
+
+两种 x64 缓存都按实际工具链重新计算身份。下载后比较 `manifest.json` 中的 `caches[profile].toolchain` 和 `skia_abi`，逐 ZIP 核对包内清单。生成缓存不会更新消费方的批准版本。旧的 ABI 不匹配时需由消费方评审并同步工具链。
 
 **平台输入。** `profiles/<target_name>.json` 声明 RID、源码身份、依赖归档和许可证、GN 工具身份、公共参数、目标参数、库列表、公开头、样例摘要、ABI、功能及接入要求。样例从 `tests/consumer/<target_name>/` 读取。Linux 的 `sysroot.packages` 按归档摘要解包。Android 以 `sdk_inventory` 和 `sdk_tools` 逐项校验。其余平台从[宿主配方](../profiles/hosted.json)读取 GN 与 Dawn 来源，按固定组合核对宿主和 SDK，记录实际工具路径对应的版本与摘要。Windows、Apple 移动端和浏览器的 GN 构建调整在 [profiles/gn](../profiles/gn/) 按文件固定摘要，写入包内 `patches`，与消费方的产品补丁序列分离。多切片包在 `slices` 中逐目标填写差异项，使用同一源树的公共头和同一套依赖库。具体约束见[平台构建](../scripts/actions/platform.py)和[Apple 组装](../scripts/package_apple.py)。
 

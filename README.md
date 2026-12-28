@@ -86,6 +86,10 @@ Select a [vcpkg bundle](docs/cache.md) from the same release. The five configura
 Windows x64, Linux x64, Linux x64 with ThreadSanitizer (TSan), macOS arm64 and macOS x64.
 Each configuration must pass separate Debug and Release checks.
 
+Windows x64 caches use the latest stable Visual Studio available on the runner with clang-cl 23.1.5.
+Intel Mac caches use Apple Clang from Xcode. Check `caches[profile].toolchain` and `skia_abi` in
+`manifest.json` before restoring either cache. A different toolchain can change the package ABI.
+
 Use the project's approved index to select the version and variant. Restore into an empty install
 tree from the read-only cache with `--only-binarycaching`. A missing package stops the restore.
 Check the triplet, features and package ABI against the [cache requirements](docs/architecture.md#5-vcpkg-依赖缓存).
