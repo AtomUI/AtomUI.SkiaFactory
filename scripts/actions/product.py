@@ -55,7 +55,7 @@ def vcpkg_root(root, policy, bundle):
     return dest
 
 
-def provision(root, consumer, profile_id):
+def provision(root, consumer, profile_id, settings):
     policy = read(ROOT / "manifests/toolchains.json")
     manifest = read(consumer / "tools/dev_env/manifest.json")
     profile = manifest["profiles"][profile_id]
@@ -69,9 +69,15 @@ def provision(root, consumer, profile_id):
                       + source["assets"][profile_id], sha256=source["sha256"])
     tools = vcpkg_root(root, policy, bundle)
     announce("Verified vcpkg binary and standalone bundle")
-    selected = {name: toolchains.prepare_tool(policy, name, root / "assets", root)
-                for name in ("ninja", "cmake", "llvm")}
-    paths = {name: Path(item["path"]) for name, item in selected.items()}
+    intel = settings["profile"] == "macos-x64"
+    names = ("ninja", "cmake") if intel else ("ninja", "cmake", "llvm")
+    paths = {name: Path(toolchains.prepare_tool(policy, name, root / "assets", root)["path"]) for name in names}
+    actual = {}
+    if intel:
+        from .cache_toolchains import intel_xcode
+        require(settings["toolchain"] == {"compiler": "apple-clang", "source": "selected-xcode",
+                                         "architecture": "x86_64"}, "unexpected Intel toolchain")
+        paths["llvm"], actual = intel_xcode(profile)
     llvm_bin = paths["llvm"].parent
     env = {"PATH": os.pathsep.join([*(str(path.parent) for path in paths.values()), os.environ["PATH"]]),
            "CC": str(llvm_bin / "clang"), "CXX": str(llvm_bin / "clang++"),
@@ -92,7 +98,7 @@ def provision(root, consumer, profile_id):
         require(xcrun("--show-sdk-version") == profile["sdk"], "macOS SDK differs from consumer lock")
         sdk = Path(xcrun("--show-sdk-path"))
         env.update(SDKROOT=str(sdk), MACOSX_DEPLOYMENT_TARGET=profile["deployment_target"],
-                   CXXFLAGS="--no-default-config -nostdinc++ -isystem "+shlex.quote(str(sdk/"usr/include/c++/v1")),
+                   CXXFLAGS=("" if intel else "--no-default-config ") + "-nostdinc++ -isystem " + shlex.quote(str(sdk/"usr/include/c++/v1")),
                    LDFLAGS="-fuse-ld="+shlex.quote(xcrun("--find","ld")))
     elif profile["os"] == "windows":
         from scripts.cache_build import _ENV_FIELDS
@@ -105,7 +111,7 @@ def provision(root, consumer, profile_id):
         require(env.get("VSCMD_VER")==profile["vs"], f"required Visual Studio {profile['vs']}, got {env.get('VSCMD_VER')}")
     else:
         raise ValueError("unsupported product host")
-    return env, tools, paths["cmake"]
+    return env, tools, paths["cmake"], actual
 
 
 def prepare(row, root, result):
@@ -126,7 +132,16 @@ def prepare(row, root, result):
     profile = lock["profiles"][row["key"]]
     require(profile["variant"] == row["variant"], "variant mismatch")
     require(row["key"].removesuffix("-tsan") == toolchains.host_key(), "product host architecture mismatch")
-    env, tools, cmake = provision(root, consumer, profile_id)
+    recipe = snapshot / "recipe"
+    actual = {}
+    if row["key"] == "windows-x64":
+        from .cache_toolchains import windows_recipe
+        consumer, actual = windows_recipe(consumer, recipe, root, settings)
+        recipe = consumer
+    env, tools, cmake, mac = provision(root, consumer, profile_id, settings)
+    actual.update(mac)
+    if actual:
+        announce(f"Selected {row['key']} cache toolchain: {actual}")
     env.update(VCPKG_HOST_TRIPLET=profile["host_triplet"], VCPKG_TARGET_TRIPLET=profile["target_triplet"])
     identity, report = root / "consumer.json", root / "host.json"
     announce("Checking consumer tool, registry, triplets, compiler, ABI and host versions")
@@ -138,14 +153,16 @@ def prepare(row, root, result):
     if proc.returncode:
         # The checkout is private. Keep source code and full diagnostics off the public log.
         lines = [line[:250] for line in (proc.stderr+proc.stdout).splitlines()
-                 if "ATOMVM_" in line or "Error:" in line]
-        raise ValueError(f"consumer check failed ({proc.returncode}): " + " ".join(lines[:2]))
+                 if "ATOMVM_" in line or "Error:" in line or "error " in line.lower()]
+        raise ValueError(f"consumer check failed ({proc.returncode}): " + " ".join(lines[:5]))
     doc = read(identity)
     host = atomvm_build.host_identity(read(report)) if profile_id.startswith("linux-") else None
     require(host == doc["host_system"], "host system projection differs")
     observed = dict(sdk=profile_id, toolset=doc["cmake_tool"]["version"], crt=host["glibc"] if host else ("MSVC" if os.name=="nt" else "Darwin"),
                     stdlib="msvc-stl" if os.name=="nt" else "libc++",
                     system_dependencies=host["packages"] if host else {})
+    if actual:
+        observed["hosted_toolchain"] = actual
     patches = [dict(path=p["path"], sha256=p["sha256"]) for p in lock["patches"]["skia"]]
     require([p["path"] for p in patches] == lock["selections"]["product"], "wrong patch order")
     recipe_file = root / "recipe.json"
@@ -159,7 +176,6 @@ def prepare(row, root, result):
     product = atomvm_build.Product(recipe_file, identity, host_report=report if host else None,
              clang_cl_root=Path(env["ATOMVM_CLANG_CL_ROOT"]) if "ATOMVM_CLANG_CL_ROOT" in env else None,
              archive=snapshot / "skia.tar.gz")
-    recipe = snapshot / "recipe"
     frozen = cache_recipe.freeze(recipe, tools, row["variant"], observed, compiler=env["CXX"],
                                  host=toolchains.host_key(), skia_archive=product.archive, product=product)
     announce(f"Prepared m{lock['skia_source']['milestone']} with {len(patches)} ordered Skia patches")

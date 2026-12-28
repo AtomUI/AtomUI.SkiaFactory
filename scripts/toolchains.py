@@ -39,7 +39,7 @@ def llvm_member(info):
     if section == "bin":
         stem = Path(parts[-1]).stem if parts[-1].endswith(".exe") else parts[-1]
         return info.isdir() and not rest or bool(re.fullmatch(
-            r"clang(?:-[0-9]+|[+][+]|-cl)?|(?:ld\.|wasm-)?lld(?:-link)?|llvm-(?:ar|lib|ranlib|nm|objcopy|readelf|strip)",
+            r"clang(?:-[0-9]+|[+][+]|-cl|-scan-deps)?|(?:ld\.|wasm-)?lld(?:-link)?|llvm-(?:ar|lib|ranlib|nm|objcopy|readelf|strip)",
             stem))
     if section == "include":
         # libc++ also ships target-specific headers under include/<triple>/c++.
