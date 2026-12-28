@@ -22,26 +22,28 @@ Skia consumers maintain their Graphite and Vulkan patches. SkiaFactory reads the
 
 ## Quick start
 
-**Each Skia version has one [GitHub Release](https://github.com/AtomUI/AtomUI.SkiaFactory/releases).** Both package families use [Skia m148 · e7c90ecca9](https://github.com/google/skia/commit/e7c90ecca9444fe09598f1630ab7cee2c0ee027a). The standalone SDK uses a GN recipe. The product cache uses the consumer’s vcpkg port and its 22 pinned patches.
+**[Skia m148-e7c90ecca9-r4](https://github.com/AtomUI/AtomUI.SkiaFactory/releases/tag/m148-e7c90ecca9-r4)** · [manifest.json](https://github.com/AtomUI/AtomUI.SkiaFactory/releases/download/m148-e7c90ecca9-r4/manifest.json) · [SHA256SUMS](https://github.com/AtomUI/AtomUI.SkiaFactory/releases/download/m148-e7c90ecca9-r4/SHA256SUMS)
 
-1. Find the release by title. The first revision is titled `Skia m148-e7c90ecca9`. The second adds `-r2`. Older `build-*` releases are historical snapshots.
-2. Choose your architecture in **Desktop**, **Mobile**, **WebAssembly** or **vcpkg Binary Packages**. For Linux x64, use `skia-m148-e7c90ecca9-linux-x64.tar.gz` for direct linking or `vcpkg-m148-e7c90ecca9-linux-x64.tar.gz` for product dependencies.
-3. Get `manifest.json` and `SHA256SUMS` under **Assets** to check the version, size and digest. A complete release has 13 SDKs, five cache bundles and these two files. See the published assets for availability.
+This release includes 13 platform SDKs and five vcpkg cache bundles built from [Skia m148 · e7c90ecca9](https://github.com/google/skia/commit/e7c90ecca9444fe09598f1630ab7cee2c0ee027a).
+The standalone SDKs use GN. The vcpkg port applies the consumer’s 22 pinned patches to the product builds.
+
+1. For static linking, select the RID in the [platform table](#platforms) to download the SDK. To restore product dependencies, choose a [vcpkg cache](#vcpkg-binary-cache) by configuration.
+2. Check the target, file size and SHA-256 against the manifest. For command-line installation, pin the tag and manifest digest as shown in the [installation guide](docs/consumption.md).
 
 ## Platforms
 
 The [delivery matrix](docs/developments/v1/deliverables.md) covers **13 archives and 18 build targets**.
 Each RID selects one `.tar.gz` archive. The iOS, tvOS and Mac Catalyst archives each contain multiple targets.
 
-| Platform | RID | Targets per archive | GPU backend |
+| Platform | SDK download (RID) | Targets per archive | GPU backend |
 | --- | --- | --- | --- |
-| Linux | `linux-x64`, `linux-arm64` | x86_64 or arm64 | Graphite / Vulkan |
-| Windows | `win-x64`, `win-arm64` | x64 or ARM64 | Graphite / Dawn |
-| macOS | `osx-arm64`, `osx-x64` | arm64 or x86_64 | Graphite / Metal |
-| Android | `android-arm64`, `android-x64` | arm64-v8a or x86_64 | Graphite / Vulkan |
-| iOS, tvOS | `ios`, `tvos` | Device (arm64)<br>Simulator (arm64, x86_64) | Graphite / Metal |
-| Mac Catalyst | `maccatalyst` | arm64 and x86_64 | Graphite / Metal |
-| WebAssembly | `browser-wasm-emscripten-3.1.56`<br>`browser-wasm-emscripten-6.0.3` | wasm32 | Ganesh / WebGL 2 |
+| Linux | [`linux-x64`](https://github.com/AtomUI/AtomUI.SkiaFactory/releases/download/m148-e7c90ecca9-r4/skia-m148-e7c90ecca9-r4-linux-x64.tar.gz), [`linux-arm64`](https://github.com/AtomUI/AtomUI.SkiaFactory/releases/download/m148-e7c90ecca9-r4/skia-m148-e7c90ecca9-r4-linux-arm64.tar.gz) | x86_64 or arm64 | Graphite / Vulkan |
+| Windows | [`win-x64`](https://github.com/AtomUI/AtomUI.SkiaFactory/releases/download/m148-e7c90ecca9-r4/skia-m148-e7c90ecca9-r4-windows-x64.tar.gz), [`win-arm64`](https://github.com/AtomUI/AtomUI.SkiaFactory/releases/download/m148-e7c90ecca9-r4/skia-m148-e7c90ecca9-r4-windows-arm64.tar.gz) | x64 or ARM64 | Graphite / Dawn |
+| macOS | [`osx-arm64`](https://github.com/AtomUI/AtomUI.SkiaFactory/releases/download/m148-e7c90ecca9-r4/skia-m148-e7c90ecca9-r4-macos-arm64.tar.gz), [`osx-x64`](https://github.com/AtomUI/AtomUI.SkiaFactory/releases/download/m148-e7c90ecca9-r4/skia-m148-e7c90ecca9-r4-macos-x64.tar.gz) | arm64 or x86_64 | Graphite / Metal |
+| Android | [`android-arm64`](https://github.com/AtomUI/AtomUI.SkiaFactory/releases/download/m148-e7c90ecca9-r4/skia-m148-e7c90ecca9-r4-android-arm64.tar.gz), [`android-x64`](https://github.com/AtomUI/AtomUI.SkiaFactory/releases/download/m148-e7c90ecca9-r4/skia-m148-e7c90ecca9-r4-android-x64.tar.gz) | arm64-v8a or x86_64 | Graphite / Vulkan |
+| iOS, tvOS | [`ios`](https://github.com/AtomUI/AtomUI.SkiaFactory/releases/download/m148-e7c90ecca9-r4/skia-m148-e7c90ecca9-r4-ios.tar.gz), [`tvos`](https://github.com/AtomUI/AtomUI.SkiaFactory/releases/download/m148-e7c90ecca9-r4/skia-m148-e7c90ecca9-r4-tvos.tar.gz) | Device (arm64)<br>Simulator (arm64, x86_64) | Graphite / Metal |
+| Mac Catalyst | [`maccatalyst`](https://github.com/AtomUI/AtomUI.SkiaFactory/releases/download/m148-e7c90ecca9-r4/skia-m148-e7c90ecca9-r4-maccatalyst.tar.gz) | arm64 and x86_64 | Graphite / Metal |
+| WebAssembly | [`browser-wasm-emscripten-3.1.56`](https://github.com/AtomUI/AtomUI.SkiaFactory/releases/download/m148-e7c90ecca9-r4/skia-m148-e7c90ecca9-r4-wasm-emscripten-3.1.56.tar.gz)<br>[`browser-wasm-emscripten-6.0.3`](https://github.com/AtomUI/AtomUI.SkiaFactory/releases/download/m148-e7c90ecca9-r4/skia-m148-e7c90ecca9-r4-wasm-emscripten-6.0.3.tar.gz) | wasm32 | Ganesh / WebGL 2 |
 
 All native targets support CPU rasterization. `features` lists compiled capabilities.
 An empty `verification` array means the manifest carries no device results. Windows D3D11 and D3D12 are verified separately.
@@ -82,15 +84,15 @@ See the [integration steps](docs/architecture.md#43-从下载到首次绘制) an
 
 ## vcpkg binary cache
 
-Select a [vcpkg bundle](docs/cache.md) from the same release. The five configurations are
-Windows x64, Linux x64, Linux x64 with ThreadSanitizer (TSan), macOS arm64 and macOS x64.
-Each configuration must pass separate Debug and Release checks.
+[`windows-x64`](https://github.com/AtomUI/AtomUI.SkiaFactory/releases/download/m148-e7c90ecca9-r4/vcpkg-m148-e7c90ecca9-r4-windows-x64.tar.gz) · [`linux-x64`](https://github.com/AtomUI/AtomUI.SkiaFactory/releases/download/m148-e7c90ecca9-r4/vcpkg-m148-e7c90ecca9-r4-linux-x64.tar.gz) · [`linux-x64-tsan`](https://github.com/AtomUI/AtomUI.SkiaFactory/releases/download/m148-e7c90ecca9-r4/vcpkg-m148-e7c90ecca9-r4-linux-x64-tsan.tar.gz) · [`macos-arm64`](https://github.com/AtomUI/AtomUI.SkiaFactory/releases/download/m148-e7c90ecca9-r4/vcpkg-m148-e7c90ecca9-r4-macos-arm64.tar.gz) · [`macos-x64`](https://github.com/AtomUI/AtomUI.SkiaFactory/releases/download/m148-e7c90ecca9-r4/vcpkg-m148-e7c90ecca9-r4-macos-x64.tar.gz)
+
+Linux x64 has separate regular and ThreadSanitizer (TSan) bundles. Each configuration requires independent Debug and Release checks.
 
 Windows x64 caches use the latest stable Visual Studio available on the runner with clang-cl 23.1.5.
 Intel Mac caches use Apple Clang from Xcode. Check `caches[profile].toolchain` and `skia_abi` in
 `manifest.json` before restoring either cache. A different toolchain can change the package ABI.
 
-Use the project's approved index to select the version and variant. Restore into an empty install
+Use the project's [approved index](docs/cache.md#2-组装发行与批准) to select the version and variant. Restore into an empty install
 tree from the read-only cache with `--only-binarycaching`. A missing package stops the restore.
 Check the triplet, features and package ABI against the [cache requirements](docs/architecture.md#5-vcpkg-依赖缓存).
 

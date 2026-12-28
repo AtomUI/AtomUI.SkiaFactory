@@ -14,7 +14,7 @@ python3.12 -B -m unittest discover -s tests/packaging/archive -v
 
 ```sh
 python3.12 -B -m scripts.package assemble --source INPUT_ROOT --spec PACKAGE.json --output OUTPUT_ROOT
-python3.12 -B -m scripts.package inspect OUTPUT_ROOT/skia-m148-e7c90ecca9-linux-x64.tar.gz
+python3.12 -B -m scripts.package inspect OUTPUT_ROOT/skia-m148-e7c90ecca9-r4-linux-x64.tar.gz
 ```
 
 `PACKAGE.json` 包含 `build_info`、`build_records`、`files` 和 `run_note`。

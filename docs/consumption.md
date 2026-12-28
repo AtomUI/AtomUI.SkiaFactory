@@ -1,20 +1,33 @@
 # 使用 Skia 预编译包
 
-从所选发行版的清单确定目标、工具链和附件，校验归档后按随包说明运行最小样例。下文命令中的占位值须替换为该发行版的实际信息。
+从 **[Skia m148-e7c90ecca9-r4](https://github.com/AtomUI/AtomUI.SkiaFactory/releases/tag/m148-e7c90ecca9-r4)** 下载平台 SDK 或 [vcpkg 缓存](cache.md)。本页的 Linux x64 示例固定使用该版的标签和清单摘要。
 
 ## 选包与校验
 
-1. 从可信的发行页选择固定标签，并取得通过可信渠道发布的 `manifest.json` 的 SHA-256。平台包与缓存共用一个版本页。当前基线的首版标签为 `m148-e7c90ecca9`。首次发行标签格式为 `m<里程碑>-<提交前10位>`，同一提交的后续发行使用 `-r2` 等修订后缀。自动化应固定标签和摘要。
+1. 下载 [manifest.json](https://github.com/AtomUI/AtomUI.SkiaFactory/releases/download/m148-e7c90ecca9-r4/manifest.json) 和 [SHA256SUMS](https://github.com/AtomUI/AtomUI.SkiaFactory/releases/download/m148-e7c90ecca9-r4/SHA256SUMS)。本版总清单的 SHA-256 为 `3dfb261916f953cf71e4a5a2048911d8666ab0639310b5cbfb747948875ca111`。自动化安装时固定版本和可信清单摘要。
 2. 在发行页下载表选择平台与架构，打开总清单核对 RID、真机或模拟器、最低系统版本、工具链与 ABI。以 `manifest.json` 的 `assets[RID].name` 确定附件名。比如 `osx-arm64` 匹配文件名中的 `macos-arm64`。需要 Intel 库时选择 `osx-x64`，不能只更改归档名称。
 3. 手动下载时，先将归档大小与 `assets[RID].size` 比较，再核对其 SHA-256。在 Linux 可对指定归档运行 `sha256sum "<归档文件>"`，在 macOS 使用 `shasum -a 256 "<归档文件>"`，在 PowerShell 使用 `Get-FileHash -Algorithm SHA256 "<归档文件>"`。同时核对可信清单的摘要，校验值不符时重新获取准确的附件。
 4. 阅读 `features` 确认编入能力，再查看 `verification` 中对应目标、检查项、后端和结论。只有该目标实际通过的检查才能作为运行依据。包内 `build-info.json` 的 `build` 说明产物的编译方式，`usage` 描述消费方的必要参数和依赖。
 
 ## 命令行安装和回退
 
-安装工具需要 Python 3.12 和 `schemas/requirements.txt` 中的依赖。在发行构建器源码目录使用 `python -m pip install -r schemas/requirements.txt` 准备独立 Python 环境，再执行以下命令。已有归档的消费者也可用上一节的手动校验方式在项目外解压。
+安装工具需要 Python 3.12 和 `schemas/requirements.txt` 中的依赖。在仓库根目录使用 `python -m pip install -r schemas/requirements.txt` 准备独立 Python 环境。手动安装可按上一节校验归档后在仓库外解压。
+
+通用命令中的尖括号表示需要替换的参数。
 
 ```sh
 python -m tools.download --base-url "<发行下载基础地址>" --tag "<固定标签>" --rid "<RID>" --manifest-sha256 "<可信清单摘要>" --root "<仓库外安装根>"
+```
+
+以下示例安装 [`linux-x64`](https://github.com/AtomUI/AtomUI.SkiaFactory/releases/download/m148-e7c90ecca9-r4/skia-m148-e7c90ecca9-r4-linux-x64.tar.gz) 开发包。
+
+```sh
+python -m tools.download \
+  --base-url https://github.com/AtomUI/AtomUI.SkiaFactory/releases/download \
+  --tag m148-e7c90ecca9-r4 \
+  --rid linux-x64 \
+  --manifest-sha256 3dfb261916f953cf71e4a5a2048911d8666ab0639310b5cbfb747948875ca111 \
+  --root "$HOME/.cache/skiafactory"
 ```
 
 基础地址以 `/releases/download` 结尾，安装根位于构建器源码之外。成功后工具输出完整包目录，包根包含 `README.md`、`build-info.json` 和 `examples/minimal/`。如果装过旧版，使用旧版的固定标签和可信摘要再次执行同一命令即可切回，已有缓存时可追加 `--offline`。离线缺件时，现用版本继续可读，待能联网后再执行固定版本的安装命令。
@@ -54,4 +67,4 @@ target_link_libraries(app PRIVATE SkiaFactory::skia)
 - **iOS、tvOS、Mac Catalyst** 在 `examples/minimal/` 打开 `Drawing.xcodeproj`。选择与归档匹配的设备、模拟器或 Catalyst 运行目标。真机需选择签名团队。工程引用随包静态 XCFramework，不依赖构建机路径。
 - **WebAssembly** 在匹配的 Emscripten 环境中进入 `examples/minimal/`，执行 `bash build.sh`，通过 HTTP 访问 `index.html`。样例检查 setjmp、异常处理、Skia Ganesh 的 WebGL 2 绘制和红色像素读回。3.1.56 使用旧版异常指令，6.0.3 使用标准异常指令。两者不能混合链接。使用 .NET 10 的 3.1.56 工具包时，按 `build.sh` 一同编译 `workload_sjlj.c`。它补齐[该工作负载缺少的两个 setjmp 入口](https://github.com/dotnet/runtime/issues/129266)，只用于此版本。
 
-从历史 `build-*` 下载迁移时，将旧的逐批地址替换为同一版本的清单和直链。重新核对最低系统、工具链和 ABI，使用同一份 m148 归档内的头文件及静态库重新构建。缓存批准索引还需固定[版本总清单摘要](cache.md#2-组装发行与批准)。
+迁移已有工程时，将下载地址和清单摘要一起更新到 [Skia m148-e7c90ecca9-r4](https://github.com/AtomUI/AtomUI.SkiaFactory/releases/tag/m148-e7c90ecca9-r4)。重新核对最低系统、工具链和 ABI，使用同一份 m148 归档内的头文件及静态库重新构建。缓存批准索引还需固定[版本总清单摘要](cache.md#2-组装发行与批准)。

@@ -15,12 +15,11 @@ py="$work/venv/bin/python"
 
 ```sh
 "$py" -B -m scripts.targets
-"$py" -B -m scripts.targets --tag m148-e7c90ecca9
-"$py" -B -m scripts.targets --tag m148-e7c90ecca9-r2
+"$py" -B -m scripts.targets --tag m148-e7c90ecca9-r4
 "$py" -B -m unittest discover -s tests/contracts/targets -v
 ```
 
-上述示例采用当前源码基线。首次发行省略修订号。自动化脚本按 RID 读取输出中的完整附件名。选包时还需核对实际 ABI、平台变体和最低部署要求。
+上述示例使用 [Skia m148-e7c90ecca9-r4](https://github.com/AtomUI/AtomUI.SkiaFactory/releases/tag/m148-e7c90ecca9-r4) 的公开标签。自动化脚本按 RID 读取输出中的完整附件名。选包时还需核对实际 ABI、平台变体和最低部署要求。
 
 ## 源码冻结与重试
 
@@ -111,20 +110,24 @@ REL-03 签收时，`docs/consumption.md` 的 SHA-256 为 `f7e524286c1d9206af9ab7
 
 ## GitHub Actions 复验入口
 
+**[Skia m148-e7c90ecca9-r4](https://github.com/AtomUI/AtomUI.SkiaFactory/releases/tag/m148-e7c90ecca9-r4)** 的 13 个 SDK 和 5 个缓存包由[同一次构建](https://github.com/AtomUI/AtomUI.SkiaFactory/actions/runs/52203316743)生成。按 [manifest.json](https://github.com/AtomUI/AtomUI.SkiaFactory/releases/download/m148-e7c90ecca9-r4/manifest.json) 选包，对照 [SHA256SUMS](https://github.com/AtomUI/AtomUI.SkiaFactory/releases/download/m148-e7c90ecca9-r4/SHA256SUMS) 和[发布后回读记录](https://github.com/AtomUI/AtomUI.SkiaFactory/actions/runs/52214278647)复核 20 个附件。两套 WebAssembly 的[浏览器复验](https://github.com/AtomUI/AtomUI.SkiaFactory/actions/runs/52213198101)使用本版原始归档。
+
+以下记录按各自的工厂提交追溯，验证结论只适用于当时的候选。
+
 - [Apple 组装](https://github.com/AtomUI/AtomUI.SkiaFactory/actions/runs/51781049505/job/160080351278)使用工厂提交 `5510b57` 的 macOS 节点、Xcode、lipo 和实际 Mach-O 夹具。该结论只覆盖公共组装器。
-- [产品输入、变体、补丁重试与行为检查](https://github.com/AtomUI/AtomUI.SkiaFactory/actions/runs/51786845527/job/160098842313)和[消费方清单及升级检查](https://github.com/AtomUI/AtomUI.SkiaFactory/actions/runs/51786845527/job/160098842745)使用与 m148 下载版本一致的工厂提交 `9fdef9a`。私有来源锁定消费方提交 `5b8afe778e37f4c3c5bc6b62d321414fe9a1cd33`。各卡只引用对应作业的实际结果。
+- [产品输入、变体、补丁重试与行为检查](https://github.com/AtomUI/AtomUI.SkiaFactory/actions/runs/51786845527/job/160098842313)和[消费方清单及升级检查](https://github.com/AtomUI/AtomUI.SkiaFactory/actions/runs/51786845527/job/160098842745)使用当时的工厂提交 `9fdef9a`。私有来源锁定消费方提交 `5b8afe778e37f4c3c5bc6b62d321414fe9a1cd33`。各卡只引用对应作业的实际结果。
 - 重放时在 GitHub Actions 选择对应提交的检查运行。比较 [PAT-03 交接](../../atomvm-cache-handoff.md)和 [PAT-05 变更判定](../../atomvm-upgrade.md)的场景。测试专用端口、模拟设备观察和模拟升级记录只验证共享工具。真实平台签收和下载 Release 的状态分别追踪。
 
 ### 历史记录 · Linux 平台包的云端原件
 
-[下载 Release](https://github.com/AtomUI/AtomUI.SkiaFactory/releases/tag/build-platform-linux-51783543431)包含两个通用平台归档。[打包运行](https://github.com/AtomUI/AtomUI.SkiaFactory/actions/runs/51783543431)先上传原件，发布步骤在草稿可见后以相同摘要续传。[原生回读作业](https://github.com/AtomUI/AtomUI.SkiaFactory/actions/runs/51785596003)分别从真实渠道取得 x64 和 ARM64 包，检查架构、移动目录、实际链接并运行 CPU 绘制。该批开发包使用当时的 m160 基线，结果仅适用于原归档。下载可用性、设备实测和产品批准分别记录。
+[打包运行](https://github.com/AtomUI/AtomUI.SkiaFactory/actions/runs/51783543431)先上传原件，发布步骤在草稿可见后以相同摘要续传。[原生回读作业](https://github.com/AtomUI/AtomUI.SkiaFactory/actions/runs/51785596003)分别从真实渠道取得 x64 和 ARM64 包，检查架构、移动目录、实际链接并运行 CPU 绘制。该批开发包使用当时的 m160 基线，结果仅适用于原归档。下载可用性、设备实测和产品批准分别记录。
 
 ### 历史记录 · 消费方 m148 下载版本
 
-[普通版](https://github.com/AtomUI/AtomUI.SkiaFactory/actions/runs/51786845689)和 [TSan 版](https://github.com/AtomUI/AtomUI.SkiaFactory/actions/runs/51786929428)的构建器提交为 `9fdef9a`，消费方配方提交为 `5b8afe7`。恢复发布作业时保留原始提交、原件和摘要。候选 ID 使用包内 `release-manifest.json` 的 SHA-256，外层下载包的 SHA-256 见[下载指南](../../cache.md)。消费方的测试与可视化工具附加特性未启用。产品采用仍须核对实际的受信库存和设备观察。
+[普通版构建记录](https://github.com/AtomUI/AtomUI.SkiaFactory/actions/runs/51786845689)和 [TSan 构建记录](https://github.com/AtomUI/AtomUI.SkiaFactory/actions/runs/51786929428)的构建器提交为 `9fdef9a`，消费方配方提交为 `5b8afe7`。旧候选使用包内 `release-manifest.json` 的 SHA-256 标识。当前发行包的大小和摘要见[缓存下载表](../../cache.md#从-github-release-下载)。消费方的测试与可视化工具附加特性未启用。产品采用仍须核对实际的受信库存和设备观察。
 
 云端供给受限时分别看 [Windows 宿主版本](https://github.com/AtomUI/AtomUI.SkiaFactory/actions/runs/51782635773)、[Intel Mac 编译器](https://github.com/AtomUI/AtomUI.SkiaFactory/actions/runs/51783102317)和[Apple Silicon 调度记录](https://github.com/AtomUI/AtomUI.SkiaFactory/actions/runs/51787088655)。禁止用不同架构、工具或更换配方的结果替代。
 
 ### 历史记录 · Android 平台包的云端原件
 
-[同一次 Actions 运行](https://github.com/AtomUI/AtomUI.SkiaFactory/actions/runs/51792418031)在两个独立构建目录使用 NDK 27.3.13750724、Android API 28 和共享 libc++，将 arm64-v8a 与 x86_64 归档附至[下载 Release](https://github.com/AtomUI/AtomUI.SkiaFactory/releases/tag/build-platform-android-51792418031)。两个附件对应工厂提交 `1019b3e`。该运行提供编译、组包与回读结论，设备验收按各任务原定义单独记录。
+[Android 构建作业](https://github.com/AtomUI/AtomUI.SkiaFactory/actions/runs/51792418031)在两个独立构建目录使用 NDK 27.3.13750724、Android API 28 和共享 libc++，生成 arm64-v8a 与 x86_64 两个归档。两个附件对应工厂提交 `1019b3e`。该运行提供编译、组包与回读结论，设备验收按各任务原定义单独记录。

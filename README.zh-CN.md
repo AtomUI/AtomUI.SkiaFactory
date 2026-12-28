@@ -22,26 +22,27 @@ Skia 消费方统一维护 Graphite 和 Vulkan 补丁，SkiaFactory 按固定提
 
 ## 快速开始
 
-**一个 Skia 版本对应一个 [GitHub Release](https://github.com/AtomUI/AtomUI.SkiaFactory/releases)。** 平台开发包和产品缓存统一基于 [Skia m148 · e7c90ecca9](https://github.com/google/skia/commit/e7c90ecca9444fe09598f1630ab7cee2c0ee027a)。通用开发包使用 GN 配方，产品缓存由 vcpkg 端口应用消费方锁定的 22 项补丁。
+**[Skia m148-e7c90ecca9-r4](https://github.com/AtomUI/AtomUI.SkiaFactory/releases/tag/m148-e7c90ecca9-r4)** · [manifest.json](https://github.com/AtomUI/AtomUI.SkiaFactory/releases/download/m148-e7c90ecca9-r4/manifest.json) · [SHA256SUMS](https://github.com/AtomUI/AtomUI.SkiaFactory/releases/download/m148-e7c90ecca9-r4/SHA256SUMS)
 
-1. 在 Releases 中按版本标题选包。首版标题为 `Skia m148-e7c90ecca9`，同一源码的第二次发行追加 `-r2`。旧的 `build-*` 发布只供历史追溯。
-2. 在 **Desktop**、**Mobile**、**WebAssembly** 或 **vcpkg Binary Packages** 表中按架构下载。以 Linux x64 为例，直接链接静态库选 `skia-m148-e7c90ecca9-linux-x64.tar.gz`，恢复产品依赖选 `vcpkg-m148-e7c90ecca9-linux-x64.tar.gz`。
-3. 从 **Assets** 取得 `manifest.json` 和 `SHA256SUMS`，核对版本、大小与摘要。完整版本包含 13 个 SDK、5 个缓存包和这两份文件。实际可用版本以已公开的附件为准。
+本次发行包含 13 个平台 SDK 和 5 个 vcpkg 缓存包，共用同一份 [Skia m148 · e7c90ecca9](https://github.com/google/skia/commit/e7c90ecca9444fe09598f1630ab7cee2c0ee027a) 源码。独立 SDK 使用 GN 配方，产品缓存由 vcpkg 端口应用消费方锁定的 22 项补丁。
+
+1. 直接链接静态库时，点击[平台矩阵](#平台矩阵)中的 RID 下载 SDK。恢复产品依赖时，按配置选择 [vcpkg 缓存](#vcpkg-二进制缓存)。
+2. 对照总清单核对目标、文件大小和 SHA-256。使用命令行安装时，按[安装指南](docs/consumption.md)固定标签和清单摘要。
 
 ## 平台矩阵
 
 [交付矩阵](docs/developments/v1/deliverables.md)覆盖 **13 个归档、18 个构建目标**。
 每个 RID 对应一个 `.tar.gz` 归档。iOS、tvOS 和 Mac Catalyst 的归档各含多个目标。
 
-| 平台 | RID | 包内目标 | GPU 后端 |
+| 平台 | SDK 下载（RID） | 包内目标 | GPU 后端 |
 | --- | --- | --- | --- |
-| Linux | `linux-x64`、`linux-arm64` | x86_64 或 arm64 | Graphite / Vulkan |
-| Windows | `win-x64`、`win-arm64` | x64 或 ARM64 | Graphite / Dawn |
-| macOS | `osx-arm64`、`osx-x64` | arm64 或 x86_64 | Graphite / Metal |
-| Android | `android-arm64`、`android-x64` | arm64-v8a 或 x86_64 | Graphite / Vulkan |
-| iOS、tvOS | `ios`、`tvos` | 真机 arm64<br>模拟器 arm64、x86_64 | Graphite / Metal |
-| Mac Catalyst | `maccatalyst` | arm64 和 x86_64 | Graphite / Metal |
-| WebAssembly | `browser-wasm-emscripten-3.1.56`<br>`browser-wasm-emscripten-6.0.3` | wasm32 | Ganesh / WebGL 2 |
+| Linux | [`linux-x64`](https://github.com/AtomUI/AtomUI.SkiaFactory/releases/download/m148-e7c90ecca9-r4/skia-m148-e7c90ecca9-r4-linux-x64.tar.gz)、[`linux-arm64`](https://github.com/AtomUI/AtomUI.SkiaFactory/releases/download/m148-e7c90ecca9-r4/skia-m148-e7c90ecca9-r4-linux-arm64.tar.gz) | x86_64 或 arm64 | Graphite / Vulkan |
+| Windows | [`win-x64`](https://github.com/AtomUI/AtomUI.SkiaFactory/releases/download/m148-e7c90ecca9-r4/skia-m148-e7c90ecca9-r4-windows-x64.tar.gz)、[`win-arm64`](https://github.com/AtomUI/AtomUI.SkiaFactory/releases/download/m148-e7c90ecca9-r4/skia-m148-e7c90ecca9-r4-windows-arm64.tar.gz) | x64 或 ARM64 | Graphite / Dawn |
+| macOS | [`osx-arm64`](https://github.com/AtomUI/AtomUI.SkiaFactory/releases/download/m148-e7c90ecca9-r4/skia-m148-e7c90ecca9-r4-macos-arm64.tar.gz)、[`osx-x64`](https://github.com/AtomUI/AtomUI.SkiaFactory/releases/download/m148-e7c90ecca9-r4/skia-m148-e7c90ecca9-r4-macos-x64.tar.gz) | arm64 或 x86_64 | Graphite / Metal |
+| Android | [`android-arm64`](https://github.com/AtomUI/AtomUI.SkiaFactory/releases/download/m148-e7c90ecca9-r4/skia-m148-e7c90ecca9-r4-android-arm64.tar.gz)、[`android-x64`](https://github.com/AtomUI/AtomUI.SkiaFactory/releases/download/m148-e7c90ecca9-r4/skia-m148-e7c90ecca9-r4-android-x64.tar.gz) | arm64-v8a 或 x86_64 | Graphite / Vulkan |
+| iOS、tvOS | [`ios`](https://github.com/AtomUI/AtomUI.SkiaFactory/releases/download/m148-e7c90ecca9-r4/skia-m148-e7c90ecca9-r4-ios.tar.gz)、[`tvos`](https://github.com/AtomUI/AtomUI.SkiaFactory/releases/download/m148-e7c90ecca9-r4/skia-m148-e7c90ecca9-r4-tvos.tar.gz) | 真机 arm64<br>模拟器 arm64、x86_64 | Graphite / Metal |
+| Mac Catalyst | [`maccatalyst`](https://github.com/AtomUI/AtomUI.SkiaFactory/releases/download/m148-e7c90ecca9-r4/skia-m148-e7c90ecca9-r4-maccatalyst.tar.gz) | arm64 和 x86_64 | Graphite / Metal |
+| WebAssembly | [`browser-wasm-emscripten-3.1.56`](https://github.com/AtomUI/AtomUI.SkiaFactory/releases/download/m148-e7c90ecca9-r4/skia-m148-e7c90ecca9-r4-wasm-emscripten-3.1.56.tar.gz)<br>[`browser-wasm-emscripten-6.0.3`](https://github.com/AtomUI/AtomUI.SkiaFactory/releases/download/m148-e7c90ecca9-r4/skia-m148-e7c90ecca9-r4-wasm-emscripten-6.0.3.tar.gz) | wasm32 | Ganesh / WebGL 2 |
 
 所有原生目标均保留 CPU 光栅化。`features` 列出编入的功能。`verification` 为空表示没有随清单提供设备验证记录。Windows 的 D3D11 和 D3D12 分别验证。
 
@@ -74,12 +75,13 @@ Web 项目使用与归档匹配的 Emscripten 版本，在浏览器中运行 Web
 
 ## vcpkg 二进制缓存
 
-在同一发行页的 [vcpkg 缓存](docs/cache.md)表中选择配置。交付范围包括 Windows x64、Linux x64、Linux x64 线程检查器（TSan）版、
-macOS arm64 和 macOS x64 共五种配置。每种配置都要分别验证 Debug 和 Release。
+[`windows-x64`](https://github.com/AtomUI/AtomUI.SkiaFactory/releases/download/m148-e7c90ecca9-r4/vcpkg-m148-e7c90ecca9-r4-windows-x64.tar.gz) · [`linux-x64`](https://github.com/AtomUI/AtomUI.SkiaFactory/releases/download/m148-e7c90ecca9-r4/vcpkg-m148-e7c90ecca9-r4-linux-x64.tar.gz) · [`linux-x64-tsan`](https://github.com/AtomUI/AtomUI.SkiaFactory/releases/download/m148-e7c90ecca9-r4/vcpkg-m148-e7c90ecca9-r4-linux-x64-tsan.tar.gz) · [`macos-arm64`](https://github.com/AtomUI/AtomUI.SkiaFactory/releases/download/m148-e7c90ecca9-r4/vcpkg-m148-e7c90ecca9-r4-macos-arm64.tar.gz) · [`macos-x64`](https://github.com/AtomUI/AtomUI.SkiaFactory/releases/download/m148-e7c90ecca9-r4/vcpkg-m148-e7c90ecca9-r4-macos-x64.tar.gz)
+
+Linux x64 普通版和线程检查器（TSan）版分别打包。每种配置都要分别验证 Debug 和 Release。
 
 Windows x64 缓存使用节点上最新的稳定版 Visual Studio，搭配 clang-cl 23.1.5。Intel Mac 缓存使用 Xcode 自带的 Apple Clang。工具链变化可能改变包 ABI。恢复前请比对 `manifest.json` 中的 `caches[profile].toolchain` 和 `skia_abi`。
 
-按项目批准的索引选择版本和变体，在空安装目录中使用 `--only-binarycaching` 从只读缓存恢复。
+按项目的[批准索引](docs/cache.md#2-组装发行与批准)选择版本和变体，在空安装目录中使用 `--only-binarycaching` 从只读缓存恢复。
 缺包时恢复会停止。请按[缓存要求](docs/architecture.md#5-vcpkg-依赖缓存)核对 triplet、启用的功能和包 ABI。
 
 ## 参与开发

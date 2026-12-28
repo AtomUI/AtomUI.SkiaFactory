@@ -2,7 +2,7 @@
 
 **同一版本只创建一个 GitHub Release。** GitHub Actions 负责编译、组包、补包、核对和公开下载。默认一次调度 13 个平台开发包和 5 个 vcpkg 产品缓存。开发机无需下载源码依赖、编译、测试或上传附件。
 
-[总体架构](architecture.md) · [关键模块](module-design.md) · [补丁维护](skia-patch-management.md) · [交付矩阵](developments/v1/deliverables.md) · [GitHub Releases](https://github.com/AtomUI/AtomUI.SkiaFactory/releases)
+[总体架构](architecture.md) · [关键模块](module-design.md) · [补丁维护](skia-patch-management.md) · [交付矩阵](developments/v1/deliverables.md) · [Skia m148-e7c90ecca9-r4](https://github.com/AtomUI/AtomUI.SkiaFactory/releases/tag/m148-e7c90ecca9-r4)
 
 ![GitHub Actions 如何将多次构建的原件汇入同一版本并补齐缺件？](diagrams/actions-platform.svg)
 
@@ -55,16 +55,16 @@ gh workflow run platform.yml --ref main -f target=android-x64 -f mode=artifacts
 
 [来源清单](../manifests/skia.json)与[消费方锁](../manifests/atomvm/patches.lock.json)共同固定 **m148** 和完整上游提交 `e7c90ecca9444fe09598f1630ab7cee2c0ee027a`。两者的仓库、里程碑、提交、归档地址、SHA-256 和 Dawn 修订必须一致。平台 SDK 按通用 GN 配方构建，产品缓存由固定端口按顺序应用 22 项 Skia 补丁。工厂提交、消费方提交、工具链、平台目录、来源、补丁锁与两类配方共同限定一个版本。
 
-| 公开信息 | 首次发行示例 |
+| 公开信息 | m148 完整发行版 |
 | --- | --- |
-| 标题与标签 | **Skia m148-e7c90ecca9** · `m148-e7c90ecca9`，Git 标签指向实际构建的工厂提交 |
+| 标题与标签 | **[Skia m148-e7c90ecca9-r4](https://github.com/AtomUI/AtomUI.SkiaFactory/releases/tag/m148-e7c90ecca9-r4)** · `m148-e7c90ecca9-r4`，标签指向[工厂提交 ab9bcff](https://github.com/AtomUI/AtomUI.SkiaFactory/commit/ab9bcff3727d66130720f2b9c4baffa849cd55d1b2f56aee9e08906f55ae43f9) |
 | 英文正文 | 上游提交和下载表，随后列出构建信息、包内容、文档与校验文件。运行 ID 只用于追溯 |
 | Desktop、Mobile、WebAssembly | 13 个 `skia-<tag>-<target_name>.tar.gz`。表中列出平台、架构、图形后端、直链和实际大小 |
 | vcpkg Binary Packages | 5 个 `vcpkg-<tag>-<profile>.tar.gz`，表中区分普通版与 ThreadSanitizer。包内保留原始 ZIP 和三份元数据 |
-| `manifest.json` | `assets` 按 RID 收录 SDK，`caches` 按配置收录产品缓存。包含源码、构建器与消费方提交、配方摘要、附件长度和 SHA-256 |
-| `SHA256SUMS` | 18 个归档和 `manifest.json` 共 19 行，按文件名排序，不对校验文件自身计算摘要 |
+| [manifest.json](https://github.com/AtomUI/AtomUI.SkiaFactory/releases/download/m148-e7c90ecca9-r4/manifest.json) | `assets` 按 RID 收录 SDK，`caches` 按配置收录产品缓存。包含源码、构建器与消费方提交、配方摘要、附件长度和 SHA-256 |
+| [SHA256SUMS](https://github.com/AtomUI/AtomUI.SkiaFactory/releases/download/m148-e7c90ecca9-r4/SHA256SUMS) | 18 个归档和 `manifest.json` 共 19 行，按文件名排序，不对校验文件自身计算摘要 |
 
-发布器核对 **20 个自有附件**。GitHub 提供的源码下载链接不计入。修订 2 的标题和标签分别为 **Skia m148-e7c90ecca9-r2**、`m148-e7c90ecca9-r2`，所有归档随之更名。原有 `build-*` 下载页保留作历史记录。
+发布器核对 **20 个自有附件**。GitHub 提供的源码下载链接不计入。[全量构建](https://github.com/AtomUI/AtomUI.SkiaFactory/actions/runs/52203316743)和[发布后回读](https://github.com/AtomUI/AtomUI.SkiaFactory/actions/runs/52214278647)记录了该版本的组包与远端校验结果。
 
 ## 3. 补包与恢复
 

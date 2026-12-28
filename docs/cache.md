@@ -2,7 +2,15 @@
 
 ## 从 GitHub Release 下载
 
-在 [GitHub Releases](https://github.com/AtomUI/AtomUI.SkiaFactory/releases) 选择固定的 Skia 版本，打开 **vcpkg Binary Packages**。同一页面提供 `linux-x64`、`linux-x64-tsan`、`windows-x64`、`macos-arm64`、`macos-x64` 五份缓存。文件名如 `vcpkg-m148-e7c90ecca9-linux-x64.tar.gz`。
+在 [Skia m148-e7c90ecca9-r4](https://github.com/AtomUI/AtomUI.SkiaFactory/releases/tag/m148-e7c90ecca9-r4) 中按配置下载缓存包。下表的大小和 SHA-256 对应外层 `.tar.gz` 归档，可通过 [manifest.json](https://github.com/AtomUI/AtomUI.SkiaFactory/releases/download/m148-e7c90ecca9-r4/manifest.json) 和 [SHA256SUMS](https://github.com/AtomUI/AtomUI.SkiaFactory/releases/download/m148-e7c90ecca9-r4/SHA256SUMS) 核对。
+
+| 下载配置 | 字节数 | 归档 SHA-256 |
+| --- | ---: | --- |
+| [`windows-x64`](https://github.com/AtomUI/AtomUI.SkiaFactory/releases/download/m148-e7c90ecca9-r4/vcpkg-m148-e7c90ecca9-r4-windows-x64.tar.gz) | 548,609,333 | `0cb01d5411123bc22e5ea42f9efcb01cc65bd3476bc41c6ad691d81ee57e412d` |
+| [`linux-x64`](https://github.com/AtomUI/AtomUI.SkiaFactory/releases/download/m148-e7c90ecca9-r4/vcpkg-m148-e7c90ecca9-r4-linux-x64.tar.gz) | 261,422,207 | `5a3781e0e92151bc6364118c29dff65001498838a0761c748f2ab0b6fc5f8501` |
+| [`linux-x64-tsan`](https://github.com/AtomUI/AtomUI.SkiaFactory/releases/download/m148-e7c90ecca9-r4/vcpkg-m148-e7c90ecca9-r4-linux-x64-tsan.tar.gz) | 277,348,489 | `fc0d014a31ada20ae05ef68cc74134985856e81c6d7b166c5fb81f09be087284` |
+| [`macos-arm64`](https://github.com/AtomUI/AtomUI.SkiaFactory/releases/download/m148-e7c90ecca9-r4/vcpkg-m148-e7c90ecca9-r4-macos-arm64.tar.gz) | 323,023,820 | `038930325e712e4951cdf18e64d3a02b36979ded0043563eb7845edb964236f3` |
+| [`macos-x64`](https://github.com/AtomUI/AtomUI.SkiaFactory/releases/download/m148-e7c90ecca9-r4/vcpkg-m148-e7c90ecca9-r4-macos-x64.tar.gz) | 327,399,450 | `b9f22aa7a29c0e52884a2c8a9849fe907c461f78c5418ed754579149147e66ca` |
 
 [Platform packages](https://github.com/AtomUI/AtomUI.SkiaFactory/actions/workflows/platform.yml) 默认构建平台和缓存。只补一份缓存时，在 [vcpkg binary caches](https://github.com/AtomUI/AtomUI.SkiaFactory/actions/workflows/cache.yml) 的默认分支选择 `package`、原 `revision` 和所需的 `profile`。成功的包归入同一草稿，版本齐全后公开。单个配置的验收和独立恢复可先使用对应的 Actions 工件。
 
@@ -50,8 +58,8 @@ Intel Mac 使用固定 Xcode 的 Apple Clang 在 x86_64 节点上构建，配套
 
 | 索引字段 | 取值 |
 | --- | --- |
-| `repository`、`tag` | 已核对的工厂仓库和公开版本标签，例如 `m148-e7c90ecca9` |
-| `version_manifest_sha256` | 版本总清单 `manifest.json` 的可信 SHA-256 |
+| `repository`、`tag` | `AtomUI/AtomUI.SkiaFactory`、`m148-e7c90ecca9-r4` |
+| `version_manifest_sha256` | 本版 [manifest.json](https://github.com/AtomUI/AtomUI.SkiaFactory/releases/download/m148-e7c90ecca9-r4/manifest.json) 的 SHA-256 为 `3dfb261916f953cf71e4a5a2048911d8666ab0639310b5cbfb747948875ca111` |
 | `profile`、`variant` | 实际使用的目标档案和变体 |
 | `manifest_sha256` | `release-manifest.json` 的完整 SHA-256 |
 | `cache_manifest_sha256` | 所选变体的缓存清单完整 SHA-256 |
@@ -95,14 +103,3 @@ python3 -B -m unittest discover -s tests/release/cache -v
 模拟渠道用内存提供附件，验证单配置发行、批准缺失、撤回以及联合回退。
 消费样例编译并运行，读出所恢复的包版本。演练使用合成提交标识和禁用
 registry 的本地配方，结论只覆盖这个受控配置。
-
-## 历史下载记录 · Linux x64
-
-下列两项保留原有运行标签和摘要，只用于历史追溯。
-
-| 变体 | 下载 | 文件字节数 | 下载包 SHA-256 |
-| --- | --- | ---: | --- |
-| 普通版 | [原始包](https://github.com/AtomUI/AtomUI.SkiaFactory/releases/download/build-cache-linux-x64-51786845689/vcpkg-5b8afe778e-linux-x64-r1.tar.gz) | 261423810 | `02c2ddb12f2c04db1354240a5aa40926fe6689a496d304844b0d0f0d37f16fb6` |
-| TSan | [原始包](https://github.com/AtomUI/AtomUI.SkiaFactory/releases/download/build-cache-linux-x64-tsan-51786929428/vcpkg-5b8afe778e-linux-x64-tsan-r1.tar.gz) | 277362760 | `6c4e0d0bbddcb07c83d2634eb8208899bd3a3f7395aa77355700fbd36d2dfa8b` |
-
-[普通版构建](https://github.com/AtomUI/AtomUI.SkiaFactory/actions/runs/51786845689)与 [TSan 构建](https://github.com/AtomUI/AtomUI.SkiaFactory/actions/runs/51786929428)使用同一工厂提交 `9fdef9a` 和消费方提交 `5b8afe7`。两份包分别包含 24 个原生 vcpkg ZIP，Skia 端口按顺序应用 22 项补丁。没有选择测试和可视化工具的附加根特性。下载包的摘要、内部发行清单摘要和各原生 ZIP 的 ABI 用途不同。产品批准使用另行记录。

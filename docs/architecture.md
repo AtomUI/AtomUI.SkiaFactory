@@ -134,21 +134,21 @@ iOS、tvOS 和 Mac Catalyst 按 [XCFramework 的平台与架构划分](https://d
 
 ### 4.1 版本与文件布局
 
-版本标题采用 `Skia <标签>`，例如 `Skia m148-e7c90ecca9`。两类下载共用一个标签。同一 Skia 提交首次发行使用 `m<里程碑>-<Skia提交前10位>`，省略修订号 1。若配方、依赖、工具链或归档内容变化后需要再次发布，在标签末尾依次追加 `-r2`、`-r3` 等修订标识。例如，`m148-e7c90ecca9` 的第二次发行使用 `m148-e7c90ecca9-r2`。短提交号只用于展示，构建、核验和回退都使用完整提交和摘要。
+版本标题采用 `Skia <标签>`。平台开发包和 vcpkg 缓存共用一个发行标签。标签格式为 `m<里程碑>-<Skia提交前10位>`，修订号 1 省略后缀。后续修订追加 `-r<修订号>`，例如 [Skia m148-e7c90ecca9-r4](https://github.com/AtomUI/AtomUI.SkiaFactory/releases/tag/m148-e7c90ecca9-r4) 的修订号为 4。短提交号只用于展示，构建、核验和回退都使用完整提交和摘要。
 
 每次经签收的整版平台发行提供 `manifest.json`、`SHA256SUMS` 和 13 个开发包。文件名统一为 `skia-<标签>-<目标名>.tar.gz`。标签中的里程碑和修订号使用无前导零的正整数，短提交号取清单中完整 Skia 提交的前 10 个小写十六进制字符。目标名必须逐字匹配[平台矩阵](#3-平台矩阵)，禁止直接拼接 RID、添加主机名或使用临时后缀。v1 的平台开发包统一采用 Release 静态库配置。vcpkg 缓存沿用第 5 节的独立命名规则。
 
-以下为首次发行的命名示例。
+以下示例按 [manifest.json](https://github.com/AtomUI/AtomUI.SkiaFactory/releases/download/m148-e7c90ecca9-r4/manifest.json) 中的 RID 对应到实际附件。
 
 | 使用者选择的 RID | 对应附件名 |
 | --- | --- |
-| `linux-x64` | `skia-m148-e7c90ecca9-linux-x64.tar.gz` |
-| `win-x64` | `skia-m148-e7c90ecca9-windows-x64.tar.gz` |
-| `osx-arm64` | `skia-m148-e7c90ecca9-macos-arm64.tar.gz` |
-| `ios` | `skia-m148-e7c90ecca9-ios.tar.gz` |
-| `browser-wasm-emscripten-6.0.3` | `skia-m148-e7c90ecca9-wasm-emscripten-6.0.3.tar.gz` |
+| `linux-x64` | [`skia-m148-e7c90ecca9-r4-linux-x64.tar.gz`](https://github.com/AtomUI/AtomUI.SkiaFactory/releases/download/m148-e7c90ecca9-r4/skia-m148-e7c90ecca9-r4-linux-x64.tar.gz) |
+| `win-x64` | [`skia-m148-e7c90ecca9-r4-windows-x64.tar.gz`](https://github.com/AtomUI/AtomUI.SkiaFactory/releases/download/m148-e7c90ecca9-r4/skia-m148-e7c90ecca9-r4-windows-x64.tar.gz) |
+| `osx-arm64` | [`skia-m148-e7c90ecca9-r4-macos-arm64.tar.gz`](https://github.com/AtomUI/AtomUI.SkiaFactory/releases/download/m148-e7c90ecca9-r4/skia-m148-e7c90ecca9-r4-macos-arm64.tar.gz) |
+| `ios` | [`skia-m148-e7c90ecca9-r4-ios.tar.gz`](https://github.com/AtomUI/AtomUI.SkiaFactory/releases/download/m148-e7c90ecca9-r4/skia-m148-e7c90ecca9-r4-ios.tar.gz) |
+| `browser-wasm-emscripten-6.0.3` | [`skia-m148-e7c90ecca9-r4-wasm-emscripten-6.0.3.tar.gz`](https://github.com/AtomUI/AtomUI.SkiaFactory/releases/download/m148-e7c90ecca9-r4/skia-m148-e7c90ecca9-r4-wasm-emscripten-6.0.3.tar.gz) |
 
-每个归档只有一个顶层目录，目录名等于附件名去掉 `.tar.gz`，例如 `skia-m148-e7c90ecca9-linux-x64/`。普通 CMake 开发包的逻辑布局如下。
+每个归档只有一个顶层目录，目录名等于附件名去掉 `.tar.gz`，例如 `skia-m148-e7c90ecca9-r4-linux-x64/`。普通 CMake 开发包的逻辑布局如下。
 
 ```text
 skia-<标签>-<目标名>/
